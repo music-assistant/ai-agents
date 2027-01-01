@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6dae6cc2991bbf0e60c08a2c07d2a636dfcfd284",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 589,
+   "explanation": "After a playing leader leaves its group, the new leader takes over the running stream through `set_members` only, so `filter_settings_owner` still names the old leader. A stop or pause on the new leader then fails this check and its group stays on `default`, so the controls are still lost until playback is started from Music Assistant.",
+   "fix": "Track which player currently plays the stream and update it on a handover, or check who holds the queue instead of the DSP owner. Add a test for a stop after a handover."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 592,
+   "explanation": "`transfer_queue` stops the Snapcast speaker and then gives its queue to the target, but the stream's owner only changes when another Snapcast player plays it. After a transfer to e.g. an AirPlay speaker, or one without auto play, the old speaker returns to the moved queue's stream, so pause or next in its Snapweb controls the other speaker.",
+   "fix": "Before returning, check that the stream's queue still belongs to this player or to the group it plays for. Also take a group that already returned off the stream when its queue moves away."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 571,
+   "explanation": "The docstrings of the private methods `_return_to_stream` and `_detach_other_groups` span several lines and have parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both to one line, and keep the reason for returning to the stream as a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stream of a queue is the only kind created with destroy_on_stop=False; shared group, announcement and live source streams keep True. Taking other groups off a queue stream therefore does not touch the members of a universal group.",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 619
+  },
+  {
+   "fact": "A group back on its stream still reports idle, because the playback state is idle when the Snapcast stream's status is idle.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 200
+  },
+  {
+   "fact": "The DSP owner of an existing stream changes only when a player looks the stream up to play a queue. A leader handover or a queue transfer to another kind of player does not update it, which both problems rest on.",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 652
+  }
+ ],
+ "unread": [],
+ "summary": "The return to the stream works for a plain stop or pause, but its owner check fails in two cases: after a leader handover the controls are still lost, and after a queue transfer the old speaker can control another speaker's queue. There is also one minor docstring point.",
+ "request_id": "server-9667-issue-8271552723",
+ "seconds": 180.66894752800005,
+ "credits": 118.0962
+}
