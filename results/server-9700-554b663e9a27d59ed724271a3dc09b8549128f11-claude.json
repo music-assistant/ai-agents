@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "554b663e9a27d59ed724271a3dc09b8549128f11",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new 18 dB level is a constant of its own, used only in find_ending. The shared DROP_DB stays at 9 dB, so the usual level measurement doesn't change.",
+   "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+   "line": 107
+  },
+  {
+   "fact": "The fitted crossfade still uses the unchanged DROP_DB, so its placement stays the same.",
+   "file": "music_assistant/controllers/streams/smart_fades/fitting.py",
+   "line": 86
+  },
+  {
+   "fact": "The only production caller of find_ending is _build_ending_fade, which the mixer uses only for a smart crossfade in radio style. Planned and standard crossfades don't reach it.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 332
+  },
+  {
+   "fact": "A later start still can't pass the end of the outgoing track, because find_ending keeps it at least MIN_OVERLAP_SECONDS before the end.",
+   "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+   "line": 112
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the later handover only affects the radio style, and the README and tests match it. The earlier request about the skipped-silence test is resolved, as its smart crossfade case now uses USUAL - 20 and starts the next track half a second into the tail again.",
+ "request_id": "server-9700-issue-8293025886",
+ "seconds": 43.46267522000001,
+ "credits": 47.60656
+}
