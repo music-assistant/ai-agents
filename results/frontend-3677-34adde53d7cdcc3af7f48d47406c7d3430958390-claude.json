@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "34adde53d7cdcc3af7f48d47406c7d3430958390",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 2041,
+   "explanation": "Word lyrics are optional and `fetchWordLyrics` handles a failure by keeping the line lyrics, but this command doesn't suppress the global error handler. A failed lookup therefore still shows an error toast, even though the listener sees working lyrics.",
+   "fix": "Pass `{ suppressGlobalError: true }` as the third argument of `sendCommand` in `getTrackWordLyrics`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and only the tests read it. Its comment says the elapsed-time composable reads it, but `LyricsViewer` passes its own `wordMode` there.",
+   "fix": "Return only `accurateTime`, and drop the alias, its comment and the matching test assertions."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 988,
+   "explanation": "The comment about showing the loading state right away now sits above an early return that sets no loading state, so it describes code that is no longer there.",
+   "fix": "Remove the comment, or move it to where `transcriptLoading` is set to true."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The per-frame `position` prop is no longer passed by either parent view. The viewer runs its own clock whenever `position` is undefined and `active` is true, so both views keep a running position.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 226
+  },
+  {
+   "fact": "`LyricsViewer` is the only production caller of `useLyricsElapsedTime`. The new second argument is optional, and the queue position is still used when the player clock is off or has no position.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "`getTrackLyrics` still returns two items, so its existing callers, including the party view's prefetch of the next track, are unaffected. Word lyrics use a separate command.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2031
+  },
+  {
+   "fact": "The track page's only use of `loadTrackLyrics` still gets a string or undefined. The word lyrics request is made only when plain and line-synced lyrics give no text.",
+   "file": "src/composables/useTrackRowData.ts",
+   "line": 51
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; three minor points remain: an unnecessary error toast when the optional word lyrics lookup fails, an unused alias and a misplaced comment. This still needs to land together with server PR #9263.",
+ "request_id": "frontend-3677-issue-8290757192",
+ "seconds": 109.02163097900001,
+ "credits": 126.52518
+}
