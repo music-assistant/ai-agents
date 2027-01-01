@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8fc4f5af68fb907d74a3ea894eb3c76e46663dda",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 85,
+   "explanation": "With \"Only this device when away\" on and the app off screen, every tap away from home repeats the home search, because HomeDetector does not remember a network it settled as away. Pausing music on this phone then takes about 8 seconds on another Wi-Fi network (2 on mobile data), with no spinner, and further taps are dropped meanwhile.",
+   "fix": "Skip the away check when the session player is already the local one and the last answer is away, or remember the network that was settled as away. Add a test for a second tap on the same away network."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
+   "line": 49,
+   "explanation": "Private helpers and the private `settings` property sit between the public `update` and `views` methods, which makes the class harder to scan.",
+   "fix": "Move `settings` to the top of the class and the private helpers below `views`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app's own foreground and background calls to setForeground keep their effect on presence: the change only adds the separate `resolved` flag, and only the widget's away check waits on it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+   "line": 83
+  },
+  {
+   "fact": "currentPlayer() still returns the local player under a car host and the now-playing player otherwise, because sessionPlayer computes its value on each read, so the session callbacks target the same player as before.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 315
+  },
+  {
+   "fact": "Service starts without a widget command complete firstPress with null, so the idle stop goes on as before for the starts from MainActivity and Android Auto.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 115
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: away from home, each off-screen widget tap waits for a new home search before it acts. There is also one minor point about code order.",
+ "request_id": "mobile-app-1695-push-8fc4f5af68fb",
+ "seconds": 196.74348802,
+ "credits": 143.49988
+}
