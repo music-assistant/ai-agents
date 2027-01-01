@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b774045cb3b6007bb5a66476d9a8fbb0387ad2cd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 220,
+   "explanation": "Scaling the reveal position by the extra edge width shifts the highlight progressively ahead of the word timings. For example, after \u201cHello \u201d in \u201cHello world\u201d, the gradient already extends halfway across \u201cworld\u201d throughout the rest before it starts, and short final words can be completely highlighted before they are sung."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 510,
+   "explanation": "Returning a fresh reveal array on every clock tick invalidates the entire viewer render, including every inactive line and word, at 60 fps even during rests. Isolate the animated active line in a child component so the rest of the lyrics sheet does not rerender on every frame."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 15,
+   "explanation": "The default-on lyrics blur also applies to synchronized podcast transcripts, making surrounding prose harder to read despite the viewer explicitly distinguishing transcripts from sing-along lyrics. Exclude transcripts from the lyrics-specific blur."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 282,
+   "explanation": "Copying the entire remaining array with slice for every timed line makes preprocessing quadratic in the number of lines. This is particularly expensive for long word-timed transcripts; track the next non-break timestamp in a reverse pass instead."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 798,
+   "explanation": "The new word layout uses scoped CSS for properties directly expressible with Tailwind utilities, contrary to the repository's utility-first UI standard. Keep scoped CSS for the properties that genuinely require it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 1,
+   "explanation": "The lengthy module comment repeats behavior already documented by the exported helpers. A short description of the position-based sweep would suffice."
+  }
+ ],
+ "request_id": "frontend-3898-push-b774045cb3b6",
+ "seconds": 26.483219496000004,
+ "credits": 106.13624
+}
