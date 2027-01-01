@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "def163ee78684e6b06a2b95f407571189ce4d546",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 769,
+   "explanation": "Mapped and raw genres are counted independently, so a four-track album with one mapped Christmas track and one unmapped Christmas track fails the pre-scan check despite meeting the 50% threshold. Combine distinct track IDs per resolved genre across both sources before applying the threshold, and add a mixed-state regression test."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 762,
+   "explanation": "The raw-tag query skips tracks with any existing genre mapping, although the incremental scanner also adds missing genres to partially mapped tracks. This can let online genres through when a newly added local genre qualifies for propagation; the artist query has the same problem."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2271,
+   "explanation": "Every raw-tag probe rebuilds the entire music genre and alias lookup, repeating catalogue-wide reads and normalization for each album or artist awaiting a scan. Extract and reuse the existing short-lived lookup cache from `_resolve_genre_names_cached`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2290,
+   "explanation": "This loop decodes and normalizes an unbounded number of track rows without yielding, which can stall playback during enrichment of artists with large libraries. Add `await asyncio.sleep(0)` per iteration or move the CPU work off the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2255,
+   "explanation": "The new private helper has a multi-line docstring describing implementation details and listing parameters. Reduce it to a single sentence describing its result."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2309,
+   "explanation": "Iterating over `(0,)` solely to conditionally construct a single-element list obscures the exclusion check. Use an explicit exclusion guard followed by a single-element list instead."
+  }
+ ],
+ "request_id": "server-9661-push-def163ee7868",
+ "seconds": 33.321124251000015,
+ "credits": 534.26248
+}
