@@ -11,30 +11,21 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment says the ring is trimmed to what an attaching viewer can use, but it is trimmed to RING_PAST_SECONDS (4 seconds), while a joining viewer only gets BACKLOG_PAST_SECONDS (1 second). Only the comment is wrong; the behaviour is as intended.",
+    "reason": "The comment says the ring is trimmed to what an attaching viewer can use, but it keeps RING_PAST_SECONDS (4 s), while a joining viewer only gets BACKLOG_PAST_SECONDS (1 s). The rest is kept for a timeline that moves later. Only the comment is wrong; the behavior is right.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
     "line": 296
    },
    {
     "ids": [
-     "A2",
+     "B2",
+     "C2",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method _keep_in_step has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point. The same applies to _find_in_flow_stream in playback_tracker.py.",
+    "reason": "Both new private methods, _keep_in_step and _find_in_flow_stream, have multi-line docstrings with parameter lists, which the review guidelines flag as minor. This is style only.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
-    "line": 547
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private method _find_in_flow_stream has a multi-line docstring with parameter and return documentation, which the review guidelines list as a minor style point.",
-    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 621
+    "line": 550
    },
    {
     "ids": [
@@ -42,7 +33,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "reported_position() does reject a zero elapsed time, but the tap has no special case for zero: a small nonzero first report takes the same path through _align, _keep_in_step and move. Other tests cover nonzero first reports that move the timeline later without a hole, and test_reported_position.py covers the rejection of zero. The exact value used here hides no untested behaviour.",
+    "reason": "The test replaces reported_position() to check how the tap recovers the opening frames once the player turns out to be at the start. An exact 0.0 is a simplified boundary value: a small nonzero position takes the same path through _align and move. The rejection of a zero elapsed time is covered separately in test_reported_position.py.",
     "file": "tests/controllers/streams/visualizer/test_tap.py",
     "line": 664
    }
@@ -50,8 +41,9 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Frames that are sent again after the timeline moves later can arrive further ahead of the music than the visualizer README and the subscribe() docstring said; hold them back or update both texts.",
+    "point": "Frames can reach a visualizer further ahead of the music than the README and the subscribe() docstring promised.",
     "raised_by": [
+     "pullreview-6585849486",
      "review-5118713713"
     ],
     "settled_by": [
@@ -69,7 +61,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests and your measurements on real speakers give us confidence that the visuals stay in step with the music when the player reports its position.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests and your measurements on real speakers show how well the visuals follow the player once it reports its position.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -83,9 +75,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: only minor comment and docstring points remain. The author measured the change on real speakers."
+  "summary": "No requested changes; only minor comment and docstring points were confirmed. The author measured the change on real speakers."
  },
- "request_id": "server-9693-issue-8292871934",
- "seconds": 40.740204489999996,
- "credits": 48.7719
+ "request_id": "server-9693-refresh-e09b30fa77d4-2701012250",
+ "seconds": 38.19885152200001,
+ "credits": 42.20704
 }
