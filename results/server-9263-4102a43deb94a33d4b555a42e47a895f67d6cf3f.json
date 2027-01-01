@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4102a43deb94a33d4b555a42e47a895f67d6cf3f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 131,
+   "explanation": "When LRCLIB supplies word timings and plainLyrics but no syncedLyrics, this early return discards the plain lyrics. Released clients calling metadata/get_track_lyrics then receive (None, None) instead of the available text."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 637,
+   "explanation": "A word-only provider result now stops the legacy lyrics lookup even when a subsequent provider could supply line-synced lyrics. Make the stopping condition depend on the requested representation so the existing API does not lose its fallback."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "Rounding shifted timestamps to the original precision loses millisecond offsets. For example, [offset:+500] with [00:10] produces [00:10] rather than [00:09.500], leaving the line lyrics out of sync with the word document."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed but valid YAML document with a numeric words field raises TypeError during iteration, discarding otherwise usable synchronized lyrics. Validate that words is a list before iterating and log malformed entries."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 82,
+   "explanation": "The parser accepts documents containing only line text and no timed words as word-level lyrics, unlike the enhanced LRC and OpenSubsonic parsers. Require at least one usable timed word and update the provider test that currently expects a line-only document to qualify."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says multiple timestamps retain only the first occurrence, but the implementation and tests expand every occurrence with shifted word timings. Describe the actual behavior."
+  }
+ ],
+ "request_id": "server-9263-push-4102a43deb94",
+ "seconds": 26.224149968999996,
+ "credits": 53.60908
+}
