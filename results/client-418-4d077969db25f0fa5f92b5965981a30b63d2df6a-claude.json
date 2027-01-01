@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4d077969db25f0fa5f92b5965981a30b63d2df6a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A plain user_id or username is still sent as `user` on schema 35 and up, so existing callers that pass a string see no change there.",
+   "file": "music_assistant_client/helpers.py",
+   "line": 69
+  },
+  {
+   "fact": "Below schema 35 the helper would return `username`, but the listings still require schema 35 whenever a user is set, so send_command refuses the call before anything is sent, as before.",
+   "file": "music_assistant_client/client.py",
+   "line": 352
+  },
+  {
+   "fact": "Without a user the `user` key is now left out instead of being sent as None. The other commands that use this helper already do the same.",
+   "file": "music_assistant_client/helpers.py",
+   "line": 52
+  },
+  {
+   "fact": "The only internal caller of the seven listings is the legacy fallback in get_item_by_name. It passes only `search`, so it doesn't rely on the old `user` handling.",
+   "file": "music_assistant_client/music.py",
+   "line": 2838
+  },
+  {
+   "fact": "A soft LinkedUser is dropped below schema 44 before the schema requirement is computed, so the listing runs as the signed-in account instead of being refused.",
+   "file": "music_assistant_client/helpers.py",
+   "line": 92
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. All seven library listings handle a LinkedUser consistently, usernames and user ids work as before, and the new test covers a soft user on both sides of schema 44.",
+ "request_id": "client-418-issue-8283926810",
+ "seconds": 41.538796454999996,
+ "credits": 58.3942
+}
