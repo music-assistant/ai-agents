@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a6b7489921961cecac6b27b05ee635bc021d782c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 512,
+   "explanation": "Both views now show existing line lyrics first and add word lyrics later. When these arrive mid-song, this watcher resets the active line and moves the sheet off screen, so it visibly jumps and scrolls back in, even on players without a clock where the synced LRC rows don't change.",
+   "fix": "Skip the reset when the rows to display don't change, and otherwise restore the active line and its position right after rebuilding."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 2041,
+   "explanation": "Both views treat a failed word lyrics request as harmless and catch it, but the command doesn't set `suppressGlobalError`, so `handleResultMessage` still shows an error toast. Listeners can get an error for an optional background lookup while their line lyrics work fine.",
+   "fix": "Pass `{ suppressGlobalError: true }` as the third argument of `sendCommand` here."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and only the tests read it. The comment above it is also wrong: `LyricsViewer` passes its own `wordMode` to the elapsed-time composable.",
+   "fix": "Remove the alias and its comment, and return only `accurateTime`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 583,
+   "explanation": "The track lyrics loading here is now almost a line-by-line copy of the code in `PlayerFullscreen.vue`, including the generation check, the word lyrics fallback and the metadata update. Any later fix has to be made twice, and the project standards put shared stateful logic in `src/composables/`.",
+   "fix": "Move the track lyrics loading into a shared composable, for example next to `useWordLyricsClock`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`LyricsViewer` is now the only production caller of `useLyricsElapsedTime`, so moving the clock out of the two views leaves no other caller behind.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "The fullscreen player passes `active` from the panel's visibility, so the viewer's internal clock still stops when the player is closed.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 241
+  },
+  {
+   "fact": "The transcript sync toggle reads the queue position directly, so it doesn't depend on the elapsed time removed from the fullscreen player.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 853
+  },
+  {
+   "fact": "`getTrackLyrics` still returns two items, so callers that destructure the pair, and the party view's prefetch of the next track, keep working.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2031
+  },
+  {
+   "fact": "The player clock is only read for players that advertise `ACCURATE_TIME`, so other players keep using the queue position.",
+   "file": "src/helpers/activeElapsedTime.ts",
+   "line": 159
+  }
+ ],
+ "unread": [],
+ "summary": "Word highlighting and the line-by-line fallback hold up, with no blocking issues found. Four minor points remain: a visible jump when word lyrics arrive late, an unwanted error toast, an unused alias and duplicated loading code.",
+ "request_id": "frontend-3677-push-a6b748992196",
+ "seconds": 140.36301724100002,
+ "credits": 123.74358
+}
