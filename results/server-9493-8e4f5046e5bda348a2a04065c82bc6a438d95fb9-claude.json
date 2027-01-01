@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e4f5046e5bda348a2a04065c82bc6a438d95fb9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 330,
+   "explanation": "On OpenSubsonic, marking older episodes as played returns a count, but the episodes still show as unplayed. `parse_epsiode` (`opensubsonic/parsers.py:561`) sets the episode's provider to the domain `opensubsonic`, so progress is stored under that name, while `_get_resume_rows` looks it up by instance id (`opensubsonic--...`). Marking a single episode already has this mismatch.",
+   "fix": "Set `provider=instance_id` on the episodes (and podcasts) in `opensubsonic/parsers.py`, and decide whether progress already stored under the domain needs a migration. This can be a separate PR."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4680,
+   "explanation": "The limit also counts items the provider never sends a request for. Yandex Music's `on_played` only handles audiobooks, yet marking more than 50 of its podcast episodes as unplayed is refused, and marking more than 50 older ones as played ends with a false \"Only the first 50\" issue in the task.",
+   "fix": "Let a provider say which media types it reports, and leave other items out of the reports and the limit check."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Providers now raise a failed report when the item isn't playing. For podcast episodes, `_forward_play_report` gathers reports with `return_exceptions=True` and logs failures, so a pause, stop or single mark doesn't fail.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4860
+  },
+  {
+   "fact": "Reports for other media types run through `create_task`, which logs exceptions by default, so an error raised by Audible, BookOrbit, Storytel or Yandex Music doesn't reach the caller of `mark_item_played`.",
+   "file": "music_assistant/mass.py",
+   "line": 1127
+  },
+  {
+   "fact": "The only caller of `set_last_position` passes `is_playing`, so its default of True hides no failure.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 218
+  },
+  {
+   "fact": "The gPodder client's `update_progress` has one caller, `on_played_batch`, which passes the new list of actions.",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 447
+  },
+  {
+   "fact": "`_resolve_audiobook_chapter_map` now raises on failed requests. Its only caller, `_report_audiobook_progress`, catches that while the book plays and raises it otherwise.",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 4046
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: marking older episodes as played has no visible effect on OpenSubsonic, because progress is stored and looked up under different provider ids. One minor point: the 50-item limit also counts items a provider never reports.",
+ "request_id": "server-9493-push-8e4f5046e5bd",
+ "seconds": 297.35860744700005,
+ "credits": 223.10252
+}
