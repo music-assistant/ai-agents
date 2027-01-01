@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "dcee6e441ee0f66e971766d3847a67db09120426",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 421,
+   "explanation": "When the incoming buffer exists but has no chunks yet, `_get_head` returns a `TrackPart` containing empty PCM. `measure_levels` then calls `np.convolve` with an empty array, causing the mixer to fall back to standard crossfade instead of fitting the transition from the outgoing track alone; return `None` when no chunks are available."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/fitting.py",
+   "line": 96,
+   "explanation": "An entirely silent buffered intro with unknown track loudness is treated as if it were playing at full strength because `usual_level` returns `None` and `incoming` stays empty. This misses precisely the long silent starts Automatic should compensate for; represent the available silent samples as zero power and assume normal level only beyond the buffer."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/fitting.py",
+   "line": 121,
+   "explanation": "The private `_find_start` helper has a multiline docstring with a parameter list, contrary to the review guidelines. Reduce it to a single-line description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 407,
+   "explanation": "The new private `_get_head` method has a multiline docstring with a parameter list; use a single-line summary instead."
+  }
+ ],
+ "request_id": "server-9681-issue-8287704503",
+ "seconds": 21.39149420599999,
+ "credits": 63.44648
+}
