@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "21f10cdc6b4d4a4dabb8d81f0f2bfafcef5f713f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 141,
+   "explanation": "The fitted crossfade takes its length from the `crossfade_duration` setting and is now the normal smart crossfade on servers without the analysis, but `CONF_ENTRY_CROSSFADE_DURATION` still has `depends_on_value=STANDARD_CROSSFADE`. With Smart crossfade selected globally, the setting that controls the overlap is not offered, and its label and description still say it only concerns the standard crossfade; offer it for smart crossfade too, or use a fixed default here.",
+   "principle": "All configuration must be driven through the UI/config controller, so a setting that affects playback has to be reachable in the mode that uses it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2928#discussion_r2683016235"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 117,
+   "explanation": "The `smart_fades/` file layout in this README was not updated: it omits the new `fitting.py` and `levels.py` modules, and the `fades.py` entry does not mention the new `FittedCrossFade`.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR; the README covers the folder's layout.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 1063,
+   "explanation": "The settings table still says `crossfade_duration` is read \"for a standard crossfade\", but this PR also makes it the base length of every fitted smart crossfade.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 520,
+   "explanation": "The comment on `SmartCrossfadeStyle.AUTOMATIC` says the transition is \"planned from their analysis\", which is no longer true in general: automatic is now offered on every server and fits a crossfade to the audio levels where there is no analysis.",
+   "principle": "Comments must describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9681-issue-8285831733",
+ "seconds": 98.395370112,
+ "credits": 122.29998
+}
