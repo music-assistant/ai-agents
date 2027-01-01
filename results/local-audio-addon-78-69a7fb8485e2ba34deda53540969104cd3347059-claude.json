@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "69a7fb8485e2ba34deda53540969104cd3347059",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 179,
+   "explanation": "Saved volume limits are only applied when the limit or the card profile changes. If the volume is raised elsewhere, such as with `ha audio volume output`, this callback only handles startup mute and notifies clients, so the output stays above the limit that the API still reports.",
+   "fix": "Reapply the saved device and card limits in this callback and after the first connection, lowering only the outputs that exceed them."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 49,
+   "explanation": "The README still says that setting `WEB_HOST` to `0.0.0.0` exposes only status and logs. It now also exposes the audio device and card lists without authentication, including hardware serial numbers; the comment in `docker-compose.yml` has the same gap.",
+   "fix": "Mention the device and card lists, including hardware identifiers, in both places."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_backend.cpp",
+   "line": 22,
+   "explanation": "Only a test calls `apply_sink_reset`, and nothing else uses `suspend_sink`, so the PR adds backend code that the manager never runs.",
+   "fix": "Leave both out until a feature needs them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The HttpServer constructor keeps its signature, and its only production caller passes the same arguments as before.",
+   "file": "manager/src/main.cpp",
+   "line": 18
+  },
+  {
+   "fact": "Standalone PUT, POST, DELETE and PATCH requests now return 403 before routing. Every standalone route was already GET-only, so no working request is lost.",
+   "file": "manager/src/http_server.cpp",
+   "line": 250
+  },
+  {
+   "fact": "The audio worker pool has one thread, so backend setup, API requests, reconnects and change callbacks run one at a time, and setup finishes before any request uses the audio API.",
+   "file": "manager/src/http_server.cpp",
+   "line": 178
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: saved volume limits aren't enforced when the volume is raised outside the manager. Two minor points cover outdated web API documentation and unused reset code.",
+ "request_id": "local-audio-addon-78-issue-8292556736",
+ "seconds": 259.824336379,
+ "credits": 126.33726
+}
