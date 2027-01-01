@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dcee6e441ee0f66e971766d3847a67db09120426",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/fitting.py",
+   "line": 112,
+   "explanation": "The private helper `_find_start` has a multi-line docstring with a full parameter list, and so does `_get_head` in `mixer.py`. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten both docstrings to one line, and keep an inline comment only where a parameter's meaning isn't clear from its name."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`FittedCrossFade` subclasses `StandardCrossFade`, so `applied_crossfade_mode` excludes it explicitly and a fitted fade is still reported as a smart crossfade.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 721
+  },
+  {
+   "fact": "The flow stream's `isinstance` check for `StandardCrossFade` also matches a fitted fade. That is correct, because a fitted fade also passes everything after its overlap through untouched, so only the overlap has to be in hand.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3833
+  },
+  {
+   "fact": "`plans_smart_fades` still returns true only when the analysis is used and the queue is not in radio style, so smart shuffle, the managed pool and the held-back tail length behave as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 533
+  },
+  {
+   "fact": "The renamed `trailing_silence_bytes` parameter has no remaining users in `repo/`. The only production code that passes it by name is the standard crossfade builder, which now uses `tail_trim_bytes`.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 250
+  },
+  {
+   "fact": "An error while fitting, including a failed read of the incoming buffer, is caught and leaves the boundary to the standard crossfade, so it can't stop the stream.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 394
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: the fitted crossfade, the radio style setting and their callers are consistent, and the READMEs match the new behavior. There is one minor docstring style point.",
+ "request_id": "server-9681-issue-8287704503",
+ "seconds": 130.51623492000002,
+ "credits": 124.26452
+}
