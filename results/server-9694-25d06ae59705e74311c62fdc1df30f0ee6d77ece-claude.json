@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "25d06ae59705e74311c62fdc1df30f0ee6d77ece",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 634,
+   "explanation": "The stored loudness is used even when the source already levelled the audio. If a Spotify track was measured at -20 LUFS with Spotify's normalization off, and that option is now on, the track gets an 11 dB boost on top of Spotify's own, so its level is wrong and its peaks can be cut off. Playback skips its gain in this case.",
+   "fix": "Treat the loudness as unknown when `self.mass.streams.source_normalizes_audio(streamdetails)` is true, and add a test for a levelled source with a stored value."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 634,
+   "explanation": "For a 5.1 or 7.1 file with a ReplayGain tag, `streamdetails.loudness` is that of the original layout, while a stereo player's buffer holds the quieter stereo mix. Playback converts the value first, but the visualizer doesn't, so a 5.1 track is drawn about 7.7 dB too low there.",
+   "fix": "Use the loudness of the stereo mix, as `StreamsAudio._get_stereo_mix_loudness()` does for playback, when the buffer holds that mix."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An album run still takes the fixed gain only when the estimate is None, and otherwise applies the album limit to the uncapped estimate. Only items that play as part of an album are read here, so also storing an estimate for other items does not change playback.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4893
+  },
+  {
+   "fact": "The gain applied to playback comes from start_gain and the correction only. It never reads the renamed estimate or the new loudness property, so what is heard does not change.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 87
+  },
+  {
+   "fact": "_render_due has one caller outside the tests, and it passes the item that the cursor was just aligned to, so the gain belongs to the audio being drawn.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 463
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point, both about cases where the stored loudness does not match the audio being drawn. Playback gain is unchanged, and the two points raised earlier about album estimates and fixed gain are fixed.",
+ "request_id": "server-9694-issue-8290756205",
+ "seconds": 113.99849035800003,
+ "credits": 91.47022
+}
