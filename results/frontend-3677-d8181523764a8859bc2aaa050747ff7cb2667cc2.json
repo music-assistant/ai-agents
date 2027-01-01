@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d8181523764a8859bc2aaa050747ff7cb2667cc2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "A line without its own start time is discarded when its first word is untimed, even if later words have timestamps. Both timing checks accept this input, so the viewer can replace valid fallback lyrics with an empty sheet. Use the first timed word rather than the first word."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "An entirely untimed word-only document loses every line here. Fullscreen considers the document available and the viewer explicitly selects it when no plain lyrics exist, but then displays \u201cno lyrics available\u201d instead of the document's readable text."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "When a word has no end and the following token is untimed, the fallback skips straight to the line boundary. An untimed punctuation or whitespace token between two timed words therefore leaves the first word active over the later word because findActiveWord returns the first match."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useTrackLyrics.ts",
+   "line": 73,
+   "explanation": "When metadata is empty, successfully fetched line lyrics are withheld until the additional word lookup finishes, even on players without a precise clock. Publish the line lyrics immediately and check the load generation before issuing the second request so skipped tracks do not trigger unnecessary lookups."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useTrackLyrics.ts",
+   "line": 86,
+   "explanation": "The new shared loader reports a failed primary lyrics lookup only through console.error, leaving users unable to distinguish a request failure from unavailable lyrics. The frontend standards require user-visible error feedback rather than console-only reporting."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "The usePlayerClock alias is unused by either production caller; LyricsViewer passes its own wordMode to the elapsed-time composable. Returning the same computed value twice and documenting a consumer that does not use it adds unnecessary indirection."
+  }
+ ],
+ "request_id": "frontend-3677-push-d8181523764a",
+ "seconds": 32.20634148500001,
+ "credits": 61.65352
+}
