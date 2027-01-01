@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "63d5682302a9e0464f345d9db007224387eb836d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 771,
+   "explanation": "The raw-tag check compares `LOWER(eg.name)` with the tag, but the scanner matches exclusions on the normalized `search_name`, so with `Hip-Hop` globally excluded a `Hip Hop` tag still counts as propagatable here (same at line 823). The raw queries also skip `genre_media_item_exclusion`, so online genres can be suppressed for an album or artist that will never inherit the excluded genre; resolve raw tags through the existing normalization/lookup and apply the per-item exclusions.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same logic: check for reusable utilities before writing new ones.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_genres.py",
+   "line": 3403,
+   "explanation": "This test runs EXPLAIN on hand-copied (and, for the probe, simplified) SQL instead of the statements the controller executes, so it stays green if the production queries lose their `INDEXED BY` or regress. Capture the real queries by wrapping `database.execute`/`get_rows_from_query`, as `test_scanner_searches_genre_lookup_by_index` in this file already does.",
+   "principle": "Tests must be added or updated under `tests/` to cover the changed functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 680,
+   "explanation": "`has_propagatable_track_genres` is a roughly 150-line method with four near-identical SQL statements that repeat the provider filter and exclusion clauses for albums and artists, and restate the propagation rule in `_propagate_genre_mappings_to_parents`. Build the shared clauses once so the enrichment check and the propagation rule cannot drift apart.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-9661-push-63d5682302a9",
+ "seconds": 94.41109571900006,
+ "credits": 94.39132
+}
