@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "27ea031c1828514bf70f9fc1d6a5b4bccd5a0c73",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 309,
+   "explanation": "After a move to later, `move()` hands out every frame in the ring with its new moment and no upper limit, so frames can go out up to about 8 seconds ahead (5 seconds of lead plus a move of up to 3). The `subscribe()` docstring promises at most LEAD_SECONDS, and the visualizer README says \"never more than 5 seconds before the player plays it\".",
+   "fix": "Mention the exception in the docstring and the README, or hold back frames beyond the lead until they are due."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 541,
+   "explanation": "The new private methods `_keep_in_step` and `_find_in_flow_stream` (playback_tracker.py) have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both to one line and keep any needed detail in an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The extracted flow lookup only reads queue state. `_get_flow_queue_stream_index` still checks whether the position is reliable before it stores the playing entry, so its callers get the same results as before.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 609
+  },
+  {
+   "fact": "`reported_position` is new and its only caller in the server is the visualizer tap, so queue progress and playback don't depend on it.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 433
+  },
+  {
+   "fact": "The ring now keeps 4 seconds of the past, but `scheduled()` filters it to 1 second, so a viewer that joins gets the same backlog as before.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 273
+  },
+  {
+   "fact": "The beat methods now take the cursor instead of an anchor and a speed. All their callers are in this file and pass the live cursor, so beats that arrive after a move use the moved timeline.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 687
+  },
+  {
+   "fact": "A move sends the existing `stream/clear` message before the frames go out again, and the relay never evicts control messages while frames are queued, so viewers need no new message type.",
+   "file": "music_assistant/controllers/streams/visualizer/relay.py",
+   "line": 112
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the timeline correction holds up across seeks, speed changes, groups and flow mode. Two minor points, on the documented 5 second lead and on private docstrings.",
+ "request_id": "server-9693-issue-8289974603",
+ "seconds": 142.682564018,
+ "credits": 106.7115
+}
