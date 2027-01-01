@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8fc4f5af68fb907d74a3ea894eb3c76e46663dda",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 158,
+   "explanation": "Only the first start intent's press is awaited. If the service was already running for playback and a widget press starts reconnecting, the playable-item flow can become false and stop the service, cancelling the pending command before it reaches the player."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+   "line": 23,
+   "explanation": "The timeout result is discarded, so a delayed home-network search lets the command proceed using the previous HOME answer. After leaving home, this can control a remote speaker despite the user's \u201cOnly this device when away\u201d setting."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 65,
+   "explanation": "Once started, the observer is never cancelled when the last widget is removed. It continues collecting playback changes, loading artwork and writing the widget cache for the rest of the process lifetime even though there is nothing to display."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 86,
+   "explanation": "Service lifecycle callbacks call drawClosed on the main thread, where runBlocking waits for the render lock and performs synchronous file reads, bitmap decoding and widget updates. The two-second coroutine timeout cannot interrupt blocking disk or binder operations, so closing the app can stall the main thread."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 168,
+   "explanation": "The connected draw unconditionally displays the previously cached cover before checking whether its URL matches the new track. Switching players or tracks therefore shows unrelated artwork until the new download completes, potentially for several seconds on a slow connection."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
+   "line": 116,
+   "explanation": "The disconnected state always permits switching players when that button is configured, even when Android Auto is active. The widget consequently displays a button that AppPressEnvironment.switchPlayer deliberately ignores, contrary to the documented car behavior."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AppPresence.kt",
+   "line": 32,
+   "explanation": "The private isWidgetSettings helper appears above the public track method. Move it below the public methods to follow the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
+   "line": 49,
+   "explanation": "The private rendering helpers appear before the public views method. Place the public methods together before the private helpers."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 75,
+   "explanation": "The private isPlayerSwitch helper interrupts the public method section. Move it below redraw alongside the other private helpers."
+  }
+ ],
+ "request_id": "mobile-app-1695-push-8fc4f5af68fb",
+ "seconds": 34.00643034100001,
+ "credits": 62.90564
+}
