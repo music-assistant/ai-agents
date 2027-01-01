@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "44fd028d91408bc8f2b275d086c8b895efdfd732",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 74,
+   "explanation": "The redaction only covers pairing credentials, but sendspin-cli also logs the full server URL at info level, as scripts/smoke_test.sh documents. URLs containing usernames and passwords are consequently published through the unauthenticated standalone log API and WebSocket."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/control_socket.cpp",
+   "line": 102,
+   "explanation": "The pairing code is published both explicitly and through the raw status map. Standalone containers listen on all interfaces without authentication, so anyone on the network can read the code intended to authorize pairing."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/http_server.cpp",
+   "line": 216,
+   "explanation": "The standalone promotion endpoint accepts an unauthenticated POST from any network client and permanently writes the advanced-mode marker. On the next restart, main.cpp skips the Basic Mode player and starts no replacement, leaving playback unavailable."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 114,
+   "explanation": "Capturing stdout as newline-delimited logs breaks the supported stdout audio backend. Its binary audio is redirected to stderr, modified by line processing and potentially published as log history instead of remaining an intact stdout stream."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 214,
+   "explanation": "A failed status poll clears only connected, leaving the previous streaming state, track metadata and raw connected value intact. HTTP and WebSocket clients can therefore receive contradictory, stale playback information indefinitely while the control socket is unavailable."
+  },
+  {
+   "severity": "problem",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+   "line": 105,
+   "explanation": "The documented multiple-player Compose setup uses host networking and distinct player ports, but every instance now also binds port 8096 by default. Existing second instances will fail before launching their player; update the Compose example and documentation to assign distinct WEB_PORT values as well."
+  }
+ ],
+ "request_id": "local-audio-addon-77-issue-8291181864",
+ "seconds": 28.044688567999998,
+ "credits": 114.6078
+}
