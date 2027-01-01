@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4102a43deb94a33d4b555a42e47a895f67d6cf3f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the code creates a separate line for each timestamp and shifts its word timings. This misleads callers about how repeated lines are returned.",
+   "fix": "Say that a line with several timestamps is repeated for each one, with its word timings shifted to match."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 338,
+   "explanation": "This test says `TrackLyrics` is sent to clients as a three-item list, but it is now internal: `get_track_lyrics` returns two items and word lyrics have their own command. The test protects a response format that no longer exists.",
+   "fix": "Remove the serialization check and keep the `has_timed` checks under a matching test name."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`metadata/get_track_lyrics` still returns a two-item tuple, so AI Radio's two-value unpacking and existing API clients keep working.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 537
+  },
+  {
+   "fact": "`normalize_lrc_lyrics` now applies the offset tag but also removes it from its output, so normalizing stored lyrics again does not shift them twice.",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 67
+  },
+  {
+   "fact": "FeiNiu applies its own offset and drops the offset tag before the final `normalize_lrc_lyrics` call, so its synced lyrics are not shifted twice.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 85
+  },
+  {
+   "fact": "`ACCURATE_TIME` is copied only from the active output protocol, so an idle linked Sendspin output does not make a player report accurate timing.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1081
+  },
+  {
+   "fact": "A sync group takes `ACCURATE_TIME` only from its current sync leader, so a dormant group or another member cannot add it.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 221
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` is 151, one above the 150 shown for the base branch in the diff, which covers the new command and the new `word_lyrics` field.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "Word-level lyrics look sound, and existing clients keep the two-item lyrics response. Two minor points remain: an outdated docstring and a test for a response format that no longer exists.",
+ "request_id": "server-9263-push-4102a43deb94",
+ "seconds": 104.89082857400001,
+ "credits": 119.3118
+}
