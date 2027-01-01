@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a369bf52b69be6ed55874e8e9e9dcd4739d0cb7c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qobuz/__init__.py",
+   "line": 1373,
+   "explanation": "The docstring of the private helper `_estimate_album_type` spans several lines and has a parameter list, while the review guidelines ask for one line on private helpers.",
+   "fix": "Shorten it to one line, e.g. \"Return SINGLE or EP for a short release without a type of its own, else UNKNOWN.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The estimate is applied only in get_artist_albums, after parsing. _parse_album is unchanged, so library sync, search, album details and recommendations keep the types they had.",
+   "file": "music_assistant/providers/qobuz/__init__.py",
+   "line": 509
+  },
+  {
+   "fact": "Adding a listed album to the library fetches the full item again through get_item, so the estimated type is not what gets stored.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2022
+  },
+  {
+   "fact": "Artist matching filters reference albums only on COMPILATION, so albums that change from UNKNOWN to SINGLE or EP are still used as references.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1717
+  },
+  {
+   "fact": "Artist playback that skips singles reads only the library listing, so the estimated types on a provider listing don't drop anything from the queue.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 799
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the estimated type stays in the artist listing, is not stored in the library and adds no requests per album. One minor docstring style point.",
+ "request_id": "server-9697-issue-8290821014",
+ "seconds": 48.291617779000035,
+ "credits": 68.66286
+}
