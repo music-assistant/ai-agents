@@ -1,0 +1,320 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ba76444a6f52891cb8007fe894d064e9f79dd576",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The saved settings are applied without checking for standalone mode, but standalone rejects every write and nothing shipped creates advanced/config.yaml. It takes hand-made or copied settings files, which isn't normal use.",
+    "file": "manager/src/http_server.cpp",
+    "line": 186
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The timer only keeps restarting while sink, source or card events arrive less than 1.5 seconds apart without a break. Normal mixer use pauses, and the limit is then applied 1.5 seconds later.",
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 302
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The first available snapshot does clear the pending flag, so a card that appears later isn't muted. This only affects Advanced Mode with a card that shows up after the manager has started, and the setting is meant for startup.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 100
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Muting a card without outputs does return 200 and change nothing, but there is no sound to mute and the card listing already shows when its profile is off.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 171
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The USB path always opens stream0 and never uses alsa.device, although the HDA path does. A second USB playback device therefore gets the first one's formats and rates with inferred set to false.",
+    "file": "manager/src/alsa_capabilities.cpp",
+    "line": 93
+   },
+   {
+    "ids": [
+     "A6",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only a test calls apply_sink_reset, and only apply_sink_reset calls suspend_sink. The PR adds an interface method, two implementations and a test for code that never runs.",
+    "file": "manager/src/audio_backend.cpp",
+    "line": 22
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Limits are only applied when advanced/config.yaml exists, and neither the image nor the API creates it. On a normal install, saving a limit returns 200 without enforcing it, while the changelog advertises volume limits.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 156
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "play_test_tone returns false both for a tone already playing and for a refused, failed or timed-out PulseAudio stream. The API turns all of these into an empty 409 and logs nothing.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 145
+   },
+   {
+    "ids": [
+     "B4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The WEB_HOST text mentions only status and logs, but the unauthenticated API now also returns device and card details, including serial numbers and Bluetooth addresses.",
+    "file": "README.md",
+    "line": 49
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "profile_name, card_name and last_known_sink are saved, but no code acts on the stored values.",
+    "file": "manager/src/device_store.cpp",
+    "line": 120
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "This PR introduces the settings files, so no released version wrote the older serial keys. The fallback only helps if the same device first appears without a bus path, which is unlikely.",
+    "file": "manager/src/device_store.cpp",
+    "line": 27
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The existing C++ classes here already put private members and helpers first, as Stream does, so the new classes follow the local style.",
+    "file": "manager/src/http_server.cpp",
+    "line": 79
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Move blocking PulseAudio calls off the manager's only processing thread.",
+    "raised_by": [
+     "review-5119202030"
+    ],
+    "settled_by": [
+     "review-5119229568",
+     "review-5119245556"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Reconnect automatically after PulseAudio disconnects.",
+    "raised_by": [
+     "review-5119202036"
+    ],
+    "settled_by": [
+     "review-5119229565",
+     "review-5119245388"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Return HTTP 503 when PulseAudio can't be reached or listing devices fails.",
+    "raised_by": [
+     "review-5119202042"
+    ],
+    "settled_by": [
+     "review-5119229567",
+     "review-5119245476"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply a new device limit immediately and reapply saved limits after a profile switch.",
+    "raised_by": [
+     "review-5119202046"
+    ],
+    "settled_by": [
+     "review-5119229574",
+     "review-5119246048"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the loudest channel against the limit and preserve the balance when lowering the volume.",
+    "raised_by": [
+     "review-5119202049"
+    ],
+    "settled_by": [
+     "review-5119229576",
+     "review-5119246103"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply the saved mute-on-startup setting.",
+    "raised_by": [
+     "review-5119202051"
+    ],
+    "settled_by": [
+     "review-5119229572",
+     "review-5119245840"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep device settings when a profile switch changes the number of outputs.",
+    "raised_by": [
+     "review-5119202056"
+    ],
+    "settled_by": [
+     "review-5119229573",
+     "review-5119245931"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make DAC information available in the container or document how to provide it.",
+    "raised_by": [
+     "review-5119202062"
+    ],
+    "settled_by": [
+     "review-5119229571",
+     "review-5119245735"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Log the error before returning HTTP 500.",
+    "raised_by": [
+     "review-5119202065"
+    ],
+    "settled_by": [
+     "review-5119229569",
+     "review-5119245659"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Reapply saved limits on first connection, after reconnects and after external volume changes.",
+    "raised_by": [
+     "review-5119308218"
+    ],
+    "settled_by": [
+     "review-5119381587",
+     "review-5119389047",
+     "review-5119405699"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep card and output limits separate and apply the lower one.",
+    "raised_by": [
+     "review-5119308220"
+    ],
+    "settled_by": [
+     "review-5119381586",
+     "review-5119389121",
+     "review-5119405578"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read only playback formats from the HDA codec the output uses, or mark the result as inferred.",
+    "raised_by": [
+     "review-5119308224"
+    ],
+    "settled_by": [
+     "review-5119381584",
+     "review-5119389194",
+     "review-5119405476"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! The overall structure is sound, and all twelve changes requested in the two earlier reviews are now fixed. Four issues remain, the most important being that saved volume limits have no effect on a standard installation.\n\n**Requested changes**\n\n1. [PROBLEM] On a standard installation, an output can keep playing above its saved volume limit (see the comment on `audio_api.cpp`).\n2. [PROBLEM] Clients can't tell whether a test tone is already playing or PulseAudio failed to play it (see the comment on `audio_api.cpp`).\n3. [PROBLEM] USB outputs can show formats and sample rates that belong to another output (see the comment on `alsa_capabilities.cpp`).\n4. [PROBLEM] The new output reset code is only used by its own test (see the comment on `audio_backend.cpp`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "manager/src/audio_api.cpp",
+    "line": 156,
+    "body": "[PROBLEM] Saving a volume limit reports success, but the manager only enforces it when `advanced/config.yaml` exists. Neither the installation image nor the API creates that file, so users can see their saved limit while playback continues above it. Either enforce limits in Basic Mode, reject the setting there, or make clear in both the response and the changelog that the limit isn't enforced yet.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_api.cpp",
+    "line": 145,
+    "body": "[PROBLEM] Someone trying a test tone gets the same empty 409 response whether another tone is playing or PulseAudio refuses the request, fails or times out. Nothing in the logs explains which happened. Keep 409 for a tone already playing, and log PulseAudio failures and return 503 for those.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/alsa_capabilities.cpp",
+    "line": 93,
+    "body": "[PROBLEM] This reads `stream0` for every output, so a USB interface with multiple playback devices can show the first device's formats and sample rates as measured capabilities of the others. Read the stream that matches `alsa.device`, or mark the capabilities as inferred if you can't identify the matching stream.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_backend.cpp",
+    "line": 22,
+    "body": "[PROBLEM] No feature uses `apply_sink_reset` during playback or device management, and `suspend_sink` exists only to support it. Remove both and the test that calls the reset until a feature needs them.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "USB DAC",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems remain: volume limits aren't enforced on a normal install, test tone failures all look the same, USB probing can report the wrong formats, and the sink reset code is unused. The earlier requested changes are fixed, and no test on a real audio device is confirmed yet."
+ },
+ "request_id": "local-audio-addon-78-issue-8293229031",
+ "seconds": 114.00545905099995,
+ "credits": 80.79334
+}
