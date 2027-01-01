@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d19df8d35b6b6268e62e5dca664cdfea124d6e54",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2314,
+   "explanation": "The docstring of the private method `_get_playable_audiobook_chapters` spans several lines and has a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"\"\"Return the chapters of an audiobook, raising if this account may play none of them.\"\"\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new AudioError is handled when a queue item's source is selected: it is remembered, the other candidates are still tried, and it is raised again only if none of them resolves.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 481
+  },
+  {
+   "fact": "The second chapter request reaches Spotify: use_cache respects the bypass set by handle_refresh, fetches on its own and stores the new result.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 197
+  },
+  {
+   "fact": "Audiobook chapter requests never go through the provider proxy, whose token has no user account, so is_playable reflects the user's own account.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 134
+  },
+  {
+   "fact": "Chapters without an is_playable field count as playable, so audiobooks for which Spotify does not report it start as before.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2877
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it describes: an audiobook with no playable chapters now fails right away with a clear message, and errors from the second check are shown as they are. There is one minor docstring style point.",
+ "request_id": "server-9673-push-d19df8d35b6b",
+ "seconds": 64.11995526600003,
+ "credits": 93.2683
+}
