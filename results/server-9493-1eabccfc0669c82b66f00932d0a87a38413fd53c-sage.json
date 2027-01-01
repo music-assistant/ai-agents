@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1eabccfc0669c82b66f00932d0a87a38413fd53c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1338,
+   "explanation": "`music/mark_items_played` and `music/mark_items_unplayed` report in the foreground, where `report_current_task_failure` does nothing because there is no task, so with more than 50 items the rest are dropped with only a server log line and the call still succeeds. For unplayed items the playlog row is already deleted and the listing falls back to the provider's state, so episodes past the limit that the provider holds as played show as played again; reject or surface the overflow to the caller.",
+   "principle": "Never silently swallow errors or anomalous data: let it propagate or raise, and don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4626,
+   "explanation": "The new bulk commands accept `ItemMapping`s, and each one is resolved here with its own `get_item` call, which for podcast episodes calls the provider's `get_podcast_episode` per item. This runs before `play_report_limit` applies and has no cap, so one bulk request can trigger an unlimited number of sequential provider lookups; resolve episodes from the cached podcast listing or cap the number of mappings.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  }
+ ],
+ "request_id": "server-9493-push-1eabccfc0669",
+ "seconds": 222.16362776100004,
+ "credits": 159.24478
+}
