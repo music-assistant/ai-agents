@@ -1,0 +1,338 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a6b7489921961cecac6b27b05ee635bc021d782c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both views now show line lyrics first and add word lyrics later. That triggers this watcher, which clears the active line and moves the sheet off screen even when the rows don't change. During playback the sheet visibly slides back in. While paused on a player without a precise clock, the position doesn't change, so the sheet stays out of view until playback moves. Not critical: it recovers by itself, and opening the panel while paused already had this gap before the PR.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 512
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a line with no start time of its own, an untimed first word and a timed later word. Line starts are used first, and nothing suggests lyrics arrive in this shape in normal use.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A3",
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real: a word document without any timestamps gives no rows while the lyrics button says lyrics are available. It only happens when a word-level document has no timings at all and there are no plain or LRC lyrics, which is unusual.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 61
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The end time only looks at the next word's start, so an untimed word in the middle of a timed line would keep the earlier word lit. That needs a partly timed line without word ends; fully timed lines work correctly.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 140
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A line with only untimed words would stay dimmed while active. It needs a document that mixes timed lines with lines split into untimed words; lines without a word list already fall back to line highlighting.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 70
+   },
+   {
+    "ids": [
+     "A6",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The line lyrics do wait for the second request, and a skipped track still sends it. The second lookup is meant to be answered from what the first one cached, so the delay should be short, and the later generation check keeps stale results off screen.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 1051
+   },
+   {
+    "ids": [
+     "A7",
+     "B4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The track lyrics loading, with its generation check, metadata check, two lookups, error fallback and metadata update, is nearly identical in both views and grew considerably in this PR. The project standards put shared stateful logic in a composable.",
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 583
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new karaoke tests build partial queue items and tracks by hand and cast them to never, while typed queueItem and track factories exist in tests/fixtures. The repository instructions ask for those factories.",
+    "file": "tests/views/PartyDashboardView.test.ts",
+    "line": 618
+   },
+   {
+    "ids": [
+     "A9",
+     "B3",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "usePlayerClock is only an alias of accurateTime. Both views read only accurateTime, and LyricsViewer passes its own wordMode to the elapsed-time composable, so the comment is wrong too.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The command doesn't set suppressGlobalError, so a failed optional lookup still goes through the global error handling although both views catch it and keep the line lyrics.",
+    "file": "src/plugins/api/index.ts",
+    "line": 2041
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The previous review asked for exactly this lookup when line lyrics exist but word timings are missing, and confirmed it as fixed. The result can also help players without a precise clock, because its line timings replace untimed plain text.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 1035
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The repository instructions ask for helper tests next to the helper, as src/helpers/foo.test.ts, but the new wordLyrics and playerClock tests are under tests/helpers.",
+    "file": "tests/helpers/wordLyrics.test.ts",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reply to each review conversation with what was done to fix it, then resolve the conversations.",
+    "raised_by": [
+     "issue-7929701576"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Fix the word-only fallback, clock check, last-word timing and dropped lines, and add tests and screenshots.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296844",
+     "review-4964296853",
+     "review-4964296868",
+     "review-4964296878"
+    ],
+    "settled_by": [
+     "issue-7812721740",
+     "review-5020229512",
+     "review-5020229945",
+     "review-5020230263",
+     "review-5020230604"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the word clock check into a shared composable, fix the gap break after a last word without an end, and prefer timed word lines over untimed plain text.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312145",
+     "review-4965312155",
+     "review-4965312158"
+    ],
+    "settled_by": [
+     "review-5020231335",
+     "review-5020231726",
+     "review-5020232103"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Land this after the models release and together with the paired server PR #9263.",
+    "raised_by": [
+     "review-4965312176"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Stop the whole lyrics sheet from re-rendering on every frame in word mode.",
+    "raised_by": [
+     "review-4965312135",
+     "pullreview-6463884405",
+     "review-5020279215"
+    ],
+    "settled_by": [
+     "review-5021960401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use Tailwind for the word fade, move the lyrics processing into a helper and test that helper directly.",
+    "raised_by": [
+     "pullreview-6463884405",
+     "review-5020279231",
+     "review-5020279242",
+     "review-5020279265"
+    ],
+    "settled_by": [
+     "review-5021051974",
+     "review-5021052280",
+     "review-5021052607"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that the lyrics clock stops when the lyrics are hidden.",
+    "raised_by": [
+     "pullreview-6467164774",
+     "review-5022857965"
+    ],
+    "settled_by": [
+     "review-5023517305"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Hold the lyrics position during announcements and use the shared fixtures in the clock test.",
+    "raised_by": [
+     "pullreview-6507436166"
+    ],
+    "settled_by": [
+     "pullreview-6508892303"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Fix the dimming of upcoming lines, the break countdown, breaks in the line-by-line fallback, and word mode for untimed words.",
+    "raised_by": [
+     "pullreview-6508892303",
+     "review-5055879224",
+     "review-5055879235",
+     "review-5055879237",
+     "review-5055879242"
+    ],
+    "settled_by": [
+     "review-5056371605",
+     "review-5056371671",
+     "review-5056371772",
+     "review-5056371833"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show word-only lyrics on the track details page.",
+    "raised_by": [
+     "pullreview-6509200754",
+     "review-5056136520"
+    ],
+    "settled_by": [
+     "review-5057071379"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep line lyrics when the word lookup fails, ignore stale party view responses, and test the Sendspin clock registration.",
+    "raised_by": [
+     "pullreview-6584422417",
+     "review-5117457643",
+     "review-5117457647",
+     "review-5117457654",
+     "review-5117457656"
+    ],
+    "settled_by": [
+     "review-5117582831",
+     "review-5117583045",
+     "review-5117583236",
+     "review-5117583428"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Request missing word timings when a track already has plain or line-synced lyrics.",
+    "raised_by": [
+     "pullreview-6584799070",
+     "review-5117776303",
+     "review-5117776311"
+    ],
+    "settled_by": [
+     "review-5118022159",
+     "review-5118022273"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Schnurzel700! Word highlighting and the line-by-line fallback look good, and all earlier requested code changes are fixed, including fetching missing word timings for tracks that already have line lyrics. There's still a visible jump when word timings arrive, and two places need to follow the project's standards.\n\n**Requested changes**\n\n1. [PROBLEM] The lyrics jump out of view when word timings arrive and can stay hidden while playback is paused (see the comment on `LyricsViewer.vue`).\n2. [PROBLEM] The fullscreen player and party view duplicate the lyrics loading logic, so every fix has to be made twice (see the comment on `PartyDashboardView.vue`).\n3. [PROBLEM] The new karaoke tests bypass type checking for tracks and queue items (see the comment on `PartyDashboardView.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 512,
+    "body": "[PROBLEM] When word timings arrive after the line lyrics, the viewer loses the active line and slides the lyrics off screen, even if the displayed lines haven't changed. They slide back in during playback, but on a paused player without a precise clock they stay hidden until the playback position changes. Only reset the view when the displayed lines change, restore the active line and its position immediately, and add a test for word timings arriving while paused.",
+    "suggestion": null
+   },
+   {
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 583,
+    "body": "[PROBLEM] The fullscreen player and party view handle both lyrics lookups, ignore responses for skipped tracks and save the results in almost identical ways. That makes it easy for a fix in one view to miss the other. Move the shared track lyrics loading into a composable under `src/composables/lyrics/`, following the [project standard](https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885).",
+    "suggestion": null
+   },
+   {
+    "file": "tests/views/PartyDashboardView.test.ts",
+    "line": 618,
+    "body": "[PROBLEM] These karaoke tests build incomplete queue items and tracks by hand and cast them to `never`, so type checking can't catch mistakes in the test data. Use the typed `queueItem` and `track` factories from `tests/fixtures/` instead, as the [project guidelines](https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md) require.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems remain: the lyrics sheet jumps when word lyrics arrive late, the lyrics loading is duplicated across two views, and the new karaoke tests bypass the typed fixtures. The earlier requested code changes are fixed."
+ },
+ "request_id": "frontend-3677-push-a6b748992196",
+ "seconds": 137.48558323,
+ "credits": 110.28828
+}
