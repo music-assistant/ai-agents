@@ -1,0 +1,203 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b774045cb3b6007bb5a66476d9a8fbb0387ad2cd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Each word is now an inline-grid box, which bidirectional layout treats as a neutral object, and nothing in the app or viewer sets a text direction. Hebrew and Arabic word lyrics therefore show their words in reversed order with the default settings, where the old inline spans kept the order. The fixed 90deg gradient also fills those words from the wrong end.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 799
+   },
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The front is scaled up and half the edge is added on top. For \"Hello \" (1-2s) and \"world\" (from 3s), the front is at 7.31 of 11 characters at 2s, so \"world\" has a gradient from about 2% to 50% during the whole rest. The edited test now expects this. The timing is visibly wrong, but the lyrics stay readable and usable, so it is a problem rather than a critical.",
+    "file": "src/helpers/lyricsKaraoke.ts",
+    "line": 220
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The computed returns a new array on each animation frame and the template reads it, so the whole viewer re-renders each frame, including during rests. The replaced code compared indices specifically to avoid this.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 505
+   },
+   {
+    "ids": [
+     "A3",
+     "B5",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The blur class depends only on the preference, so synced podcast transcripts are blurred by default. The component treats transcripts as prose to read and already excludes them from the intro card and musical breaks.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 15
+   },
+   {
+    "ids": [
+     "B4",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR visibly changes the lyrics view and adds two settings, but its description has no screenshots or video, which the project requires for UI changes.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The slice runs once per line when lyrics load, not per frame. Even a transcript of a few thousand lines only copies a few million references, so no noticeable delay is plausible in normal use.",
+    "file": "src/helpers/lyricsKaraoke.ts",
+    "line": 282
+   },
+   {
+    "ids": [
+     "A5",
+     "B8",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Most of the new word layout rules can be written as Tailwind utilities, which the project uses first.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 798
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The module comment largely repeats what the docstrings of the exported helpers already say.",
+    "file": "src/helpers/lyricsKaraoke.ts",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B6",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A search of the code shows findActiveWord is now only used by its tests, and isWordActiveAt only by findActiveWord.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 148
+   },
+   {
+    "ids": [
+     "B7",
+     "C11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The opacity rules for distant lines apply regardless of the setting, which only toggles the blur class.",
+    "file": "src/translations/en.json",
+    "line": 845
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "unsungWordColor repeats the try/catch and color-mix fallback of unsungNoteColor with only the alpha changed.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 236
+   },
+   {
+    "ids": [
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "highlightLead depends only on wordMode, so with the karaoke setting off the plain highlighted lines still get no transition lead, unlike other line-synced lyrics.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 495
+   },
+   {
+    "ids": [
+     "C12"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description gives no use case or user request for the two new settings, which the project's standards ask for. This is a product choice for the maintainers and does not break anything.",
+    "file": "src/composables/useInterfaceSettings.ts",
+    "line": 255
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Schnurzel700! The approach fits the lyrics viewer well, but there are a few things to fix before we can merge, especially how right-to-left lyrics are displayed.\n\n**Requested changes**\n\n1. [CRITICAL] Hebrew and Arabic lyrics appear with the words in reverse order and the highlight moving in the wrong direction (see the comment on `LyricsViewer.vue`).\n2. [PROBLEM] The highlight reaches the next word before it's sung, even during a pause (see the comment on `lyricsKaraoke.ts`).\n3. [PROBLEM] The entire lyrics sheet redraws on every animation frame, even during pauses (see the comment on `LyricsViewer.vue`).\n4. [PROBLEM] Podcast transcripts are blurred by default, making them harder to read (see the comment on `LyricsViewer.vue`).\n5. [PROBLEM] The PR description is missing the [screenshots or video we require for UI changes](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327). Please add one or the other; a short video would show the animation best.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 799,
+    "body": "[CRITICAL] The new layout treats each word as a separate box without setting the reading direction, so Hebrew and Arabic lyrics show the words in reverse order. Set the reading direction on each line, for example with `dir=\"auto\"`, and make the highlight sweep from right to left on those lines.",
+    "suggestion": null
+   },
+   {
+    "file": "src/helpers/lyricsKaraoke.ts",
+    "line": 220,
+    "body": "[PROBLEM] The soft edge of the highlight reaches into the next word too early. If \u201cHello\u201d runs from 1 to 2 seconds and \u201cworld\u201d starts at 3 seconds, nearly half of \u201cworld\u201d is already highlighted throughout the pause. Keep the soft edge out of each word until it starts, and change the test at `tests/components/LyricsViewer.test.ts:306` to check that the next word stays unfilled rather than expecting the early highlight.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 505,
+    "body": "[PROBLEM] This creates a new list on every playback update, so the viewer redraws every line and word on each animation frame, even when the singing pauses. Move the active line's words into a small child component so only that component needs to follow the playback position frame by frame.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 15,
+    "body": "[PROBLEM] The blur also applies to synced podcast transcripts, making it harder to read ahead or look back at what was said. Keep transcripts sharp even when the listener has blur enabled for lyrics.",
+    "suggestion": "      :class=\"{ 'synced-container--blur': blurEnabled && !isTranscript }\""
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical bug (reversed word order in Hebrew and Arabic word lyrics) and four problems: the highlight runs early, the sheet re-renders every frame, transcripts are blurred, and screenshots are missing. The PR links no backlog item."
+ },
+ "request_id": "frontend-3898-push-b774045cb3b6",
+ "seconds": 88.44438469400001,
+ "credits": 61.1062
+}
