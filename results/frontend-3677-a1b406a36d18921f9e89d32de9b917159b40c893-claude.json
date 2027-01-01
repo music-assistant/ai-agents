@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a1b406a36d18921f9e89d32de9b917159b40c893",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 535,
+   "explanation": "On a track change, the lyrics watcher runs before the clock's next animation frame, so `restoreActiveLine` still uses the previous song's position. If the new track already has lyrics in its metadata, its sheet opens at a late line, often the last one, and then visibly slides back to the start.",
+   "fix": "When `item_id` changes, start with no active line, or refresh the clock position before restoring. Only restore the line when the same track's lyrics change, and add a test for a track change late in a song."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 72,
+   "explanation": "The `<wbr>` after every timed part allows a line break there even when the part doesn't end in a space. Lyrics timed per syllable can therefore wrap in the middle of a word, while parts that end in a space can already wrap without it.",
+   "fix": "Remove the `<wbr>`, or only add it after a part that ends in whitespace."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 506,
+   "explanation": "`sameWords` and `sameDisplayLines` are pure comparisons of display lines, but they sit in a component that is already well over the 300 to 400 line guideline. The project standards put pure functions in `src/helpers/` with their own tests.",
+   "fix": "Move both to `src/helpers/wordLyrics.ts` and test them there."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and no component uses it. The comment says the elapsed-time composable reads it, but `LyricsViewer` passes its own `wordMode` instead.",
+   "fix": "Return only `accurateTime`, and remove the alias, its comment and its test assertions."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 988,
+   "explanation": "The comment about showing the loading state right away now sits above an early return that doesn't set any loading state, so it describes code that is no longer there.",
+   "fix": "Remove the comment, or move it to where loading is set."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LyricsViewer is the only remaining caller of useLyricsElapsedTime, and it passes both the run gate and the word-mode switch, so the new optional argument affects no other consumer.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "The fullscreen player no longer passes a position. It passes the same visibility flag that used to gate its own clock, so the clock still stops while the lyrics are hidden.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 241
+  },
+  {
+   "fact": "Both party view layouts pass the karaoke flag as `active`, which is the same condition that gated the clock before.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 587
+  },
+  {
+   "fact": "getTrackLyrics still returns two items and word lyrics use a separate command, so the existing callers that read the tuple keep working.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2031
+  },
+  {
+   "fact": "The transcript sync toggle reads the queue position directly, so moving the clock into the viewer doesn't affect it.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 861
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: on a track change, the lyrics can briefly open at the previous song's position and then slide back. There are also four minor points about word wrapping and code cleanup.",
+ "request_id": "frontend-3677-push-a1b406a36d18",
+ "seconds": 133.02201714400002,
+ "credits": 131.77318
+}
