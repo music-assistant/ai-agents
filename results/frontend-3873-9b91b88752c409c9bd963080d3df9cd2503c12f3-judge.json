@@ -6,46 +6,37 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "onHiddenChanged clears the timer but leaves refreshTimer set. The progress handler then returns early at line 226, so unfinished audiobook, podcast and radio progress no longer refreshes the statistics until an item is fully played or the view is reopened. A refresh is often pending while someone listens, so this can happen in normal use. The existing test only checks that the cancelled refresh doesn't fire.",
+    "reason": "onHiddenChanged clears the timer but leaves refreshTimer set, so the check on line 226 drops all later audiobook, podcast and radio progress until an item is fully played or the view is reopened. Already raised on this same head commit, and the code is unchanged.",
     "file": "src/composables/useStatistics.ts",
     "line": 239
    },
    {
     "ids": [
-     "A1",
+     "A2",
      "B2",
-     "C2"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The count is only loaded on mount and on the hidden-tracks event, so it stays unknown after an admin switches from another user to their own statistics. The only effect is an enabled button that opens a page with a clear empty state.",
+    "reason": "The count is not loaded when an admin switches from another user's statistics to their own. The count then stays unknown, so the only effect is an enabled button that opens an empty list with a clear message.",
     "file": "src/views/StatisticsView.vue",
     "line": 249
    },
    {
     "ids": [
-     "A2"
+     "A3",
+     "B4"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "A stale count of 0 does keep the button disabled, but only if the count request fails right after the hide request succeeded. Undo still works and reopening the page loads the count again. Keeping this failure silent was already accepted in an earlier review.",
-    "file": "src/views/StatisticsView.vue",
-    "line": 245
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The view doesn't listen for the event, so the row stays listed. It takes opening the page and clicking Undo while the toast is still visible, and the only effect is a stale row until the list loads again. The track itself is restored correctly.",
+    "reason": "The name is in a block child of the span with truncate, and text-overflow does not apply to a block child's text. Long names are clipped without an ellipsis, which is only cosmetic.",
     "file": "src/views/StatisticsHiddenTracksView.vue",
-    "line": 142
+    "line": 58
    },
    {
     "ids": [
@@ -54,7 +45,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "ItemMapping is imported but not used in this file. The lint configuration turns the unused variable rules off, so nothing fails on it.",
+    "reason": "ItemMapping is imported but used nowhere else in the file. The unused-variable lint rules are off, so this does not fail the lint check.",
     "file": "src/plugins/api/statistics.ts",
     "line": 4
    },
@@ -64,57 +55,61 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The labels differ from the wording in the backlog item, but each action is present and understandable. An earlier review already accepted the requirements as met.",
+    "reason": "The labels differ from the wording in the backlog item, but every action is present and understandable, so this is a wording preference.",
     "file": "src/translations/en.json",
     "line": 3587
    },
    {
     "ids": [
-     "B4",
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the count request to fail right after the hide request succeeded on the same connection, which is not a realistic case in normal use. The count loads again when the page is reopened, and keeping this background failure silent was already accepted in an earlier review.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 245
+   },
+   {
+    "ids": [
      "C3"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "truncate is on the outer span while the name is in a nested block span, so long names are clipped without an ellipsis. This is cosmetic.",
+    "reason": "The page does not listen for the change event, but the user must open it and click Undo while the short-lived toast is still showing. The result is one stale row until the list reloads, with no data lost.",
     "file": "src/views/StatisticsHiddenTracksView.vue",
-    "line": 58
+    "line": 142
    }
   ],
   "spec": [
    {
-    "requirement": "A hide action in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
+    "requirement": "\"Hide from my statistics\" in the context menu of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
     "status": "met",
-    "evidence": "src/components/statistics/StatisticsMostPlayed.vue:32, src/components/statistics/StatisticsTopItemsTable.vue:222 and src/components/statistics/StatisticsTeaserRow.vue:54 pass the flag; src/composables/useHideFromStatisticsMenuItem.ts:14 adds the action. The label reads \"Hide from statistics\"."
+    "evidence": "src/composables/useHideFromStatisticsMenuItem.ts:26, with the flag passed in src/components/statistics/StatisticsMostPlayed.vue:32, src/components/statistics/StatisticsTopItemsTable.vue:222 and src/components/statistics/StatisticsTeaserRow.vue:54. The label reads \"Hide from statistics\"."
    },
    {
     "requirement": "The rows of the top items table open the context menu of the app.",
     "status": "met",
-    "evidence": "src/components/statistics/StatisticsTopItemsTable.vue:58 handles long-press next to the contextmenu handler; right-click is covered in tests/components/statistics/StatisticsTopItemsTable.test.ts."
+    "evidence": "src/components/statistics/StatisticsTopItemsTable.vue:58 (long-press) and :59 (right-click); right-click is covered in tests/components/statistics/StatisticsTopItemsTable.test.ts"
    },
    {
-    "requirement": "A button on the Statistics page that opens the list of hidden tracks, with an action per track to show it again.",
+    "requirement": "A \"Hidden tracks\" button on the Statistics page that opens the list, with \"Show again\" per track.",
     "status": "met",
-    "evidence": "src/views/StatisticsView.vue:50 opens the list and src/views/StatisticsHiddenTracksView.vue restores a track per row; covered in tests/views/StatisticsView.test.ts:463 and tests/views/StatisticsHiddenTracksView.test.ts. The labels are worded differently from the item."
+    "evidence": "src/views/StatisticsView.vue:44 and src/views/StatisticsHiddenTracksView.vue:66. The labels read \"Manage hidden tracks\" and \"Remove from hidden tracks\"."
    },
    {
     "requirement": "Only for your own statistics: not offered while an admin views other users, nor without library.write.",
     "status": "met",
-    "evidence": "canManageHiddenTracks in src/views/StatisticsView.vue, the scope check in src/composables/useHideFromStatisticsMenuItem.ts:19 and requiresScope on the route at src/plugins/router.ts:221; button visibility is tested in tests/views/StatisticsView.test.ts:433 and 440."
+    "evidence": "src/views/StatisticsView.vue:237, src/composables/useHideFromStatisticsMenuItem.ts:18 and the route scope in src/plugins/router.ts; covered in tests/views/StatisticsView.test.ts"
    },
    {
     "requirement": "The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails.",
     "status": "met",
-    "evidence": "src/composables/useStatistics.ts:238 reloads immediately; the toasts are covered in tests/composables/useHideFromStatisticsMenuItem.test.ts and tests/views/StatisticsHiddenTracksView.test.ts."
+    "evidence": "src/composables/useStatistics.ts:238, src/composables/useHideFromStatisticsMenuItem.ts:37 and src/views/StatisticsHiddenTracksView.vue:129; covered in tests/composables/useStatistics.test.ts and tests/composables/useHideFromStatisticsMenuItem.test.ts"
    },
    {
     "requirement": "Tests, and checked on a phone-sized screen.",
     "status": "met",
-    "evidence": "Tests cover the menu action, reloads, the table, the cards and both views; the PR description has mobile screenshots of both pages."
-   },
-   {
-    "requirement": "No menu button on the rows of the top items table.",
-    "status": "met",
-    "evidence": "src/components/statistics/StatisticsTopItemsTable.vue:58 only adds right-click and long-press handlers."
+    "evidence": "tests/composables/useHideFromStatisticsMenuItem.test.ts, tests/views/StatisticsHiddenTracksView.test.ts and tests/views/StatisticsView.test.ts; the PR description has mobile screenshots of both pages."
    }
   ],
   "human_points": [
@@ -129,19 +124,28 @@
     "status": "addressed"
    },
    {
-    "point": "Add an Undo action after hiding a track, with a confirmation when the track is restored.",
+    "point": "Open the app's context menu from the top items table on right-click and long-press.",
     "raised_by": [
-     "review-5095744469",
-     "review-5096267543"
+     "pullreview-6557274533",
+     "review-5096267534"
     ],
     "settled_by": [
-     "review-5096752738",
-     "review-5096752164"
+     "review-5096751986"
     ],
     "status": "addressed"
    },
    {
-    "point": "Require library.write for the Manage hidden tracks button and hide it when other users are shown.",
+    "point": "Add an Undo action to the confirmation after hiding a track.",
+    "raised_by": [
+     "review-5095744469"
+    ],
+    "settled_by": [
+     "review-5096752738"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Hide the Manage hidden tracks button from read-only users and when other users' statistics are shown.",
     "raised_by": [
      "review-5095744473"
     ],
@@ -151,7 +155,7 @@
     "status": "addressed"
    },
    {
-    "point": "Require library.write on the hidden tracks route.",
+    "point": "Require library write access on the hidden tracks route.",
     "raised_by": [
      "review-5095744478",
      "review-5095744522"
@@ -163,21 +167,19 @@
     "status": "addressed"
    },
    {
-    "point": "Add tests for the hide, undo and restore flow, including the hide option in all three track menus, using the shared track fixture.",
+    "point": "Add the tests the backlog item asks for.",
     "raised_by": [
      "review-5095744493",
-     "review-5096267550",
-     "review-5097664438"
+     "pullreview-6557924244",
+     "pullreview-6558652856"
     ],
     "settled_by": [
-     "review-5096752320",
-     "review-5098737672",
-     "pullreview-6560518469"
+     "pullreview-6559765741"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show an error when hiding or restoring a track fails.",
+    "point": "Show an error when hiding or unhiding a track fails.",
     "raised_by": [
      "review-5095744500"
     ],
@@ -187,14 +189,12 @@
     "status": "addressed"
    },
    {
-    "point": "Send the track's artwork with the hide request without breaking the type check.",
+    "point": "Send the track's artwork with the hide request.",
     "raised_by": [
-     "review-5095744511",
-     "review-5096267514"
+     "review-5095744511"
     ],
     "settled_by": [
-     "review-5096770784",
-     "review-5096751755"
+     "review-5096770784"
     ],
     "status": "addressed"
    },
@@ -219,12 +219,32 @@
     "status": "addressed"
    },
    {
-    "point": "Open the context menu of the top items table on long-press.",
+    "point": "Fix the type error when reading the track's artwork.",
     "raised_by": [
-     "review-5096267534"
+     "review-5096267514"
     ],
     "settled_by": [
-     "review-5096751986"
+     "review-5096751755"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm with a message when Undo restores a track.",
+    "raised_by": [
+     "review-5096267543"
+    ],
+    "settled_by": [
+     "review-5096752164"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the shared typed fixture in the hide option tests.",
+    "raised_by": [
+     "review-5096267550"
+    ],
+    "settled_by": [
+     "review-5096752320"
     ],
     "status": "addressed"
    },
@@ -247,6 +267,25 @@
      "review-5098247530"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Test that the hide option is passed from all three statistics entry points.",
+    "raised_by": [
+     "review-5097664438"
+    ],
+    "settled_by": [
+     "review-5098737672"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Reset the refresh timer after cancelling it, and add a test for progress updates after a hidden track change.",
+    "raised_by": [
+     "review-5118898780",
+     "pullreview-6586055695"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -255,15 +294,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This meets the requirements of [backlog #620](https://github.com/music-assistant/backlog/issues/620), and the earlier requested changes are all addressed. There's one small fix left.\n\n**Requested changes**\n\n1. [PROBLEM] Hiding or restoring a track while a refresh is pending can stop listening progress from updating the statistics (see the comment on `useStatistics.ts`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/composables/useStatistics.ts",
-    "line": 239,
-    "body": "[PROBLEM] Hiding or restoring a track cancels the pending refresh, but the check on line 226 still treats it as scheduled. Audiobook, podcast and radio progress then stops updating the statistics until an item finishes playing or you reopen the page. Reset the timer after cancelling it, and add a test that cancels a pending refresh by hiding a track, then checks that further progress on an unfinished item triggers a new refresh.",
-    "suggestion": "    clearTimeout(refreshTimer);\n    refreshTimer = undefined;"
-   }
-  ],
+  "review": "Thanks @dmoo500! This meets the requirements of [backlog #620](https://github.com/music-assistant/backlog/issues/620). All but one of the earlier requested changes are now fixed.\n\n**Requested changes**\n\n1. [PROBLEM] Hiding or restoring a track while a refresh is pending can stop audiobook, podcast and radio progress from updating the statistics until an item finishes playing or you reopen the page. In `src/composables/useStatistics.ts:239`, set `refreshTimer` to `undefined` after cancelling it, and add a test that checks that further progress on an unfinished item triggers a new refresh after hiding a track cancels the pending one.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -272,13 +304,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers all of backlog #620: hiding a track from your own statistics through the context menu, undo, and a page to review and restore hidden tracks.",
+    "covers": "Covers all of backlog #620: hiding a track from your own statistics through the context menu, with undo, and a hidden tracks page to bring it back.",
     "draft": null
    }
   },
-  "summary": "The spec is met and the earlier requested changes are fixed. One problem remains: a cancelled refresh timer isn't reset, which stops progress updates from refreshing the statistics."
+  "summary": "The spec is met. One earlier problem is still open: the refresh timer is not reset after a hidden track change, which stops progress updates from refreshing the statistics."
  },
- "request_id": "frontend-3873-push-9b91b88752c4",
- "seconds": 80.123402325,
- "credits": 73.35992
+ "request_id": "frontend-3873-issue-8290825249",
+ "seconds": 90.829533239,
+ "credits": 77.3058
 }
