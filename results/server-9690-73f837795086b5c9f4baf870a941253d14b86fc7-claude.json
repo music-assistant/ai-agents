@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "73f837795086b5c9f4baf870a941253d14b86fc7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1234,
+   "explanation": "ProgressGuard keeps only about 100 entries, so marking e.g. 300 episodes evicts the first 200 or so before Audiobookshelf's user update is handled 5 seconds later. Those pass the guard as outside changes, and each uncached episode then fetches its whole podcast in _update_playlog_episode, which undoes much of the gain of the single request.",
+   "fix": "Let the guard hold the whole batch, for example by evicting entries by age instead of at a fixed count of 100."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The controller is the only caller outside providers and tests, and it passes the user's marked items in one batch per account. Regular playback reports don't go through this override.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4742
+  },
+  {
+   "fact": "Audiobookshelf has no play report limit, so handing the unplayed items to the base method doesn't cut any off.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 211
+  }
+ ],
+ "unread": [],
+ "summary": "Played items are batched correctly and unplayed ones still go through the existing path. One minor point: batches of more than about 100 items outgrow the progress guard.",
+ "request_id": "server-9690-push-73f837795086",
+ "seconds": 71.73482848,
+ "credits": 67.73724
+}
