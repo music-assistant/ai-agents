@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "479441b220e6320906df3ae417101bb6f7a84e87",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The providers that report a series (Audiobookshelf, Audible, BookOrbit and the filesystem provider) all fetch the book fresh in get_audiobook. Audible is called with use_cache=False. The providers that cache this call don't report a series, so the missing argument can't bring back an old one.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 101
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "After a provider miss, get_provider_item returns the stored library item. Its old series then counts as that provider's current one and wins over what a lower-priority provider lists. The album and track refreshes guard against this with a provider check. It only affects books with several sources and keeps an old value, so it is a problem rather than critical.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 944
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "An unavailable provider is skipped, but the stored series is still replaced. A background refresh during an outage can therefore clear the series or swap it for a lower-priority provider's. Before this PR the stored series was kept for a book with several sources. The album and track refreshes track unreachable sources for this reason.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 961
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No test has two providers with different non-empty series, but the code sorts by priority and keeps the first non-empty list, so the behavior is correct. An extra case would be nice to have.",
+    "file": "tests/controllers/music/test_audiobook_author_changes.py",
+    "line": 426
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Merging duplicate audiobooks must not replace or erase the series of the book that stays, and tests should cover a duplicate with another series and one without.",
+    "raised_by": [
+     "pullreview-6584680648",
+     "review-5117671855"
+    ],
+    "settled_by": [
+     "review-5117777408",
+     "review-5117791609"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! The earlier merge issue is fixed: the book that stays in the library keeps its series, with tests covering duplicates that have a different series or none at all. Refreshing metadata now picks up series changes, but two cases still need attention when a book has several providers.\n\n**Requested changes**\n\n1. [PROBLEM] When a provider no longer has the book, its old series can take priority over another provider\u2019s current series (see the comment on `enrichment.py` at line 944).\n2. [PROBLEM] Refreshing during a provider outage can erase or replace the book\u2019s saved series (see the comment on `enrichment.py` at line 961).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 944,
+    "body": "[PROBLEM] When a provider no longer has the book, the lookup returns the copy already in the library. The refresh treats its old series as current, so it ignores the series a lower-priority provider lists now. Skip library copies when choosing the series, as the album and track refreshes do.",
+    "suggestion": "                # a provider miss hands back the stored library item, which is not fresh\n                if (\n                    prov_item.provider != \"library\"\n                    and not prov_collections\n                    and prov_item.metadata.collections is not None\n                ):"
+   },
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 961,
+    "body": "[PROBLEM] If a configured provider is temporarily unavailable, the refresh still updates the series using the other providers\u2019 results. That can leave the book in a different series or remove it from its series altogether. As with albums and tracks, use `_music_source_unreachable` to track whether any source was unreachable and keep the saved series if so.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain for audiobooks with several providers: a provider miss can keep an old series, and an unavailable provider can cause the stored series to be lost. The earlier critical point about merging duplicates is fixed."
+ },
+ "request_id": "server-9683-push-479441b220e6",
+ "seconds": 111.88143700499998,
+ "credits": 74.43722
+}
