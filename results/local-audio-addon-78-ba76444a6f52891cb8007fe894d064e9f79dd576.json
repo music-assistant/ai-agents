@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ba76444a6f52891cb8007fe894d064e9f79dd576",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/http_server.cpp",
+   "line": 186,
+   "explanation": "Standalone mode blocks HTTP mutations but still applies saved volume limits and startup mute preferences whenever advanced/config.yaml exists. Both initialization and the hardware-change callback at line 180 can therefore modify the host's audio in a supposedly read-only deployment."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_pulse.cpp",
+   "line": 302,
+   "explanation": "Every sink, source or card event restarts the same 1.5-second debounce timer, and volume-limit enforcement runs only when that timer fires. Continuous mixer changes can leave an output above its saved limit indefinitely; enforce limits independently of the debounced viewer notification."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 100,
+   "explanation": "The first successful snapshot consumes the startup mute preference even when PulseAudio has not enumerated any physical sinks yet. A DAC appearing shortly afterward receives its volume limit but never its configured startup mute."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 171,
+   "explanation": "Muting a card with its profile set to off, or an input-only card, returns 200 and broadcasts a change despite having no sink to mute. The next card listing still reports muted=false; reject the operation when there is no applicable output."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/alsa_capabilities.cpp",
+   "line": 93,
+   "explanation": "USB probing always reads stream0 regardless of the sink's ALSA PCM device. On a USB interface exposing multiple playback streams with different formats or rates, other outputs are incorrectly advertised with stream0's capabilities and marked as directly probed."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_backend.cpp",
+   "line": 22,
+   "explanation": "apply_sink_reset has no production caller, and the suspend_sink interface and both implementations exist solely to support its test. Remove this unrelated reset functionality until a production feature needs it."
+  }
+ ],
+ "request_id": "local-audio-addon-78-issue-8293229031",
+ "seconds": 30.858062454999995,
+ "credits": 69.68088
+}
