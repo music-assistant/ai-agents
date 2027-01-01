@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "16e7ce71b6f193e47e243e677a2588a0131fe9ce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the function returns a copy of the line for every timestamp with its word timings shifted to match. A caller reading it would expect repeated choruses to be missing.",
+   "fix": "Say that a line with several timestamps is repeated for each one, with its word timings shifted."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 339,
+   "explanation": "This test checks that `TrackLyrics` serializes as \"the old three-item list\", but no command returns `TrackLyrics` now: `get_track_lyrics` answers a pair and word lyrics have their own command. The name and docstring describe an API answer that doesn't exist.",
+   "fix": "Drop the JSON check and keep only the `has_timed` assertions under a matching test name."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`metadata/get_track_lyrics` still returns a (lyrics, lrc_lyrics) pair, so clients that unpack two items keep working.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 537
+  },
+  {
+   "fact": "AI Radio unpacks exactly two items from `get_track_lyrics`, which matches the pair it returns.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 811
+  },
+  {
+   "fact": "Music Quiz only calls `get_track_lyrics` to prefetch lyrics and ignores the result.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1608
+  },
+  {
+   "fact": "`normalize_lrc_lyrics` now applies the offset tag and also drops it as an ID tag, so normalizing stored lyrics again doesn't shift them twice.",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 67
+  },
+  {
+   "fact": "FeiNiu removes offset tags while shifting its timestamps itself, so the shared helper doesn't apply the offset a second time to its synced lyrics.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 75
+  },
+  {
+   "fact": "`ACCURATE_TIME` is copied to a linked player only from its active output protocol, so an idle Sendspin link doesn't add it.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1081
+  },
+  {
+   "fact": "A sync group takes `ACCURATE_TIME` only from its current sync leader, so a dormant group doesn't report it.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 221
+  }
+ ],
+ "unread": [],
+ "summary": "Word-level lyrics now have their own command and the existing lyrics command keeps its two-item answer, with the API version raised from 150 to 151. Two minor points remain: an incorrect docstring and an outdated test.",
+ "request_id": "server-9263-push-16e7ce71b6f1",
+ "seconds": 120.60526811,
+ "credits": 131.33142
+}
