@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b378f65ba7b103be56247540780b6c155cc708e6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "web/src/lib/api.ts",
+   "line": 108,
+   "explanation": "The manager's error text is never read. Importing a sink that default.pa still uses in `set-default-sink` returns a 400 naming the conflict, but the user only sees \"Manager request failed (400)\"; an unreadable default.pa (503) is shown as \"PulseAudio is unavailable\".",
+   "fix": "Parse the error response safely and prefer its `error` text over the generic status message."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/components/Sidebar.vue",
+   "line": 34,
+   "explanation": "The sidebar's Setup Wizard button still opens a dialog saying guided setup is coming in the next milestone. Users who pick the most obvious entry point are told the feature this PR adds doesn't exist yet.",
+   "fix": "Make the button set `wizardOpen` to true, close the mobile drawer, and remove the placeholder dialog."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/ui/Select.vue",
+   "line": null,
+   "explanation": "SoundCardsView was the only user of this component, and the new forms use native selects. It is now dead code.",
+   "fix": "Delete the component, or use it in the new forms."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Calls without a body still pass undefined options to fetch unless the method is DELETE, so the existing status, players, devices, cards and logs reads remain GET requests.",
+   "file": "web/src/lib/api.ts",
+   "line": 95
+  },
+  {
+   "fact": "The open model keeps local state when a parent doesn't bind it, so the existing dialogs in Sidebar and PlayersView still open from their trigger slots.",
+   "file": "web/src/components/ui/Dialog.vue",
+   "line": 6
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: the manager's error details are hidden from users, and the sidebar still presents the setup wizard as unavailable. There is also one minor cleanup point.",
+ "request_id": "local-audio-addon-81-push-b378f65ba7b1",
+ "seconds": 137.378143311,
+ "credits": 77.9968
+}
