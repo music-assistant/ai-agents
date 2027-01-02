@@ -10,17 +10,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Clearing the provider rows of a library book's mappings is intended: the library entry is always preferred, and resuming the library book reads only that entry. The metadata refresh that follows saves the library book with all its mappings and runs the same cleanup once it has a resume point, so merging in the media controllers would not keep those rows either.",
-    "file": "music_assistant/controllers/music/media/audiobooks.py",
-    "line": 669
+    "reason": "No progress in use is lost. A linked audiobook always resolves to its library item, so its resume point is read from the library row, not from a row keyed by a source. Clearing those rows is the intended cleanup in _set_playlog, and the metadata refresh already passes every mapping of the book through the same path when it stores the library item.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 1006
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The filesystem sync relies on an audiobook overwrite dropping the other copies when a file is replaced by another recording. test_a_changed_file_loses_the_copies_of_its_earlier_recording checks exactly that, so moving the merge into the audiobook controller would break it. No podcast caller other than refresh_item was found that overwrites, so limiting the merge to refresh_item is right.",
+    "reason": "Dropping the other copies on a filesystem overwrite is deliberate: a changed file can be another recording. test_a_changed_file_loses_the_copies_of_its_earlier_recording checks exactly this and would fail if the merge moved into the audiobook controller. For podcasts, the only other overwrite rebuilds an item from its single remaining mapping, so nothing is lost there. Limiting the merge to refresh_item is the right place.",
     "file": "tests/providers/filesystem_local/test_audiobook_sync.py",
     "line": 1054
    }
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both keeping the other sources linked and leaving the audiobook series to the metadata refresh.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both keeping other sources linked during a manual refresh and letting the metadata refresh determine the audiobook series.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: both reported findings were rejected after checking the code. The refresh keeps the other sources, and tests cover it."
+  "summary": "No changes needed. Both reported points were checked against the code and don't hold: the progress cleanup is existing, intended behavior, and the filesystem overwrite drops other copies on purpose."
  },
- "request_id": "server-9705-issue-8295483560",
- "seconds": 115.70407979900006,
- "credits": 99.76544
+ "request_id": "server-9705-push-d9435a109855",
+ "seconds": 91.37339077899999,
+ "credits": 84.98856
 }
