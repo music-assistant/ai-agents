@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "829ddf1cba6391e3415b1b7b6770f9f9b842cec3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 99,
+   "explanation": "The expression `(item.get(ITEM_KEY_PROVIDER_IDS) or {})` is written out four times in `parse_album` and twice in `parse_artist`, which makes the checks and lookups harder to read than they need to be.",
+   "fix": "Assign `provider_ids = jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` once per function and use `provider_ids` for the checks and lookups."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A missing CanDownload now means the track is available. Library, album, playlist, search and similar-track requests all ask for the field through TRACK_FIELDS, and an explicit false still marks the track unavailable.",
+   "file": "music_assistant/providers/jellyfin/const.py",
+   "line": 69
+  },
+  {
+   "fact": "Albums with AlbumArtist but missing or empty AlbumArtists now fall through to ArtistItems or the unknown artist. Albums with AlbumArtists entries take the same branch as before.",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 127
+  }
+ ],
+ "unread": [],
+ "summary": "The crash fix covers missing external IDs in albums, artists and tracks, and the earlier album artist point is resolved with a fixture. Only one minor readability point remains.",
+ "request_id": "server-9708-push-829ddf1cba63",
+ "seconds": 35.354409382,
+ "credits": 52.9917
+}
