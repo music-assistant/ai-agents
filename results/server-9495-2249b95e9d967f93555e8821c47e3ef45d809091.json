@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2249b95e9d967f93555e8821c47e3ef45d809091",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 475,
+   "explanation": "Building `previous` scans the entire cached row for every podcast, turning a full refresh from linear into quadratic work on the event loop. Build the lookup once per full refresh, keyed by podcast and provider, and pass it into the helper."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 137,
+   "explanation": "Unsubscribing does not cancel pending debounce timers or running single-podcast refreshes. After a provider reload, the old instance can still emit events and overwrite the new instance's persistent cache with its stale row; track and cancel these timers and tasks on unload."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 505,
+   "explanation": "Both row-wide set comprehensions run without yielding, contrary to the project's event-loop requirements for potentially large library listings. Build the comparison keys cooperatively so a refresh cannot monopolize the playback loop."
+  }
+ ],
+ "request_id": "server-9495-push-2249b95e9d96",
+ "seconds": 24.68604551499999,
+ "credits": 35.49192
+}
