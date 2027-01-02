@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c5b70042174b152e871fefb94f5de619cb2291d5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 945,
+   "explanation": "Creation and updates validate only playlist URIs, allowing unsupported media types and inaccessible tracks or albums to be saved, even when ordered playback requires every source to be visible. Apply the type and visibility checks already used by clean_missing_sources before persisting rules."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 916,
+   "explanation": "Marking ordered playlists non-dynamic puts them through PlaylistController's listing cache, and the queue only forces a refresh for dynamic playlists. Subsequent plays can therefore reuse the previous shuffle and retain tracks from a source that has since become private; ordered playlists need fresh evaluation without dynamic queue refills."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 143,
+   "explanation": "The unbounded source loop can process cached provider tracks without suspending and performs an individual database lookup for every selected library track. Batch library track resolution and yield cooperatively per source to avoid stalling the audio event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 216,
+   "explanation": "This comprehension processes an entire potentially large playlist without suspending. Use a cooperative loop when collecting tracks, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1026,
+   "explanation": "Listing smart playlists performs a separate library lookup for every selected playlist URI, including repeated references across different smart playlists. Batch and deduplicate these lookups alongside the existing track and album visibility queries."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 64,
+   "explanation": "_evaluate_sources already deduplicates available tracks and removes duplicate library identities before returning. Both selected-source branches repeat that full pass unnecessarily, including an event-loop yield per track."
+  }
+ ],
+ "request_id": "server-8261-push-c5b70042174b",
+ "seconds": 36.59253357200001,
+ "credits": 177.85432
+}
