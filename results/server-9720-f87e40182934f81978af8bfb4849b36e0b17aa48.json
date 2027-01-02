@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f87e40182934f81978af8bfb4849b36e0b17aa48",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 551,
+   "explanation": "get_series_ancestors processes the entire library synchronously on the event loop, including multiple passes over every series and its books. Run it with await asyncio.to_thread(get_series_ancestors, series) so large libraries cannot stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 595,
+   "explanation": "_schedule_recommendation_refresh reuses an in-flight refresh, which may already have read the old collection IDs before the sync finished. Ensure a fresh fetch runs after that task completes when nesting changes, otherwise recommendation rows can retain broken links until the cache expires."
+  }
+ ],
+ "request_id": "server-9720-push-f87e40182934",
+ "seconds": 24.73597317000001,
+ "credits": 175.22312
+}
