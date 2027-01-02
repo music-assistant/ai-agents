@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The write has a single waiter, and create_task already installs a callback that handles its failure. The shield isolates it correctly. Only a disconnect together with a failed write would add an extra event loop error report, so join_task is a small improvement, not a functional fix.",
+    "reason": "`join_task` fits here and its docstring names this drawback of `asyncio.shield`. The effect is small: an extra event loop error report, only when the caller leaves and the write then fails. The import still finishes, `create_task` already retrieves the exception, and `asyncio.shield` is used the same way in many other places.",
     "file": "music_assistant/controllers/statistics/history.py",
     "line": 435
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Fallback results are kept until the batch ends, but the batch is limited to 200 titles and five artists, with at most 50 results requested per search. Reaching 10,000 tracks needs nearly every title to be distinct, unmatched and return a full result. Filtering earlier is an optional memory saving.",
+    "reason": "The fallback does keep all returned tracks until the batch ends. But that is bounded by 200 titles and 50 results each, lasts only for the call, and needs nearly every title to be unmatched to reach the quoted size. Filtering earlier is an optional improvement.",
     "file": "music_assistant/controllers/statistics/history.py",
     "line": 619
    },
@@ -30,28 +30,48 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Each search runs strictly on one selected provider instance, and candidates come straight from that result without mappings from sibling accounts being merged in. The finding shows no search result that carries a same-ID mapping for an unselected account.",
+    "reason": "Candidates come straight from a search on one provider instance. The provider parsers checked (Spotify, Apple Music, Tidal, local files) add a mapping only for their own instance, which is the one that was searched and cached. Nothing shows a search result with a same-ID mapping for an unselected instance.",
     "file": "music_assistant/controllers/statistics/history.py",
-    "line": 130
+    "line": 549
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The premise is out of date: API_SCHEMA_VERSION is already 148 in the merged code, the value the finding asks for. Under one-api-schema-bump-per-release, one bump covers all client-visible changes since the last release, and nothing here shows that 148 was already released.",
-    "file": "music_assistant/constants.py",
-    "line": 75
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The fallback sends one search per distinct unmatched title on each capped provider, up to 200 titles per call. It was accepted earlier as bounded, but a maintainer has since asked for matching against the library only, with no requests to streaming providers. That point is already on the PR, so it isn't raised again.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 601
    },
    {
     "ids": [
-     "B2",
-     "C4"
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The insert writes an ordinary `play_history` row with no import origin, so imported plays can't be reliably told apart or removed. A maintainer already asked for a `source` column and a command to remove an import, so it isn't raised again.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 481
+   },
+   {
+    "ids": [
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The rewrite removes the comment explaining the condition and the docstring sentence saying a track that credits several artists must name them all. That rule still applies.",
+    "reason": "The docstring explains the search strategy and the candidate cache in a dense paragraph, while AGENTS.md asks for caller-facing docstrings without inner workings.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 84
+   },
+   {
+    "ids": [
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment above the return and the docstring sentence about naming all credited artists were removed, although that rule still applies and the condition is now harder to read.",
     "file": "music_assistant/helpers/compare.py",
     "line": 1140
    },
@@ -59,47 +79,17 @@
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The fallback sends one search per distinct unmatched title on each capped provider, up to 200 titles per call. The bounded fallback was accepted earlier, but a maintainer has since asked for no streaming provider requests at all (issue-8286481181). Already raised there, so it is not repeated in the review.",
-    "file": "music_assistant/controllers/statistics/history.py",
-    "line": 601
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Imported plays are inserted as ordinary history rows with no import origin, so they cannot be reliably identified or removed. A maintainer has already asked for a source column and a command to remove an import (issue-8286481181), so it is not repeated in the review.",
-    "file": "music_assistant/controllers/statistics/history.py",
-    "line": 481
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring explains the internal search strategy in a dense paragraph, beyond what a caller needs to know about limits, None versus empty results and candidate expiry.",
-    "file": "music_assistant/controllers/statistics/history.py",
-    "line": 84
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The merged code has `API_SCHEMA_VERSION` at 148, not 147. Under the rule one-api-schema-bump-per-release, a new bump is needed only if the last release already shipped the current number, and nothing here shows that.",
+    "file": "music_assistant/constants.py",
+    "line": 75
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Are skipped play counts tracked?",
-    "raised_by": [
-     "issue-8101413625"
-    ],
-    "settled_by": [
-     "issue-8102450372"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Use one batch import in the statistics controller for plays from any source, shared by MCP now and the in-app upload later.",
+    "point": "Use one batch import in the statistics controller for plays from any source, shared by MCP and the later in-app upload of backlog#624.",
     "raised_by": [
      "issue-8286481181"
     ],
@@ -107,7 +97,7 @@
     "status": "open"
    },
    {
-    "point": "Mark imported plays with a source column on play_history, including a migration, and add a command to remove an import.",
+    "point": "Mark imported plays with a `source` column on `play_history`, with a migration, and add a command to remove an import again.",
     "raised_by": [
      "issue-8286481181"
     ],
@@ -123,7 +113,7 @@
     "status": "open"
    },
    {
-    "point": "Keep unmatched plays by name and link them once the track or artist is added to the library, using exact links only.",
+    "point": "Keep plays that match nothing by name and link them once the track or artist is added to the library, using exact links only.",
     "raised_by": [
      "issue-8286481181"
     ],
@@ -131,7 +121,7 @@
     "status": "open"
    },
    {
-    "point": "Before anything more is built, run the measurement script on the Last.fm test data and a copy of library.db, and post the counts.",
+    "point": "Run the measurement script on the Last.fm test data and a copy of the library and post the counts before anyone builds anything. The author posted the counts; the maintainer hasn't responded yet.",
     "raised_by": [
      "issue-8286481181"
     ],
@@ -139,255 +129,290 @@
     "status": "open"
    },
    {
-    "point": "Artist-only searches with capped results miss tracks.",
+    "point": "Are skipped play counts tracked?",
     "raised_by": [
-     "pullreview-6304308562",
-     "review-4892146961"
+     "issue-8101413625"
     ],
     "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A capped artist search leaves many tracks of well-known artists without a candidate.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961",
+     "review-4892299374"
+    ],
+    "settled_by": [
+     "review-4892810126",
      "review-4892849554"
     ],
     "status": "addressed"
    },
    {
-    "point": "The description claims unmatched plays can be imported, but the code does not support it.",
+    "point": "The description claimed that unmatched plays can be added as non-playable history, which no code did.",
     "raised_by": [
      "pullreview-6304308562"
     ],
     "settled_by": [
+     "review-4892262087",
      "review-4892299374"
     ],
     "status": "addressed"
    },
    {
-    "point": "The capped-result check misses providers with limits below 50.",
+    "point": "The capped-search check missed providers that return at most 20 or 25 results.",
     "raised_by": [
      "pullreview-6305270995",
      "review-4892941190"
     ],
     "settled_by": [
+     "review-4893005625",
      "review-4893038401"
     ],
     "status": "addressed"
    },
    {
-    "point": "The MCP candidate search returns too much data.",
+    "point": "The MCP candidate search returned full track details instead of a compact format.",
     "raised_by": [
      "pullreview-6422233531",
      "review-4986755419"
     ],
     "settled_by": [
+     "review-4986964082",
      "review-4986975117"
     ],
     "status": "addressed"
    },
    {
-    "point": "The import can reject a track that the candidate search just found.",
+    "point": "The import could reject a track that the candidate search had just found.",
     "raised_by": [
      "pullreview-6422529258",
      "review-4986999076"
     ],
     "settled_by": [
+     "review-4987072811",
      "review-4987105693"
     ],
     "status": "addressed"
    },
    {
-    "point": "Play history events report album, artist and playlist starts as completed plays.",
+    "point": "Album, artist and playlist starts were reported as completed plays by default.",
     "raised_by": [
      "pullreview-6422821635",
      "review-4987249569"
     ],
     "settled_by": [
+     "review-4987366247",
      "review-4987392583"
     ],
     "status": "addressed"
    },
    {
-    "point": "Slightly different timestamps can make the same play count twice.",
+    "point": "Plays recorded at slightly different times could be counted twice.",
     "raised_by": [
      "pullreview-6522655695",
      "review-5067496569"
     ],
     "settled_by": [
+     "review-5067771140",
      "review-5067784076"
     ],
     "status": "addressed"
    },
    {
-    "point": "Imported provider tracks do not store their duration.",
+    "point": "Imported plays didn't save the track duration.",
     "raised_by": [
      "pullreview-6522655695",
      "review-5067496575"
     ],
     "settled_by": [
+     "review-5067771288",
      "review-5067784175"
     ],
     "status": "addressed"
    },
    {
-    "point": "The default search repeats requests for each account on the same service.",
+    "point": "The default search repeated requests for each account on the same streaming service.",
     "raised_by": [
      "pullreview-6522655695",
      "review-5067496562"
     ],
     "settled_by": [
+     "review-5067771290",
      "review-5067784309"
     ],
     "status": "addressed"
    },
    {
-    "point": "The search misses tracks listed with a separate version.",
+    "point": "The search missed tracks that providers list with a separate version.",
     "raised_by": [
      "pullreview-6522655695",
      "review-5067496580"
     ],
     "settled_by": [
+     "review-5067771292",
      "review-5067784419"
     ],
     "status": "addressed"
    },
    {
-    "point": "Duplicate detection misses plays recorded under the service domain.",
+    "point": "The duplicate check missed plays recorded under the service domain.",
     "raised_by": [
      "pullreview-6523279873",
      "review-5068052664"
     ],
     "settled_by": [
+     "review-5068174372",
      "review-5068187232"
     ],
     "status": "addressed"
    },
    {
-    "point": "Seasonal wraps stay out of date after an import.",
+    "point": "Cached seasonal wraps stayed missing or out of date after an import.",
     "raised_by": [
      "pullreview-6523279873",
      "review-5068052665"
     ],
     "settled_by": [
+     "review-5068174410",
      "review-5068187315"
     ],
     "status": "addressed"
    },
    {
-    "point": "Album matching fails when only one title has an EP or Single suffix.",
+    "point": "Album matching failed when only one title had an EP or Single suffix.",
     "raised_by": [
      "pullreview-6523279873",
      "review-5068052668"
     ],
     "settled_by": [
+     "review-5068174505",
      "review-5068187458"
     ],
     "status": "addressed"
    },
    {
-    "point": "The import documentation suggests a service domain that the import may reject.",
+    "point": "The import API and MCP tool documented a provider domain that the import may reject.",
     "raised_by": [
      "pullreview-6523570084",
      "review-5068312231",
      "review-5068312246"
     ],
     "settled_by": [
+     "review-5068338118",
      "review-5068349870",
+     "review-5068338121",
      "review-5068350008"
     ],
     "status": "addressed"
    },
    {
-    "point": "One unavailable source stops the entire default search.",
+    "point": "One unavailable source could stop the entire default search.",
     "raised_by": [
      "pullreview-6523934734",
      "review-5068634416"
     ],
     "settled_by": [
+     "review-5070718996",
      "review-5070736824"
     ],
     "status": "addressed"
    },
    {
-    "point": "The duplicate check ignores the library track's duration when the search result has none.",
+    "point": "The duplicate check didn't use the library track's length when the search result had none.",
     "raised_by": [
      "pullreview-6523934734",
      "review-5068634417"
     ],
     "settled_by": [
+     "review-5070718999",
      "review-5070737138"
     ],
     "status": "addressed"
    },
    {
-    "point": "A source failing mid-search loses matches from other sources.",
+    "point": "A source failing mid-search discarded matches from the other sources.",
     "raised_by": [
      "pullreview-6526470245",
      "review-5070775672"
     ],
     "settled_by": [
+     "review-5071218114",
      "review-5071238443"
     ],
     "status": "addressed"
    },
    {
-    "point": "Play history shows deleted or unavailable artists as available.",
+    "point": "Play history could show deleted or unavailable artists as available.",
     "raised_by": [
      "pullreview-6526470245",
      "review-5070775679"
     ],
     "settled_by": [
+     "review-5071218265",
      "review-5071238555"
     ],
     "status": "addressed"
    },
    {
-    "point": "Duplicate detection misses plays from sibling accounts on the same service.",
+    "point": "The duplicate check missed plays recorded through another account on the same service.",
     "raised_by": [
      "pullreview-6526470245",
      "review-5070775680"
     ],
     "settled_by": [
+     "review-5071218399",
      "review-5071238729"
     ],
     "status": "addressed"
    },
    {
-    "point": "Imports and live plays use different provider values, splitting play counts.",
+    "point": "Imports used a different provider value than live plays, which split play counts.",
     "raised_by": [
      "pullreview-6526470245",
      "review-5070775685"
     ],
     "settled_by": [
+     "review-5071218542",
      "review-5071238839"
     ],
     "status": "addressed"
    },
    {
-    "point": "Combined artist credits do not match artists listed separately.",
+    "point": "Combined artist credits didn't match tracks that list the artists separately.",
     "raised_by": [
      "pullreview-6526992085",
      "review-5071192863"
     ],
     "settled_by": [
+     "review-5071394743",
      "review-5071414258"
     ],
     "status": "addressed"
    },
    {
-    "point": "A featured artist in the history title prevents a match when the provider lists that artist separately.",
+    "point": "A featured artist in parentheses in the title prevented a match.",
     "raised_by": [
      "pullreview-6527786983",
      "review-5071820777"
     ],
     "settled_by": [
+     "review-5072066303",
      "review-5072095911"
     ],
     "status": "addressed"
    },
    {
-    "point": "Featured artist credits without parentheses still prevent a match.",
+    "point": "A featured artist without parentheses in the title prevented a match.",
     "raised_by": [
      "pullreview-6528554838",
      "review-5072425593"
     ],
     "settled_by": [
+     "review-5072656407",
      "review-5072683339"
     ],
     "status": "addressed"
@@ -399,7 +424,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @dmoo500! You've fixed the issues from earlier reviews, and we have no new changes to request. The PR is still on hold while we settle the import design outlined in @marcelveldt's latest comment.\n\nThe proposed design uses one batch import for both MCP and the app, marks imported plays so users can remove an import, and matches only against the library. It keeps unmatched plays by name and links them later only when there's an exact match.\n\nBefore building anything further, please run the measurement script in that comment on your Last.fm test data and a copy of `library.db`, then post the counts. We need to know how often plays of tracks already in the library go unmatched before deciding whether the import is worth building.",
+  "review": "Thanks @dmoo500! The import is well tested, and you've addressed the earlier review feedback. It's not ready yet, though, because the approach still differs from what @marcelveldt outlined here.\n\nWe have no new requests beyond those already on the PR. The open points are a single batch import for any source, a way to identify and remove imported plays, matching against the library only, and keeping unmatched plays by name.\n\nThanks for posting the matching counts. Let's wait for a maintainer to decide how to proceed before you build anything more.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -413,9 +438,9 @@
     "draft": null
    }
   },
-  "summary": "No new requested changes, but the PR is on hold while the maintainer's import design and the requested measurement counts are open. The two confirmed problems are already covered by that maintainer's comment."
+  "summary": "No new requested changes, but the PR doesn't yet follow the direction a maintainer set out: a library-only batch import with marked, removable plays. It is on hold until a maintainer responds to the link counts the author posted."
  },
- "request_id": "server-8786-refresh-8bb4d500a7ec-2701011721",
- "seconds": 91.26341825400002,
- "credits": 86.8777
+ "request_id": "server-8786-refresh-8bb4d500a7ec-2701020511",
+ "seconds": 102.27493314099999,
+ "credits": 89.26578
 }
