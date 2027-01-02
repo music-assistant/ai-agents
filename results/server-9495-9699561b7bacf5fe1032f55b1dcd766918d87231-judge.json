@@ -1,0 +1,127 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9699561b7bacf5fe1032f55b1dcd766918d87231",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on an earlier head and waived by a maintainer: it only matters when the provider unloads while a refresh is pending or running. The unload code hasn't changed in a way that affects this, so that decision stands.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 135
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "run_task does return early while the refresh is running, but the refresh reads episodes straight from the provider, so only a podcast or episode that appears during that run can be missed. The last run is recorded at its start, so the next sync completion event triggers a new refresh, as does the 6-hour schedule. The effect is a delay, not a lost episode, and a maintainer already chose to leave it.",
+    "file": "music_assistant/controllers/tasks/controller.py",
+    "line": 708
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The stored row has about one entry per podcast mapping, so the scan is a cheap in-memory pass next to the provider request made for each podcast, and the loop yields after every podcast. A maintainer already decided to leave it.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 475
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The short comment gives the reason for the sleep and is the same wording used next to this call throughout the codebase, for example in the podcasts and playlists controllers.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 433
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Send a server event when a podcast in the library gets a new episode, using the existing `recommendations_updated` provider event with `row: latest_episodes`.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:510; covered by test_event_only_when_a_latest_episode_changed in tests/providers/recommendations/test_latest_episodes.py"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The event only says that the row changed, so a listener can't tell a new episode from a library change; send a separate event for a new episode.",
+    "raised_by": [
+     "review-5066589171"
+    ],
+    "settled_by": [
+     "review-5066706546"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Cancel pending and running podcast refreshes when the provider is unloaded.",
+    "raised_by": [
+     "review-5066589179"
+    ],
+    "settled_by": [
+     "review-5066706316",
+     "review-5066719397"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Read the podcast library with `collect_cooperatively` so other tasks can run.",
+    "raised_by": [
+     "review-5066589184"
+    ],
+    "settled_by": [
+     "review-5066706155",
+     "review-5066719333"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let other tasks run after each podcast during a full refresh.",
+    "raised_by": [
+     "review-5117981974"
+    ],
+    "settled_by": [
+     "review-5118034032",
+     "review-5118046326"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good. The faster refreshes and the notification clients receive when the latest podcast episodes change meet the requirements of music-assistant/backlog#703.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers all of music-assistant/backlog#703: the `recommendations_updated` event with `row: latest_episodes` when the latest podcast episodes change, plus faster refreshes of that row.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed and the linked backlog item is met. The remaining points are minor, or were already settled by a maintainer."
+ },
+ "request_id": "server-9495-push-9699561b7bac",
+ "seconds": 51.46469691599998,
+ "credits": 44.1283
+}
