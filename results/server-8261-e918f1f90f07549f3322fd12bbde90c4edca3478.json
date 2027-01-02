@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e918f1f90f07549f3322fd12bbde90c4edca3478",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 946,
+   "explanation": "Creation and updates validate only playlist URIs, so unsupported media types and inaccessible tracks or albums can be saved, even when enabling ordered playback. Validate the supported media types and visibility of every newly submitted source before persisting the rules."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 227,
+   "explanation": "Checking only mapping.in_library rejects liked playlists whose mappings are not marked in_library, even though the repository explicitly treats liked items as library members. Include the caller's favorite state in the saved-playlist check."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 138,
+   "explanation": "The selected-source loop can process an arbitrarily long list of cached tracks without suspending, since cache hits need not yield. Add await asyncio.sleep(0) per iteration as required by the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 204,
+   "explanation": "The comprehension processes an entire unlimited playlist synchronously on the playback event loop. Filter the items cooperatively so long playlists cannot monopolize the loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1056,
+   "explanation": "Cleanup issues a separate library lookup for every selected library track and album, contrary to the repository's batched-query standard. Group the IDs by media type and check their existence in bounded batches under the system context."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 64,
+   "explanation": "_evaluate_sources already removes unavailable and duplicate tracks before filtering, and filtering introduces no duplicates. Remove the second deduplication pass from both ordered and shuffled evaluation to avoid another full traversal."
+  }
+ ],
+ "request_id": "server-8261-push-e918f1f90f07",
+ "seconds": 30.194140206000014,
+ "credits": 172.11944
+}
