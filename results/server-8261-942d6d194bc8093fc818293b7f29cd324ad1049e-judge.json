@@ -1,0 +1,431 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "942d6d194bc8093fc818293b7f29cd324ad1049e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_ordered_sample only yields between groups, and one playlist or flat folder is a single group. Unless it hits a queued track, _group_priority normalizes each track's title and artists up to twice through the recency snapshot without suspending, on every refill. AGENTS.md asks such loops to suspend in every round.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1400
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Create and update do skip the type check that clean_missing_sources has, but the described sources are only tracks, albums, playlists and folders, so this needs a hand-made API call. At playback an unsupported source is logged and skipped, and hidden sources are filtered out per user.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 990
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "genre_names is optional and the lookup has no error handling, so a deleted genre without a stored name fails the whole evaluation. The seed mode and the excluded genres tolerate the same failure, and missing artists and albums are already ignored here.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 416
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The module split and test moves are still combined with the feature. This was requested in the first review and nobody has answered or waived it.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Hidden source URIs are always put first, while folders keep their stored order, so an unchanged save can reorder the sources and count as a rule change.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 624
+   },
+   {
+    "ids": [
+     "A6",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The moved comment replaces the base branch's wording with a fixed size of about 55 tracks, but the similar-track pool scales with target_size.",
+    "file": "music_assistant/providers/smart_playlist/evaluator.py",
+    "line": 676
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring promises a bounded, cached sample, but dynamic selected-source playlists skip that cache and ordered ones can exceed the sample size.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 324
+   },
+   {
+    "ids": [
+     "B2",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Line 726 still says every candidate is recency-gated and line 804 still says a dynamic queue plays with shuffle on. Both contradict the ordered-playlist exception. This was already requested and is still open.",
+    "file": "music_assistant/controllers/player_queues/README.md",
+    "line": 726
+   },
+   {
+    "ids": [
+     "C2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The genre checks do ignore provider genres once a library equivalent exists, even one without genres. It needs a library track with no genre data while the same source track has it, which is uncommon, and the effect is limited to single tracks passing a genre filter.",
+    "file": "music_assistant/providers/smart_playlist/source_filters.py",
+    "line": 70
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop has no suspending await, but it only does an id lookup and a list append per track, so thousands of tracks would not hold the event loop for a noticeable time.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 220
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines ask to keep to one line.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1760
+   },
+   {
+    "ids": [
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring is multi-line, explains the selection order and lists parameters, which the review guidelines ask to avoid.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 792
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unavailable source playlist must not break listing, editing or playing smart playlists.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463733"
+    ],
+    "settled_by": [
+     "review-4986394465"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let users remove sources deleted from the library.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463740"
+    ],
+    "settled_by": [
+     "review-4986394531"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply the requested count when generating a static playlist with ordered playback.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463749"
+    ],
+    "settled_by": [
+     "review-4986394606"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Yield to the event loop in the filter and dedupe loops.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463756"
+    ],
+    "settled_by": [
+     "review-4986394692"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the module split and test moves into their own PR.",
+    "raised_by": [
+     "pullreview-6400578250"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Skip a source playlist that became dynamic instead of stopping ordered playback.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961013"
+    ],
+    "settled_by": [
+     "review-5024032453"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ignore filter artists and albums that were removed from the library.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961055"
+    ],
+    "settled_by": [
+     "review-5024032082"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep folder grouping and sorting off the event loop.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961061"
+    ],
+    "settled_by": [
+     "review-5024031685"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Yield while collecting provider IDs.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961068"
+    ],
+    "settled_by": [
+     "review-5024032768"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the album track order in ordered album-only playlists.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120496"
+    ],
+    "settled_by": [
+     "review-5121024074"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A failure at one music service must not stop the other sources.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120516"
+    ],
+    "settled_by": [
+     "review-5024707241"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the cache for source lookups on queue refills.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120525"
+    ],
+    "settled_by": [
+     "review-5024707004"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the visibility of library tracks and albums in batches.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120541"
+    ],
+    "settled_by": [
+     "review-5024707552"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Detect smart playlists that include themselves before requesting their tracks.",
+    "raised_by": [
+     "pullreview-6588569597",
+     "review-5121075102"
+    ],
+    "settled_by": [
+     "review-5121132725"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Match artist and album filters on both the service domain and the provider ID.",
+    "raised_by": [
+     "pullreview-6588569597",
+     "review-5121075105"
+    ],
+    "settled_by": [
+     "review-5121132801"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cleanup must remove unfollowed streaming playlists.",
+    "raised_by": [
+     "pullreview-6588781785",
+     "review-5121268028"
+    ],
+    "settled_by": [
+     "review-5122261353"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the displayed source order when playback starts from a chosen track, including for non-dynamic playlists.",
+    "raised_by": [
+     "pullreview-6588781785",
+     "review-5121268033",
+     "pullreview-6589922379"
+    ],
+    "settled_by": [
+     "review-5122261456",
+     "issue-8307452704"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Look up source playlists in one batch when listing smart playlists.",
+    "raised_by": [
+     "pullreview-6588781785",
+     "review-5121268037"
+    ],
+    "settled_by": [
+     "review-5122261521"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop repeating the shortest albums once every album has played recently.",
+    "raised_by": [
+     "pullreview-6589922379",
+     "review-5122288810"
+    ],
+    "settled_by": [
+     "review-5122483297"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Checking every track of a large folder on each refill can make playback stutter; the scan still doesn't yield inside a group.",
+    "raised_by": [
+     "pullreview-6589922379"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Adding the same ordered playlist again must not break up upcoming albums.",
+    "raised_by": [
+     "pullreview-6589922379"
+    ],
+    "settled_by": [
+     "issue-8307452704"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the shuffle state in line with how the queue plays after a refill.",
+    "raised_by": [
+     "pullreview-6589922379",
+     "review-5122288811"
+    ],
+    "settled_by": [
+     "review-5122483373"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Turn shuffle back on when another source is added after a restart.",
+    "raised_by": [
+     "pullreview-6589922379"
+    ],
+    "settled_by": [
+     "issue-8307452704"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Qualify the remaining README statements on recency checks and shuffle for ordered playlists.",
+    "raised_by": [
+     "pullreview-6589922379",
+     "issue-8307452704"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! This is close to ready. Two code issues remain, along with two earlier requests about the documentation and the size of the PR.\n\n**Requested changes**\n\n1. [PROBLEM] Refilling the queue from a large playlist or folder can still make playback stutter (see the comment on `provider.py`).\n2. [PROBLEM] A deleted genre in the filters can stop the entire smart playlist from playing (see the comment on `source_evaluator.py`).\n3. [PROBLEM] The [player queues README](https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/player_queues/README.md) now explains ordered playback, but lines 726 and 804 still say every refill checks each track for recent plays and dynamic queues always have shuffle on. Please update both statements to include the ordered playback exceptions, in line with the [documentation standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).\n4. [PROBLEM] As requested in the first review, splitting `music_assistant/providers/smart_playlist/provider.py` into modules and moving the tests alongside the feature makes the behaviour changes hard to spot in a 13,700-line diff. Please move the refactor and test moves into a [separate PR first](https://github.com/music-assistant/server/pull/2911#discussion_r2751214136).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1400,
+    "body": "[PROBLEM] The refill now lets other work run between groups, but a whole playlist or a folder without subfolders counts as one group. If none of its tracks are already queued, checking thousands of tracks without a pause can still make playback stutter. Make `_group_priority` asynchronous, add `await asyncio.sleep(0)` for each track and await the result in `_ordered_sample`, as the [event loop standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) requires.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 416,
+    "body": "[PROBLEM] If someone deletes a genre used in a filter and the playlist has no saved name for it, looking it up here stops the whole playlist from playing. Handle the missing genre the same way as a missing artist or album: log a warning and ignore that genre for this evaluation only.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two code problems remain: a refill scan that doesn't yield inside a group, and a deleted filter genre that stops the playlist. The README correction and the request to split out the refactor are still open."
+ },
+ "request_id": "server-8261-push-942d6d194bc8",
+ "seconds": 163.06566953500004,
+ "credits": 119.47362
+}
