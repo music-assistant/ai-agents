@@ -10,60 +10,60 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "A started book gets a resume position while fully_played stays None. _set_playlog stores that as NULL, and in_progress_items only lists rows with fully_played = 0. A newer Audible position also replaces an existing 0 with NULL, so a listed book drops out. The sync test hides this with bool().",
+    "reason": "Already raised on this commit and still present. A started book gets a resume position but fully_played stays None, and _set_playlog stores that as NULL. in_progress_items requires fully_played = 0, so the book is not listed, and a newer Audible position also turns an existing 0 into NULL. The sync test hides this with bool().",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 1125
    },
    {
     "ids": [
-     "B1",
+     "A1",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "known_asins holds every book with any playlog row or a reset, not only finished ones. A book synced at 10% and then marked finished in Audible at that position is taken for a second listen and is not marked played. No test covers started, synced, then marked finished.",
+    "reason": "Already raised on this commit and still present. known_asins holds every book with a playlog row, including unfinished ones. A book synced at 10% and then marked finished in Audible at the same position is taken for a second listen and is not marked as played. No test covers that sequence.",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 296
    },
    {
     "ids": [
-     "A3",
+     "B3",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The loop over all heard books has no suspending await of its own. The event loop section of AGENTS.md requires one in every round, also in the async generator that builds the items. The library sync does suspend per item, but the standard does not let the generator rely on its consumer.",
+    "reason": "Already raised on this commit and still present. The loop over heard books has no suspending await. The library sync that reads it does call asyncio.sleep(0) after each item it handles without an error, but the event loop section in AGENTS.md also requires it in the async generator that builds the items.",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 289
    },
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A position entry without position_ms parses as position 0, and _set_progress then marks a finished book as played. Only a book with no entry at all in the answer, or one whose lookup failed, is skipped, and the next sync asks again. Nothing shows that Audible leaves finished books out of its answer in normal use.",
+    "reason": "Nothing in the code or tests shows that Audible leaves out the entry for a finished book. An entry whose last_position_heard has no position is read as position 0, and a finished book is then marked as played unless it was reset in Music Assistant. A book with no entry at all is treated as not answered, and the next sync asks again.",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 1027
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code does skip every position 0 once a reset is stored. It only matters when a book is marked unplayed in Music Assistant, listened to again and then put back to exactly 0 in Audible. That sequence is rare, and the next position above 0 corrects the stale progress.",
+    "reason": "The zero position is indeed ignored whatever its time once a reset is stored. It takes a rare sequence to matter: mark as unplayed in Music Assistant, listen again, then reset in the Audible app. The result is an old resume position that newer listening progress replaces.",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 1096
    },
    {
     "ids": [
-     "A4",
-     "B2"
+     "A2",
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods have multi-line docstrings with parameter lists, where the review guidelines ask for one line.",
+    "reason": "The new private methods _fetch_last_positions, _parse_last_positions and _set_progress have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 1108
    }
@@ -71,91 +71,101 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The provider should not query the media progress table directly.",
+    "point": "The provider should not read the media progress table directly.",
     "raised_by": [
-     "review-4898245668",
-     "pullreview-6312553796"
+     "pullreview-6312553796",
+     "review-4898245668"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-8304037948"
+    ],
     "status": "addressed"
    },
    {
     "point": "Simplify the progress sync: drop the shared locks, repeated owner and playing checks, and checkpoint cache.",
     "raised_by": [
-     "review-4898245673",
-     "pullreview-6312553796"
+     "pullreview-6312553796",
+     "review-4898245673"
+    ],
+    "settled_by": [
+     "issue-8304037948"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The playlog re-keying in the music controller should not affect other sync providers.",
+    "raised_by": [
+     "pullreview-6314018513",
+     "review-4899405337"
+    ],
+    "settled_by": [
+     "issue-8304037948"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A book marked as unplayed in Music Assistant should not get its old Audible position back.",
+    "raised_by": [
+     "pullreview-6315371932",
+     "review-4900580288"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Limit the playlog re-keying in the music controller so that other sync providers are not affected.",
+    "point": "Unchanged positions should not be rewritten on every sync.",
     "raised_by": [
-     "review-4899405337",
-     "pullreview-6314018513"
+     "pullreview-6315371932",
+     "review-4900580296"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Marking a book unplayed in Music Assistant must not be undone by an older Audible position.",
+    "point": "Add a test for the reset after marking a book as unplayed.",
     "raised_by": [
-     "review-4900580288",
-     "pullreview-6315371932"
+     "pullreview-6315721365",
+     "review-4900862171"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Do not rewrite positions that have not changed on every import.",
+    "point": "The reset filter should not run over the whole library without suspending.",
     "raised_by": [
-     "review-4900580296",
-     "pullreview-6315371932"
+     "pullreview-6316041929",
+     "review-4901086515"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Add a test for the reset after marking a book unplayed.",
+    "point": "Books started in Audible do not show in In Progress, because the sync leaves their played status unset.",
     "raised_by": [
-     "review-4900862171",
-     "pullreview-6315721365"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Filter reset positions per batch instead of in one pass over the whole library.",
-    "raised_by": [
-     "review-4901086515",
-     "pullreview-6316041929"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Books started in Audible do not show in In Progress, because their played status is left unset.",
-    "raised_by": [
+     "pullreview-6589388128",
      "review-5121811303",
-     "pullreview-6589388128"
+     "pullreview-6589413152",
+     "review-5121834169"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "A partly heard book that is then marked finished in Audible is treated as a second listen and stays in progress.",
+    "point": "A partly heard book that is then marked as finished in Audible stays in progress.",
     "raised_by": [
+     "pullreview-6589388128",
      "review-5121811310",
-     "pullreview-6589388128"
+     "pullreview-6589413152"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "The loop over all heard books should suspend in every round.",
+    "point": "The loop over started and finished books should suspend on every iteration.",
     "raised_by": [
+     "pullreview-6589388128",
      "review-5121811313",
-     "pullreview-6589388128"
+     "pullreview-6589413152"
     ],
     "settled_by": [],
     "status": "open"
@@ -167,8 +177,15 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @ProjectProcrastinator! Using the library sync keeps things simpler and leaves the music controller unchanged. This full review found no new issues, but the three changes requested on this commit are still open.\n\nThe earlier fixes are in place: the provider no longer reads the progress table directly, the extra sync machinery is gone, and unchanged positions aren't rewritten. Books marked unplayed stay unplayed, there's a test for that, and the sync checks for resets in each batch.\n\n**Requested changes**\n\n1. [CRITICAL] Books started in Audible don't appear in In Progress, and a newer Audible position can remove a book already there because the sync leaves its played status unset. In `audible_helper.py` at line 1125, explicitly mark the book as unfinished, check for `False` in the library test rather than converting the status with `bool()`, and check that the book appears in In Progress after a sync.\n2. [PROBLEM] If a listener syncs a partly heard book and then marks it finished in Audible, Music Assistant mistakes the saved position for evidence of a second listen and keeps the book in progress. In `audible_helper.py` at line 296, only treat it as a second listen if the book was previously finished, and add a test for that sequence.\n3. [PROBLEM] Processing a large library can hold up other work because the loop over started and finished books doesn't pause between books. Add `await asyncio.sleep(0)` inside the loop in `audible_helper.py` at line 289, as the project's [event-loop standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) requires the code building the list to pause on every iteration too.\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [],
+  "review": "Thanks @ProjectProcrastinator! Using the library sync keeps this simple and leaves the music controller unchanged. The three changes we requested on this commit are still open, with no new ones to add.\n\nThe earlier fixes are in place: the provider no longer reads the progress table directly, the extra sync machinery is gone, and the controller no longer changes where progress is stored. The sync skips unchanged positions and checks for resets in each batch. Books marked as unplayed stay unplayed, and there's a test for that now.\n\n**Requested changes**\n\n1. [CRITICAL] Books started in Audible are missing from In Progress, and a newer Audible position can make a book disappear from that list (see the comment on `audible_helper.py` at line 1125).\n2. [PROBLEM] If you sync a partly heard book and then mark it finished in Audible, Music Assistant mistakes the saved position for a second listen and keeps the book in progress. In `audible_helper.py` at line 296, only treat it as a second listen if the book was previously finished, and add a test for that sequence.\n3. [PROBLEM] Processing a large library of started and finished books can hold up other work in Music Assistant. Add `await asyncio.sleep(0)` on each iteration in `audible_helper.py` at line 289, as the project's [event-loop standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) also requires the code that builds the list to pause between books.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1125,
+    "body": "[CRITICAL] The sync saves where you stopped listening but leaves the book's played status unset. In Progress only shows books explicitly marked as unfinished, so a book started in Audible won't appear there, and a newer Audible position can remove one already listed. Mark the book as unfinished here, check for `False` directly in the library test rather than converting the status with `bool()`, and verify that the book appears in In Progress after a sync.",
+    "suggestion": "            book.fully_played = False\n            book.resume_position_ms = last_position.position_ms"
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -181,9 +198,9 @@
     "draft": null
    }
   },
-  "summary": "One critical and two problems from the previous review of this commit are still open: started books are missing from In Progress, a first finish can be taken for a second listen, and a library loop does not suspend. All older requested changes are fixed."
+  "summary": "One critical issue and two problems already raised on this commit are still open: started books are missing from In Progress, a first finish can be taken for a second listen, and a loop does not suspend. No new changes are requested."
  },
- "request_id": "server-8924-issue-8304052900",
- "seconds": 92.901272608,
- "credits": 70.95396
+ "request_id": "server-8924-refresh-6b760fea81cc-2701020953",
+ "seconds": 99.353328591,
+ "credits": 67.08252
 }
