@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "871c3b99df605c38681e6df55a6a3a5bd25b0823",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3197,
+   "explanation": "Trimming stored IDs without migrating the corresponding library provider mappings leaves existing items keyed by their padded URLs. `library_remove` and `on_item_updated` compare those IDs verbatim, so removing or editing an existing item can silently leave the migrated config unchanged; migrate the mappings or normalize those comparisons too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2344,
+   "explanation": "`parse_m3u` already strips trailing whitespace from the path line, whereas an `#EXTPROV` ID followed by additional fields retains it. For a URL padded on both sides, `endswith` therefore fails and leaves leading spaces inside `builtin://radio/  http://\u2026`; normalize the URL portion independently and test with an actual parsed M3U entry."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2221,
+   "explanation": "The new repair runs synchronously for every playlist entry, and already-resolved entries can continue without ever suspending. Add `await asyncio.sleep(0)` per iteration as required by the repository's event-loop standard for long playlists."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3190,
+   "explanation": "`result.index(existing)` rescans the accumulated list for each clean duplicate, making migration quadratic when many padded entries have clean counterparts. Store the result index alongside each normalized ID instead."
+  }
+ ],
+ "request_id": "server-9715-push-871c3b99df60",
+ "seconds": 22.47369519900002,
+ "credits": 121.22292
+}
