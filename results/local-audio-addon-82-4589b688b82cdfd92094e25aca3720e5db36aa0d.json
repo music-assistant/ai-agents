@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4589b688b82cdfd92094e25aca3720e5db36aa0d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/main.cpp",
+   "line": 35,
+   "explanation": "An existing Advanced Mode marker without players.yaml now suppresses Basic playback, while restore() creates an empty player list. Upgrading an installation that previously used the marker for device settings leaves it with no player."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/main.cpp",
+   "line": 35,
+   "explanation": "When the optional HTTP listener cannot bind, the manager starts Basic instead of restoring configured Advanced players and line-ins. A port conflict therefore changes the playback configuration and disables every additional instance."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/advanced.cpp",
+   "line": 78,
+   "explanation": "Nothing in the production executable registers an on_trigger callback, so every stream-start and stream-stop notification received by the manager is discarded. The datagram test exercises a separately constructed listener and misses this integration gap."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/instances.cpp",
+   "line": 190,
+   "explanation": "The promoted player always uses paths.state() rather than the state directory supplied through --basic-state-dir. When those differ, promotion starts the player with a different identity and loses access to its existing pairings."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 185,
+   "explanation": "Reset only moves or deletes the advanced configuration directory. Even with archive=false, all advanced player and source identity directories under state/players and state/sources remain orphaned, including their pairing state."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 234,
+   "explanation": "The manager persists and reloads buffer_seconds but never translates it into the CLI's buffer-ms option. Changing the advanced buffer setting consequently has no effect on newly rendered players."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 339,
+   "explanation": "Every update containing device clears the saved format, even when the device is unchanged. A client resubmitting the current device while editing another preference silently loses its ordered format selection."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 328,
+   "explanation": "The unsigned-range validator rejects negative synchronization offsets, although the existing control protocol and supervision tests support negative output_delay_ms values. Players that need a negative correction cannot be configured through this endpoint."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 124,
+   "explanation": "The device-settings loop uses the snapshot captured before custom sinks were restored. Newly recreated sinks are therefore absent when saved volume limits are applied, allowing players to launch before those limits are enforced."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_pulse.cpp",
+   "line": 394,
+   "explanation": "Only sink additions and removals bypass the 1.5-second debounce. A line-in source unplugged and reconnected within that window can disappear and return before inventory is sampled, so its instance never enters WaitingForDevice or gets restarted."
+  }
+ ],
+ "request_id": "local-audio-addon-82-issue-8294830478",
+ "seconds": 38.254367261,
+ "credits": 92.58032
+}
