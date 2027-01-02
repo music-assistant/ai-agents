@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not a regression. Before this PR the local position stayed at the track's start offset until the first five-second report, so going from 4,000 ms to 500 ms in a track played from the start was ignored as small drift. Near-zero reports beyond five seconds were already ignored for every queue type. The three-second threshold is also what the earlier review on this PR asked for, and it was accepted on this same head commit. What remains is a peer jump back to the first second while only three to five seconds in, which has little effect in normal use. Navigation to an item and seeks from Music Assistant don't go through this check.",
+    "reason": "Not a regression. Near-zero reports were already ignored on every queue type once the local position passed 5 s. Between 3 and 5 s the old code normally still held the track's start position, because progress was only synced every 5 s, so a jump from 4,000 ms to 500 ms was ignored as small drift too. The shared three-second threshold is also what the earlier review on this PR asked for, and it was accepted on this head. The remaining effect is a missed rewind of a few seconds.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 1634
    }
@@ -35,7 +35,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! This looks good. Music Assistant now estimates playback position between progress reports without getting ahead of the audio supplied, so it no longer mistakes normal playback for a seek.\n\nThe earlier issue is fixed too: rebuilding the radio queue on another device three to five seconds into a track no longer restarts it. The new test covers that case.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @luismanuel001! This looks good. Music Assistant no longer mistakes normal playback between progress reports for a seek.\n\nThe issue we raised earlier is fixed too: rebuilding the radio queue on another device three to five seconds into a track no longer restarts it. The new test covers that case.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed. The false seeks between progress reports are fixed, and the radio queue rebuild point raised earlier is fixed and tested."
+  "summary": "No changes needed: the false-seek fix holds up against the code, and the radio queue rebuild point raised earlier is fixed and tested."
  },
- "request_id": "server-9717-refresh-54a65db9aeb7-2701021156",
- "seconds": 31.17116937899999,
- "credits": 33.43532
+ "request_id": "server-9717-refresh-54a65db9aeb7-2701021200",
+ "seconds": 28.016781926999997,
+ "credits": 32.98604
 }
