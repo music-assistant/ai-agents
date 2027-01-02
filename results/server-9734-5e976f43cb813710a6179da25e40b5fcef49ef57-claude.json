@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5e976f43cb813710a6179da25e40b5fcef49ef57",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 122,
+   "explanation": "A forced metadata refresh can now return Audible details up to an hour old, because `_update_audiobook_metadata` (enrichment.py:969) calls `get_provider_item` without `force_refresh`, so the cache isn't bypassed. This affects `metadata/update_metadata` with `force_refresh`, and a manual refresh of a book with several sources when another source is fetched first, so a changed series or cover on Audible can be missed.",
+   "fix": "Pass `force_refresh=force_refresh` to `get_provider_item` in `_update_audiobook_metadata`, as the artist refresh already does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The provider's `get_audiobook` is the only caller of the helper's `get_audiobook`, so no caller still passes the removed `use_cache` parameter.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 122
+  },
+  {
+   "fact": "`music/refresh_item` fetches the first available source with `force_refresh=True`, which bypasses the non-persistent book cache and stores the new details.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2171
+  },
+  {
+   "fact": "The listening position is still requested on a cache hit, because `_enrich_audiobook` runs for cached books too and `_call_api` doesn't read its cache by default.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 348
+  },
+  {
+   "fact": "The library sync falls back to the listing data when a book's cached details have expired, so the shorter lifetime adds no requests per book.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1001
+  },
+  {
+   "fact": "Loading the chapters of a playing book only needs the chapters, which are still added to cached details.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 664
+  }
+ ],
+ "unread": [],
+ "summary": "The one-hour cache works for opening and playing a book, and the listening position is still requested every time. One minor point: a forced metadata refresh can still read cached Audible details in some cases.",
+ "request_id": "server-9734-push-5e976f43cb81",
+ "seconds": 59.771545534,
+ "credits": 73.0828
+}
