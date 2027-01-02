@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5907a8824474bba1c2e356163a396693cb05e7b4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1982,
+   "explanation": "While worker tracks are queued, the scan always has a waiter in `reserve()` that claims every link as soon as it opens, even while a player streams, so a track that starts playing will rarely find an idle link for as long as the scan runs (up to 4 hours). On a server that cannot analyze itself, that track is then declined, and a streaming-service track gets no second chance from the scan; on other servers its analysis falls back to the server during playback. Leave a link free for playback, or stop reserving every link while `playback_active()`.",
+   "principle": "Playback comes first at every analysis speed: the background scan must give way to what is playing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1847,
+   "explanation": "The new worker scan task appears in the user's background task list with a hardcoded English name and no `translation_key` or `translation_owner`, so it cannot be translated. Add the name to the streams `strings.json` and pass the key, as the metadata and music controllers do for their tasks.",
+   "principle": "Route all user-facing labels through `strings.json` / a `translation_key`, never hardcoded display text.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  }
+ ],
+ "request_id": "server-9704-issue-8295982015",
+ "seconds": 190.35822342,
+ "credits": 133.21884
+}
