@@ -325,12 +325,12 @@
  },
  {
   "request_id": "server-9709-issue-8299787161",
-  "attempt": 1,
-  "time": "2027-01-02T05:43:01Z",
-  "talk_at": "2027-01-02T05:30:37Z",
+  "attempt": 2,
+  "time": "2027-01-02T06:01:26Z",
+  "talk_at": "2027-01-02T05:57:50Z",
   "action": "review",
   "requested_by": "marcelveldt",
-  "head_sha": "cc909a66a767abf14e958575d7e2f9d0b39d6edb",
+  "head_sha": "8be4d24de9a5e1912844aa78d7ced9ceb9f68499",
   "comments": [
    "issue-8299787161"
   ],
@@ -341,17 +341,17 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": "5018f6f4bcfc2560dafcd0a88c153435b72e77df",
+   "full_head": "8be4d24de9a5e1912844aa78d7ced9ceb9f68499",
    "mode": "full"
   },
   "still_open": [
-   "[problem] music_assistant/controllers/player_queues/controller.py:3093: _step never checks continues_playback(), unlike play_index. MusicCast's _advance_queue_after_idle calls next() inside without_member_power_on 3 seconds after a track ends. The queue still shows the old item while a pick loads, s",
-   "[problem] music_assistant/controllers/player_queues/controller.py:1648: resume() calls the public play_index in its own task, so drop_loading is true and every earlier play action on the player is marked as given way. A pick without an option on a grouped player resolves its media in _get_play_media"
+   "[critical] music_assistant/controllers/player_queues/controller.py:4394: play_media calls _starts_playback before it handles live sources. Without an option, that looks up default_enqueue_option_audio_source, which is not a config entry, so QueueOption(None) raises before select_source is reached. A",
+   "[problem] music_assistant/controllers/player_queues/controller.py:1609: resume starts its item through the public play_index, which marks every earlier waiting start on the player as given way. A pick without an option on a member that plays on its leader's queue is registered on the leader and look"
   ],
-  "verdict": "almost-ready",
+  "verdict": "not-ready-yet",
   "posted": [],
   "said": {},
-  "outcome": "moved",
+  "outcome": "posting",
   "memory": [],
   "read_all": true,
   "schema": {},
@@ -359,8 +359,27 @@
    "needed": true,
    "ok": false
   },
-  "open_points": [],
-  "backport_applies": false
+  "open_points": [
+   {
+    "point": "A live audio source played without a queue option must still start, with a test that leaves out the option.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Play on a group leader must not cancel a track picked on a member that is still looked up, with a test for it.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  },
  {
   "request_id": "server-9709-issue-8299894650",
