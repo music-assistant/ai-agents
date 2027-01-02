@@ -6,21 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment is long and says twice why the buffer is this size. Its existing wording also describes the timer as starting only after playback stops, while _register_dash_route already starts it at registration. This is comment wording only and has no effect on behaviour.",
+    "reason": "The comment now spans eight lines and gives the reason for the buffer twice. It also says the timeout applies only after playback stops, while the cleanup timer already starts when the route is registered. That wording was there before this PR, and behaviour isn't affected.",
     "file": "music_assistant/providers/tidal/streaming.py",
-    "line": 38
+    "line": 33
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A failed refresh of an expired stream should follow the queue's normal handling of playback failures.",
+    "point": "A failed refresh of an expired stream can bypass the queue's usual handling of playback failures. The refresh code is no longer part of this PR.",
     "raised_by": [
-     "review-5118913849"
+     "review-5118913849",
+     "pullreview-6586072189"
     ],
     "settled_by": [
      "review-5119037778",
@@ -29,9 +30,10 @@
     "status": "addressed"
    },
    {
-    "point": "Seeking past the buffered audio should not open an expired URL after the refresh check.",
+    "point": "Seeking past the buffered audio can still make the player use an expired URL. The changed buffer check is no longer part of this PR.",
     "raised_by": [
-     "review-5118913856"
+     "review-5118913856",
+     "pullreview-6586072189"
     ],
     "settled_by": [
      "review-5119037867",
@@ -40,9 +42,10 @@
     "status": "addressed"
    },
    {
-    "point": "Refreshing an expired stream should keep the track's stored loudness measurement.",
+    "point": "Refreshing an expired stream can drop the track's stored loudness measurement. The refresh code is no longer part of this PR.",
     "raised_by": [
-     "review-5119155806"
+     "review-5119155806",
+     "pullreview-6586340220"
     ],
     "settled_by": [
      "issue-8295148490"
@@ -56,7 +59,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mmalina! The Tidal fix looks good. The new test confirms that even for a short track, the local URL stays available longer than Music Assistant reuses the stream details.\n\nOur earlier requests about failed refreshes, seeking past buffered audio and preserving stored loudness measurements no longer apply because this PR leaves `audio.py` unchanged.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @mmalina! This looks good. The next Tidal track\u2019s local URL now stays available for 11 minutes plus the track\u2019s length, comfortably beyond the 10 minutes Music Assistant normally reuses its stream details, and the new test covers this for a short track.\n\nThe earlier requests about failed refreshes, seeking past buffered audio and preserving stored loudness measurements no longer apply because this PR leaves `audio.py` unchanged.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -70,9 +73,9 @@
     "draft": null
    }
   },
-  "summary": "The longer route lifetime outlasts the default reuse window for Tidal stream details and is covered by a test. No changes are needed; the only finding is a minor one about comment wording."
+  "summary": "The Tidal route now outlives the reuse window of its stream details, with a test. No changes are needed; the only finding is a minor one about a long comment."
  },
- "request_id": "server-9696-issue-8295148731",
- "seconds": 31.523220859999995,
- "credits": 36.5613
+ "request_id": "server-9696-refresh-41717b3a0108-2701020101",
+ "seconds": 31.505337303999994,
+ "credits": 32.63802
 }
