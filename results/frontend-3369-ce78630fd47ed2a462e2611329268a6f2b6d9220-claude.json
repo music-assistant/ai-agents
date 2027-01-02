@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce78630fd47ed2a462e2611329268a6f2b6d9220",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 136,
+   "explanation": "`seedInvalid` is shared by Discover and selected sources, but `setMode` doesn't clear it. In the create dialog, if saving Discover without a seed fails and the user then switches to \"From selected sources\", that section is already marked red before they have tried to save it (and the same the other way round).",
+   "fix": "Call `clearSeedValidation()` in `setMode` when the mode changes."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 275,
+   "explanation": "The comment about dropping the spinner of a folder still loading described `isSearching.value = false`, which has moved up to line 272. It now sits above the code that lists the music sources, where it doesn't match.",
+   "fix": "Move the comment to the `isSearching.value = false` line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`getLibraryItem` only gains an optional last argument. The callers in `favorites.ts`, `ItemContextMenu.vue` and `ItemSourceBadge.vue` pass three arguments, so they keep the global error toast.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2095
+  },
+  {
+   "fact": "`getSmartPlaylistRules` still reports errors globally by default. Its only two callers, `PlaylistDetails.vue` and `EditSmartPlaylistDialog.vue`, both pass `true` and handle failures themselves.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1421
+  },
+  {
+   "fact": "`useSmartPlaylistSeedItems` defaults to `similarOnly = true`, so Discover mode keeps its provider check, seed URIs and limit of 10 seeds. Only the new sources instance passes `false`.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistSeedItems.ts",
+   "line": 81
+  },
+  {
+   "fact": "The edit action no longer needs loaded rules, but still requires library write access, a `smart_playlist` mapping and permission to edit the playlist's contents, so other playlists don't gain it.",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 210
+  },
+  {
+   "fact": "The seed picker and section were renamed, and no import or use of the old component names is left in `src` or `tests`.",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesForm.vue",
+   "line": 102
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the red validation state carries over when switching playlist type, and one comment is now in the wrong place. The source badges in the rules dialog now wrap, so the last open request is fixed.",
+ "request_id": "frontend-3369-push-ce78630fd47e",
+ "seconds": 144.34205886799998,
+ "credits": 137.10724
+}
