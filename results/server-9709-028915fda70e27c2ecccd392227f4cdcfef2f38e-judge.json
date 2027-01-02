@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The scan only runs for a request without an enqueue option, and per entry it only reads an attribute or splits a short uri, so even thousands of entries hold the loop for milliseconds. The live source check in the same request already scans the list the same way. A yield per entry would fit the event loop rule but changes nothing a user would notice.",
+    "reason": "The comprehension indeed never yields for media objects or ordinary uris, but it only reads a type or splits a string for each entry the caller sent, and only when no option is given. A request would have to be far larger than normal to hold the loop noticeably, and the existing live source check scans the same list the same way just before it.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4409
    },
@@ -20,17 +20,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "These private helpers have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor style point.",
+    "reason": "These private methods have multi-line docstrings with parameter lists, where the team's review guidelines ask for one line. This is style only.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 3124
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The stop before the restart drops a pick that is still being looked up, and the resume then plays the old track. It needs a restart-requiring setting to be saved on a playing queue during that short lookup. Once the picked track itself loads, the queue shows it and the resume plays it, so the impact is small.",
+    "reason": "The restart after a changed setting calls the public stop, which now drops a play request that is still being looked up, and the later resume plays the old track. It needs a restart-requiring setting to be saved during the few seconds of a lookup while the queue plays. A pick whose item is already known becomes the current item and is resumed, so the impact is small.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 322
    }
@@ -38,7 +38,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Next on the last track, with nothing to go to, should not cancel the track or play request that loads.",
+    "point": "Next with no next track must not cancel the track or play request that is loading.",
     "raised_by": [
      "review-5120120471"
     ],
@@ -46,7 +46,7 @@
     "status": "addressed"
    },
    {
-    "point": "Stop and Pause should also cancel a new play request while its default queue option is looked up.",
+    "point": "Stop and Pause must also cancel a new play request while its default queue option is looked up.",
     "raised_by": [
      "review-5120120475"
     ],
@@ -54,7 +54,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pausing while a station's first tracks are fetched should end the cancelled session, so Play does not resume the old track.",
+    "point": "Play after pausing a station that is still loading must start what the queue shows, not resume the old audio.",
     "raised_by": [
      "review-5120307016"
     ],
@@ -62,7 +62,7 @@
     "status": "addressed"
    },
    {
-    "point": "An earlier pick should not cancel a later one when its lookup finishes first.",
+    "point": "An earlier pick must not cancel a later one when its lookup finishes first.",
     "raised_by": [
      "review-5120307021"
     ],
@@ -70,7 +70,7 @@
     "status": "addressed"
    },
    {
-    "point": "The latest pick should replace earlier picks that still wait for their turn, also once the player is starting a track.",
+    "point": "The latest pick must replace earlier picks that still wait for their turn.",
     "raised_by": [
      "review-5120307024"
     ],
@@ -78,7 +78,7 @@
     "status": "addressed"
    },
    {
-    "point": "The playlist lookup test should check that the commands finish before the clock passes the lookup.",
+    "point": "The playlist lookup test must check that the commands finish before the clock is advanced past the lookup.",
     "raised_by": [
      "review-5120307028"
     ],
@@ -86,7 +86,7 @@
     "status": "addressed"
    },
    {
-    "point": "Next on the last track should not skip the first track of a playlist that is still looked up.",
+    "point": "Next on the last track must not skip the first track of a playlist that is still looked up.",
     "raised_by": [
      "review-5120579943"
     ],
@@ -94,7 +94,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pause should cancel a Next or Previous that waits for its turn.",
+    "point": "Pause must cancel a waiting Next or Previous.",
     "raised_by": [
      "review-5120579950"
     ],
@@ -102,7 +102,7 @@
     "status": "addressed"
    },
    {
-    "point": "The pause timeout should not cancel a track the user just picked.",
+    "point": "The pause timeout must not cancel a track the user just picked.",
     "raised_by": [
      "review-5120723825"
     ],
@@ -110,7 +110,7 @@
     "status": "addressed"
    },
    {
-    "point": "Adding a track with the default queue option should not cancel a pending Next or Previous.",
+    "point": "Adding a track through the default queue option must not cancel a pending Next or Previous.",
     "raised_by": [
      "review-5120723831"
     ],
@@ -118,7 +118,18 @@
     "status": "addressed"
    },
    {
-    "point": "Play on a group leader should not cancel a track picked on a group member.",
+    "point": "Live sources must start when the request leaves out the queue option.",
+    "raised_by": [
+     "review-5120981271"
+    ],
+    "settled_by": [
+     "review-5121006730",
+     "review-5121022388"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Play on a group leader must not cancel a track picked on a group member.",
     "raised_by": [
      "review-5120981275"
     ],
@@ -126,17 +137,7 @@
     "status": "addressed"
    },
    {
-    "point": "Live audio sources should start when the request leaves out the queue option.",
-    "raised_by": [
-     "review-5120981271"
-    ],
-    "settled_by": [
-     "review-5121006730"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "A command on a player that gave up its stream should not cancel the track loading on the player that took it over.",
+    "point": "A command on a player that gave up its stream must not cancel the track loading on the player that took it over.",
     "raised_by": [
      "review-5121054903"
     ],
@@ -146,16 +147,18 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8301344845"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover a wide range of commands while tracks and play requests are still loading.\n\nThe last review's request is fixed and covered by a test: pressing Stop or Pause or picking another track on a player that gave up its stream no longer interrupts the track loading on the player that took it over. All earlier requests are resolved too.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover the main cases where users give a command while a track loads or Music Assistant looks up a play request.\n\nAll earlier requests are resolved. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "network speaker",
+   "device": "Chromecast Audio",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -164,9 +167,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: all earlier points are settled in the code, and only three minor points remain. A test on a real device is not confirmed yet."
+  "summary": "No requested changes: only three minor points remain, and all earlier requests are fixed or settled. The author tested this commit on a real Chromecast Audio."
  },
- "request_id": "server-9709-issue-8300713911",
- "seconds": 86.893189033,
- "credits": 95.6956
+ "request_id": "server-9709-issue-8301345585",
+ "seconds": 78.41708558599998,
+ "credits": 75.81452
 }
