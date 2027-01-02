@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1787cefdfcc2a755268517575837c7e6c1037c7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3196,
+   "explanation": "The migration trims the stored `item_id` but leaves the builtin playlists' M3U `#EXTPROV` lines on the padded URL. Those entries no longer match their stored name and image in `_get_stored_item`, and they still play from the padded URL because `get_stream_details` uses the mapping's `item_id` unstripped; carry the playlist references along, and strip in `get_stream_details` too.",
+   "principle": "A migration that renames, merges or collapses an identifier MUST carry references along, so whatever still points at the old id maps to the survivor.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6026#discussion_r3865027795"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1008,
+   "explanation": "The PR description only mentions stripping in `add_radio`, `add_track` and `parse_item`, and omits this startup migration, which rewrites stored radio and track URLs and merges duplicate entries. Add a sentence about it so the change to stored user data is visible.",
+   "principle": "The PR description MUST be short and specific about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9715-push-b1787cefdfcc",
+ "seconds": 111.87669033600002,
+ "credits": 105.79812
+}
