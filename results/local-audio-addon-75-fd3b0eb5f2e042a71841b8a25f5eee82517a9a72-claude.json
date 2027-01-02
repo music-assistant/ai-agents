@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fd3b0eb5f2e042a71841b8a25f5eee82517a9a72",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 19,
+   "explanation": "`pulse_format` still rewrites every saved PulseAudio format to two channels because v1.0.1 only offered stereo, but this PR moves the player to v1.1.0 for 5.1 and 7.1. In Advanced Mode, picking a format such as `flac:48000:24:6` for a surround output therefore starts the player with `flac:48000:24:2` as its preferred format.",
+   "fix": "Keep the 6 or 8 channels that v1.1.0 offers on a matching sink, still map unsupported counts to 2, and update the comment and the `pulse_format` check in `manager/tests/audio.cpp`."
+  },
+  {
+   "severity": "minor",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 1239,
+   "explanation": "In Advanced Mode a configured input or output card profile is skipped without a log line, and the option descriptions in `translations/en.yaml` don't say they only apply in Basic Mode. A user who sets one there sees no switch and no reason.",
+   "fix": "Log one line saying the setting is ignored in Advanced Mode, and mention Basic Mode in both option descriptions."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 60,
+   "explanation": "The variable table still gives the format as `<codec>:<rate>:<depth>:2`, while the updated text below it says the channel count can also be 6 or 8.",
+   "fix": "Use `<codec>:<rate>:<depth>:<channels>` in the table."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed `apply_card_profile` has two callers, and the existing input caller passes `input` with the same setting as before, so its decision rules are unchanged in Basic Mode.",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+   "line": 17
+  },
+  {
+   "fact": "The output switch runs in the init oneshot before the output check, and the player service depends on that oneshot, so the input switch always comes after it.",
+   "file": "rootfs/usr/lib/sendspin-cli/decide-daemons",
+   "line": 12
+  },
+  {
+   "fact": "Skipping the input profile switch in Advanced Mode avoids two owners for one card: the manager applies its own saved card profiles at startup in that mode.",
+   "file": "manager/src/audio_api.cpp",
+   "line": 107
+  },
+  {
+   "fact": "The shell mode check reads the same file as the manager, `advanced/config.yaml` under `/data`, and also treats a file without a mode flag as Advanced Mode.",
+   "file": "manager/src/atomic_yaml.cpp",
+   "line": 16
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: Advanced Mode still forces saved PulseAudio formats to stereo, which works against the new 5.1 and 7.1 support. Two minor points cover a silently ignored setting and an outdated README table entry.",
+ "request_id": "local-audio-addon-75-push-fd3b0eb5f2e0",
+ "seconds": 85.22500066599991,
+ "credits": 109.0734
+}
