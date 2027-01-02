@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3ef35adbfde57bf7ff073b8907f238568654a69d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When allow_bypass is not given, the cache sets it from the entry's persistent flag. _call_api stores its answers as non-persistent, so a forced refresh already skips the cached author details.",
+    "file": "music_assistant/controllers/cache/controller.py",
+    "line": 191
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing shows that Audible sends null or non-dictionary contributors. The removed get_authors and get_narrators also called .get() on every entry without a guard, and entries without a name are still skipped.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1544
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup only goes through stored mappings, so an author opened before the first artist sync has no picture or biography. This only lasts until that sync, after which the stored mapping is used.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 764
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "After a sync this needs a library in which no audiobook names a narrator, which is not realistic in normal use. The fallback then only pages through the user's own library through the throttler, as every opening of the folder did before.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 406
+   },
+   {
+    "ids": [
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _parse_contributors has a multi-line docstring with a parameter list, while the team keeps private docstrings to one line.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1539
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_call_api turns a refused request into ProviderUnavailableError, and the artist refresh only suppresses MediaNotFoundError there, so last_refresh is not saved and a later scan can try again. It needs an author id Audible no longer knows, and the scan catches the error per item.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 772
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Authors first synced without an Audible ID should get a picture and biography once a later book supplies the ID.",
+    "raised_by": [
+     "pullreview-6589637995",
+     "review-5122037830"
+    ],
+    "settled_by": [
+     "review-5122427612",
+     "review-5122437784",
+     "issue-8307316777"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The author and narrator loops should give other work a chance to run between entries.",
+    "raised_by": [
+     "pullreview-6589637995",
+     "review-5122037835"
+    ],
+    "settled_by": [
+     "review-5122427720",
+     "review-5122437880",
+     "issue-8307316777"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good, and both earlier requests are now addressed. Authors now get their picture and biography even when their Audible ID first appears on a later sync, with a test covering that case. Music Assistant can also handle other work between entries while building the author and narrator lists.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: only minor points remain, and both earlier requested changes are fixed. The PR links no backlog item and needs no hardware test."
+ },
+ "request_id": "server-9723-push-3ef35adbfde5",
+ "seconds": 63.85442840300004,
+ "credits": 64.20334
+}
