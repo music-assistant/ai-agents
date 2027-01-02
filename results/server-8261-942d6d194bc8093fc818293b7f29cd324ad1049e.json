@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "942d6d194bc8093fc818293b7f29cd324ad1049e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 990,
+   "explanation": "Creation and rule updates validate only playlist URIs, allowing unsupported media types and inaccessible track or album sources to be saved even when ordering requires every source to be visible. Apply the source-type and visibility checks used by clean_missing_sources before persisting these rules."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/source_filters.py",
+   "line": 70,
+   "explanation": "A provider track with a library equivalent that has no genre information ignores its known provider genres. A track explicitly tagged Pop can therefore pass a Rock-only filter; fall back to provider metadata when the library has no genre assignment."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/source_filters.py",
+   "line": 121,
+   "explanation": "Genre exclusions ignore provider metadata whenever a library equivalent exists, even if that equivalent has no genre information. This lets tracks with a known excluded provider genre through the filter."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 220,
+   "explanation": "Rebuilding the groups iterates every selected track without suspending, including entire folders and long playlists. Yield per item as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1400,
+   "explanation": "The synchronous priority calculation scans an entire group without yielding, and a single group can contain thousands of playlist or folder tracks. Yielding between groups does not satisfy the per-item event-loop requirement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 775,
+   "explanation": "The README still says dynamic queues always play with shuffle on, contradicting the new ordered-playlist exception documented earlier in the same file."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1760,
+   "explanation": "The new private helper has a multiline docstring with a parameter list; reduce it to a single line describing the shuffle synchronization and return value."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 792,
+   "explanation": "The private _ordered_sample docstring describes selection internals and lists parameters; keep it to one line and move any necessary algorithm explanation next to the implementation."
+  }
+ ],
+ "request_id": "server-8261-push-942d6d194bc8",
+ "seconds": 30.450789844,
+ "credits": 179.06264
+}
