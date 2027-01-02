@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e7592521daef0a8fc5e80e833d5f5c987d3f1be1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 285,
+   "explanation": "When all sources of a smart playlist are hidden, opening or reloading its page still shows an error notification, even though editing works. This call doesn't suppress the global error toast, so the expected permission error is shown before the catch block ignores it.",
+   "fix": "Pass `true` as the second argument to `getSmartPlaylistRules`, and in the catch block call `toast.error` for anything other than the insufficient permissions error. Add a test for both cases."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesList.vue",
+   "line": 60,
+   "explanation": "In the selected sources mode, an empty rule list says \"No rules yet. Add one to start matching tracks.\" Rules are optional there, so this wrongly suggests that the chosen sources won't play until a rule is added.",
+   "fix": "Show the `no_filters` text (\"Add one to narrow the result\") for the `sources` mode too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new getSmartPlaylistRules parameter defaults to false, so the only other caller, PlaylistDetails.vue, keeps its old behavior, including the global error toast.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1429
+  },
+  {
+   "fact": "getLibraryItem only gains an optional last argument. The existing callers in ItemContextMenu.vue, ItemSourceBadge.vue and favorites.ts pass three arguments and send the same command as before.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2103
+  },
+  {
+   "fact": "useSmartPlaylistSeedItems defaults to similarOnly = true, so the Discover mode keeps its provider check, its seed limit and its URI building.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistSeedItems.ts",
+   "line": 81
+  },
+  {
+   "fact": "The create dialog passes no initial rules or source props to SmartPlaylistRulesForm, so the new props fall back to their defaults and the form still starts in library mode.",
+   "file": "src/layouts/default/CreateSmartPlaylistDialog.vue",
+   "line": 29
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: the playlist page still shows an error notification when all sources are hidden, which was raised before and isn't fixed. There is also one minor point about misleading empty-state text.",
+ "request_id": "frontend-3369-push-e7592521daef",
+ "seconds": 123.807238644,
+ "credits": 126.78346
+}
