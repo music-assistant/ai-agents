@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7766c5e2c7448d2095680ebd273af5d9d0733fbe",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The version listing is built from the library rows and the chosen version's tracklist only. Other sources are never read, so a track that only another source lists is dropped, although a normal album play includes it. The linked backlog item and the new pin_source docstring both say a track the version lacks plays as it does without the pin. It counts as critical because it leaves a stated requirement only partly met.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1289
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When the ISRCs differ, this fallback needs an exact lowercase title match. A straight versus a curly apostrophe then leaves the library row unmatched, so version_listing keeps the row and also appends the version's entry, and the song plays twice. compare_strings in helpers/compare.py already normalizes this, and albums.py uses it for the same position-and-title check.",
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 491
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "play_media does get a new client-facing parameter, but the rule one-api-schema-bump-per-release says to compare the number on dev with the latest release before asking for a bump. The release number isn't available here, so a missing bump isn't shown.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The positional match can replace a library bonus track, but only when two editions have different tracks at one position and an ISRC is missing. The existing album matching deliberately treats such entries as the same track. The version's own track still plays, and requiring equal titles would list retitled copies of one song twice.",
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 482
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The provider entry does lack the library row's other mappings, but this only matters for a track not linked to that version whose source fails or is full after it was queued. A version that can't be listed or served when the play is resolved falls back to the automatic choice, and at a stream limit other streaming services can still be searched for a match. The normal album path queues a source's own entry the same way.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 1440
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Each row in Source details of a track or album gets a play button (Play this version) in place of the preview button.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; the description links music-assistant/frontend#3902 for it."
+   },
+   {
+    "requirement": "That play uses exactly that version, on any player; for an album, every track the version has.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:5219 keeps the pin in every source mode; covered by test_an_album_plays_from_the_version_asked_for and test_only_a_copy_the_play_request_asked_for_keeps_its_pin"
+   },
+   {
+    "requirement": "For an album, a track the version lacks plays as it does now.",
+    "status": "partly-met",
+    "evidence": "music_assistant/controllers/music/media/albums.py:1289: library tracks the version lacks stay listed, but tracks that only another source of the album lists are dropped."
+   },
+   {
+    "requirement": "The rows show the channels next to the quality.",
+    "status": "not-applicable",
+    "evidence": "Frontend work, outside this server PR."
+   },
+   {
+    "requirement": "Every other play keeps the automatic choice.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:1124: without pin_source only audiobooks keep their copy, as before; covered by test_a_single_track_is_not_pinned"
+   },
+   {
+    "requirement": "server: a play command takes the version to play and keeps the queue items on it.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:998 and music_assistant/controllers/player_queues/helpers.py:316"
+   },
+   {
+    "requirement": "frontend: the play button per row, channels in the quality label.",
+    "status": "not-applicable",
+    "evidence": "Frontend work, outside this server PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! Playback respects the chosen version for individual tracks and for every track that version of an album has. There are two issues with which tracks make it into the album queue.\n\n**Requested changes**\n\n1. [CRITICAL] Choosing an album version skips tracks that only another source lists (see the comment on `albums.py`).\n2. [PROBLEM] A difference in title punctuation can make the same song play twice (see the comment on `album_tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1289,
+    "body": "[CRITICAL] Only tracks in the library or on the chosen version make it into the queue. If a local folder has 2 tracks and a streaming service lists all 12, choosing the folder plays just 2 instead of the 12 you'd get with normal playback. To meet [backlog #606](https://github.com/music-assistant/backlog/issues/606), include the remaining tracks from other sources too and let Music Assistant choose their source as usual.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 491,
+    "body": "[PROBLEM] When two editions have different recording codes (ISRCs), even a straight apostrophe in one title and a curly one in the other can prevent a match. Both copies then go into the queue and the song plays twice. Use `compare_strings(row.name, track.name)` from `helpers/compare.py` to account for punctuation differences.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of music-assistant/backlog#606: a play request can ask for one version of a track or album, and the queue items stay on it. The play button and channel labels are frontend work.",
+    "draft": null
+   }
+  },
+  "summary": "One critical gap and one problem: an album played from a chosen version drops tracks that only other sources list, and a punctuation difference in a title can make a song play twice. The rest of the server part of the spec is met."
+ },
+ "request_id": "server-9713-issue-8297748093",
+ "seconds": 114.08857792500004,
+ "credits": 86.16132
+}
