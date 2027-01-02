@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "cf95bf265f5de8cedb50eb288829e6d1b8cd50cf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 278,
+   "explanation": "Scaling the reveal position by `(total + EDGE_CHARS) / total` pushes the highlight ahead of the word timings. For example, after a nine-character word followed by a one-character word, the latter is already fully lit during the rest before it starts."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 545,
+   "explanation": "The reveal and motion computations return fresh arrays on every clock tick, causing Vue to render the entire lyrics sheet at up to 60 fps, including every inactive word. Extract the animated line into a focused child component so frame updates stay local and the viewer does not grow further beyond the repository's component-size guideline."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 462,
+   "explanation": "The fixed 90-degree gradient always sweeps left to right, highlighting Arabic and Hebrew words backwards. Use the word's text direction to select the gradient direction."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 500,
+   "explanation": "Slicing the remaining document for every timed line makes preprocessing quadratic in the number of lines, with unnecessary allocations particularly for long word-timed podcast transcripts. Track the next non-break line in a reverse pass instead."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/LyricsViewer.test.ts",
+   "line": 132,
+   "explanation": "The local `active` helper is now unused because both assertions were switched to `activeLineText`; remove the leftover declaration."
+  }
+ ],
+ "request_id": "frontend-3898-push-cf95bf265f5d",
+ "seconds": 28.79613236899999,
+ "credits": 119.2002
+}
