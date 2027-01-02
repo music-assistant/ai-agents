@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "94ef5fa8639f0c5e276a411555342251caa5df86",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/usePlayPauseCommand.ts",
+   "line": 71,
+   "explanation": "The main play button and Space shortcut still detect loading only through `playerQueue`, which is undefined while an external source is active. A track starting on the player's own queue cannot be cancelled during that transition; use `usePlayActionInProgress(() => player.value)` to check both queues as the player card does."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/PlayerCard.vue",
+   "line": 376,
+   "explanation": "The loading state cannot expose Stop when `canPlayPause` is false because the button's `v-if` still requires that capability. This leaves grouped players whose leader is not in their source list, and players switching from a non-pausable source, without a cancellation control despite a pending play action."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/PlayerCard.test.ts",
+   "line": 850,
+   "explanation": "Restore real timers in `afterEach` rather than midway through the test. An earlier assertion failure otherwise leaves fake timers enabled for subsequent tests."
+  }
+ ],
+ "request_id": "frontend-3901-issue-8297989287",
+ "seconds": 19.789088886000002,
+ "credits": 43.8076
+}
