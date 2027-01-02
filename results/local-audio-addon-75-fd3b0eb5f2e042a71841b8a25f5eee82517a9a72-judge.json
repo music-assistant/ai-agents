@@ -12,20 +12,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "pulse_format still replaces the channel count of every format with 2 because of a v1.0.1 limit, and this PR moves the player to v1.1.0 for 5.1 and 7.1. format_catalog offers 6- and 8-channel formats in Advanced Mode, but render passes the rewritten stereo format as --audio-format and effective_format reports it too. The check in manager/tests/audio.cpp:32 locks this in. Players without a saved format are not affected.",
+    "reason": "format_catalog offers formats with the sink's own channel count, and the chosen one is saved. render() then passes it through pulse_format, which replaces every channel count with 2, and effective_format reports the same. The workaround is for v1.0.1, which this PR replaces. This was already requested on this same head and the code is unchanged.",
     "file": "manager/src/instances.cpp",
     "line": 19
-   },
-   {
-    "ids": [
-     "B2",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "apply_card_profile returns without a log line when Advanced Mode is on, and the option descriptions in en.yaml don't mention Basic Mode. Both READMEs and the changelog do tie the output setting to Basic Mode, so this is only a missing hint.",
-    "file": "rootfs/usr/lib/sendspin-cli/common.sh",
-    "line": 1239
    },
    {
     "ids": [
@@ -34,15 +23,26 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The variable table still shows a fixed :2 channel count, while the updated text at line 120 allows 2, 6 or 8.",
+    "reason": "The variable table still gives the format with a fixed `:2`, while the updated text at line 120 also allows 6 or 8 channels.",
     "file": "README.md",
     "line": 60
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "apply_card_profile returns without a log line when Advanced Mode is on, although its comment says it logs why it does not switch. Both option descriptions in en.yaml leave out the Basic Mode limit. The READMEs do mention it, so the impact is small.",
+    "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+    "line": 1239
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Pin the player to the release tag and matching commit that include multi-channel output, instead of an unmerged branch.",
+    "point": "Pin the player to a release tag and its matching commit instead of the unmerged branch.",
     "raised_by": [
      "pullreview-6585937753",
      "review-5118794606"
@@ -51,6 +51,23 @@
      "review-5119962293"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real sound card or HDMI receiver with 5.1 or 7.1 output, and say what was tested.",
+    "raised_by": [
+     "issue-8291151142"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep a saved 5.1 or 7.1 format in Advanced Mode instead of forcing it to stereo.",
+    "raised_by": [
+     "pullreview-6587276762",
+     "review-5119981493"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -58,16 +75,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The output profile switching looks solid and the tests cover it well. The earlier request to pin the player is fixed: `Dockerfile` now uses the v1.1.0 release tag and its matching commit.\n\n**Requested changes**\n\n1. [PROBLEM] Users who save a 5.1 or 7.1 format in Advanced Mode still get stereo even on a surround output (see the comment on `Dockerfile`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "Dockerfile",
-    "line": 5,
-    "body": "[PROBLEM] This player release supports 5.1 and 7.1, but a workaround for v1.0.1 in `manager/src/instances.cpp:19` still forces every saved format to stereo. When someone saves a surround format in Advanced Mode, the player gets a stereo preference and Music Assistant reports stereo too. Keep the selected 6 or 8 channels when the output supports them, fall back to 2 otherwise, and update the workaround comment and the test in `manager/tests/audio.cpp:32` to match.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The output profile switching looks solid and the tests cover it well. The earlier request to pin the player is fixed: `Dockerfile` now uses the v1.1.0 release tag and its matching commit.\n\n**Requested changes**\n\n1. [PROBLEM] The earlier Advanced Mode issue is still open: when someone saves a 5.1 or 7.1 format, the player still gets stereo and Music Assistant reports stereo too. Now that v1.1.0 supports surround sound, remove the v1.0.1 workaround in `manager/src/instances.cpp:19` so the player and Music Assistant both use the saved channel count when the output supports it.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -80,9 +90,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: Advanced Mode still rewrites saved surround formats to stereo. The earlier player pin issue is fixed, and a test on real hardware is still needed."
+  "summary": "One earlier requested change is still open: Advanced Mode rewrites saved surround formats to stereo. The player pin is fixed, and a test on real hardware is still missing."
  },
- "request_id": "local-audio-addon-75-push-fd3b0eb5f2e0",
- "seconds": 53.54353549099994,
- "credits": 45.9001
+ "request_id": "local-audio-addon-75-issue-8295750476",
+ "seconds": 53.34415810799999,
+ "credits": 51.26308
 }
