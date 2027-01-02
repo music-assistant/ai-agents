@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "942d6d194bc8093fc818293b7f29cd324ad1049e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1400,
+   "explanation": "This loop runs over a whole source group without suspending, and each track does several history lookups that normalize titles and artists. `_ordered_sample` notes that a folder can hold thousands of tracks but only yields between groups, so one large playlist or folder can block the audio event loop; make this helper async and add `await asyncio.sleep(0)` per track.",
+   "principle": "A loop over a listing that can grow large suspends in every round, so it does not hold the event loop that feeds audio to the players.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 990,
+   "explanation": "Only playlist URIs are checked here, so create and update accept unsupported sources such as `library://artist/1`, which `clean_missing_sources` explicitly rejects. The playlist is saved, but the source is skipped with only a log warning at playback, or the playlist fails entirely if it was the only source; reject anything other than track, album or playlist here.",
+   "principle": "Never silently swallow errors or anomalous data; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 416,
+   "explanation": "If a genre in the rules was deleted and has no entry in the optional `genre_names`, `get_library_item` raises `MediaNotFoundError` and the whole selected-source playlist stops working. Missing artist and album filters are ignored with a warning in this same method, so handle a missing genre the same way by catching `MediaNotFoundError`.",
+   "principle": "Guard against missing data so that it does not completely break the feature.",
+   "citation_url": "https://github.com/music-assistant/support/issues/150#issuecomment-1124984025"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": null,
+   "explanation": "The PR combines the selected-sources and ordered-playback feature with splitting the existing 1,600-line provider and its test file into several modules. The moved code hides the behavior changes in a 13,700-line diff; do the module split in its own PR first.",
+   "principle": "Keep pull requests small and single-purpose; move refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 624,
+   "explanation": "Hidden sources are always moved to the front, so an unchanged save of `[visible, hidden]` is stored as `[hidden, visible]`. That counts as a rule change, triggers a metadata refresh and changes the order-dependent seed in `_shuffle_groups`; merge in the stored order, as the folder code above does.",
+   "principle": "Fix a problem at its root cause and in the correct location; an unchanged save should not count as a rule change.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code replaced the accurate comment with one claiming that a batch tops out around 55 tracks (5 base + ~50 similar). `RadioPlaylistProvider` sizes the similar pool from `target_size`, so a multi-track seed with a target of 100 can return about 105; restore the base branch's comment.",
+   "principle": "Comments describe current behavior, and existing comments are not rewritten without need.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 324,
+   "explanation": "The docstring still says dynamic playlists return a bounded sample cached for 24 hours. Selected-source playlists now skip that cache and are evaluated on every call, and ordered ones return complete groups that can exceed `DYNAMIC_PLAYLIST_SAMPLE_SIZE`; document both exceptions.",
+   "principle": "A docstring should give the caller clarity on what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8261-push-942d6d194bc8",
+ "seconds": 198.963855523,
+ "credits": 240.77562
+}
