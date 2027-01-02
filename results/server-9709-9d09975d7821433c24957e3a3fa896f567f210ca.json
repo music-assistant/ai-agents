@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9d09975d7821433c24957e3a3fa896f567f210ca",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1089,
+   "explanation": "Dropping an earlier play request is conditional on `loading_start` still being set. If three explicit replacement requests arrive in quick succession, the second clears that field while the first releases its lock, so the third queues behind the second without marking it dropped; the second track can still play before the user's final choice."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4015,
+   "explanation": "The cancellation scope starts only after the awaited resume-position and playback-speed lookups. A replacement `play_media` request arriving during either lookup sees no `loading_start`, waits for the original item to finish loading and lets it play first."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scenarios/test_loading_start.py",
+   "line": 284,
+   "explanation": "The playlist lookup test advances past the entire simulated lookup delay before checking completion, so it cannot detect a stop, pause or replacement that waits the full 20 seconds. Assert that the interrupting command and the explicitly droppable request finish before advancing past the delay."
+  }
+ ],
+ "request_id": "server-9709-issue-8297090904",
+ "seconds": 28.003334007000007,
+ "credits": 44.00336
+}
