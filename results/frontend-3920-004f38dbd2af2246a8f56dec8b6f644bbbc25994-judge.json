@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "004f38dbd2af2246a8f56dec8b6f644bbbc25994",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The ordering gap exists, but only for the first read of the play setting after connecting, reconnecting or saving core settings; after that the value is cached. The user would have to press a track and then a different item within that one short round trip. The same wait existed before this PR, and nothing blocked other buttons during it then either.",
+    "file": "src/helpers/media_item_actions.ts",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The guard does skip arrays, so repeated presses on Play Mix send the request again. That button was never blocked during a load before this PR, so nothing got worse, and it is the only caller that passes several items. The documented behaviour is about a single item.",
+    "file": "src/helpers/media_item_actions.ts",
+    "line": 61
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Every item of a multi-item request is marked as starting, so the play button of one of those tracks does nothing until the request ends. This is temporary, tested on purpose, and no worse than before, when play buttons in lists were off during any load. Items outside the selection, Next and the play menu still work.",
+    "file": "src/helpers/play_media.ts",
+    "line": 26
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Clicking Play again with a mouse while an item loads should not open its page.",
+    "raised_by": [
+     "pullreview-6590126395",
+     "review-5122458823"
+    ],
+    "settled_by": [
+     "pullreview-6590207033"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Tapping Play again in a list on a touch screen while the item loads should not open its page.",
+    "raised_by": [
+     "pullreview-6590126395",
+     "review-5122458830"
+    ],
+    "settled_by": [
+     "pullreview-6590207033"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add before-and-after screenshots or a short video of the UI changes to the description.",
+    "raised_by": [
+     "pullreview-6590207033"
+    ],
+    "settled_by": [
+     "issue-8307763836",
+     "issue-8307821846"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Two quick presses on an album or playlist track should send only one play request while the play setting is being read, with a test for it.",
+    "raised_by": [
+     "pullreview-6590537746",
+     "review-5122817182"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The spinner makes it clear which item is loading, while the other Play buttons, Next and Previous stay available.\n\nAll earlier requests are addressed. Pressing Play twice quickly on an album or playlist track now sends just one play request, even while Music Assistant is still reading the play setting. A test covers that case. Repeat clicks and taps on a loading item no longer open its page, and the description includes before-and-after screenshots.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining findings are minor, and all earlier requested changes are fixed."
+ },
+ "request_id": "frontend-3920-issue-8309229153",
+ "seconds": 74.63280600499999,
+ "credits": 69.48838
+}
