@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "148b678799cbea61a0e55a5c85c1a6e30b9363de",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1236,
+   "explanation": "The progress guard keeps only about 100 entries, so marking more episodes than that evicts the first ones in this loop. When Audiobookshelf sends the user update back, `_set_playlog_from_user_sync` treats those as outside changes, and `_get_playlog_podcast_episode` can fetch the whole podcast once per evicted episode, which undoes much of the gain from the single request.",
+   "fix": "Let the guard hold the whole batch, for example by evicting entries by age (older than the 8 second window) instead of by a fixed count."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The controller is the only production caller that reaches this override. It passes one provider's reports in a single call and ignores the return value, so replacing the per-item default keeps its contract.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4756
+  },
+  {
+   "fact": "Unplayed reports still go through the base method, which calls `on_played` for each item, and `play_report_limit` is None here, so none are cut off.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1240
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: batches of more than about 100 items outgrow the progress guard, so the update sent back can trigger a podcast fetch per episode. The batch request, the retry after a new login and the unplayed fallback look correct.",
+ "request_id": "server-9690-push-148b678799cb",
+ "seconds": 61.721438835,
+ "credits": 62.62196
+}
