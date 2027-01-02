@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5e7e1dac5fd4353537fe8605a8507efddd2dad0e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 308,
+   "explanation": "A book marked as finished in the Audible app without ever being played has no last position, so `_set_progress` is skipped and the book never shows as played. The README and the PR description both say that finished books are marked as played.",
+   "fix": "Mention this exception in the README, or mark such a book as played unless it was reset in Music Assistant."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1128,
+   "explanation": "The new private methods `_set_progress`, `_parse_last_positions` and `_fetch_last_positions` have multi-line docstrings with parameter lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten each of these docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Position 0 now resets a book on Audible, but playback can't trigger that by accident: the queue doesn't record plays under 5 seconds unless the item played to its end, and `on_played` ignores position 0 when the item is fully played or still playing.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1515
+  },
+  {
+   "fact": "Progress from the sync can't overwrite newer progress in Music Assistant: when both carry a time, `select_resume_point` returns the newer one.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 88
+  },
+  {
+   "fact": "`_fetch_last_position` now returns a `LastPosition` instead of a tuple. Its only two callers, `get_last_position` and `get_audible_resume_position`, both read the new fields.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1055
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; the three points from the previous review are fixed. Two minor points remain: finished books without a position aren't marked as played, and some private docstrings are too long.",
+ "request_id": "server-8924-push-5e7e1dac5fd4",
+ "seconds": 180.822602822,
+ "credits": 131.71966
+}
