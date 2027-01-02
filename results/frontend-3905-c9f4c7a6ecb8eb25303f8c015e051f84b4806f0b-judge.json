@@ -6,75 +6,80 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The trail builds its own nav, list, links and chevrons, while the breadcrumb components in src/components/ui/breadcrumb are already used by ToolbarHeadingTrail.vue. It works and is accessible as written, so this is optional reuse.",
-    "file": "src/components/collection/CollectionHero.vue",
-    "line": 14
-   },
-   {
-    "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The types describe a limited nesting depth, but no caller goes wrong because of it: flattenCollection recurses at runtime, and the detail loader widens the result to MediaCollection<MediaItemType>. A recursive type would only be tidier.",
+    "reason": "The return types do describe only one level of nesting, but nothing goes wrong at runtime: flattenCollection checks each item's media type and recurses to any depth, and the listing and detail views treat items as general media items. A recursive type would be a small typing improvement.",
     "file": "src/plugins/api/index.ts",
     "line": 1194
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The cast is limited to one test fixture. The test still runs the nested lookup and checks the resulting played state, so no regression is hidden.",
+    "reason": "The cast is confined to one test setup whose local helper already builds partial, cast objects. The test still checks that a book in a subfolder updates its parent, so the cast hides no regression. Cleaner typing is optional.",
     "file": "tests/composables/useCollectionMetadata.test.ts",
     "line": 122
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The trail is built by hand although breadcrumb primitives exist in src/components/ui/breadcrumb and ToolbarHeadingTrail.vue uses them. The current markup is semantic, labelled and works, so this is an optional consistency cleanup.",
+    "file": "src/components/collection/CollectionHero.vue",
+    "line": 14
    }
   ],
   "spec": [
    {
     "requirement": "backlog#708: The Playlists view collapses into folders.",
     "status": "met",
-    "evidence": "src/views/LibraryPlaylists.vue:24 offers the filter and line 82 passes it to the server; the label is set in src/helpers/listing_filters.ts."
+    "evidence": "src/views/LibraryPlaylists.vue:24 offers the filter, and loadItems in the same file passes collapseCollections to the server."
    },
    {
     "requirement": "backlog#708: The collection page works for playlists.",
     "status": "met",
-    "evidence": "src/composables/useCollectionDetails.ts:23; covered by 'loads the subfolders and playlists of a playlist folder' in tests/composables/useCollectionDetails.test.ts."
+    "evidence": "src/composables/useCollectionDetails.ts loads playlist collections; covered by 'loads the subfolders and playlists of a playlist folder' in tests/composables/useCollectionDetails.test.ts."
    },
    {
     "requirement": "backlog#708: Folders show their provider icon so two folders of the same name can be told apart.",
     "status": "met",
-    "evidence": "src/components/ListviewItem.vue:288 shows it on narrow screens too, and src/components/discover/EditorialMediaCard.vue shows it on covers; both are covered by component tests."
+    "evidence": "src/components/ListviewItem.vue shows the icon at every width and src/components/discover/EditorialMediaCard.vue shows it on the cover; covered in tests/components/ListviewItem.test.ts and tests/components/discover/EditorialMediaCard.test.ts."
+   },
+   {
+    "requirement": "backlog#709: Nested collections work for every media type with collections, audiobooks included, not only playlists.",
+    "status": "met",
+    "evidence": "src/composables/useCollectionDetails.ts has loaders for audiobooks and playlists, and src/helpers/collection.ts:10 flattens nested collections of any media type."
    },
    {
     "requirement": "backlog#709: The listing query groups by the next path element, and counts, duration, played state and covers include the subfolders.",
     "status": "not-applicable",
-    "evidence": "This is server work; the PR covers the frontend and links music-assistant/server#9718."
+    "evidence": "Server work; the PR description links music-assistant/server#9718 as the related backend PR."
    },
    {
     "requirement": "backlog#709: get_collection returns subfolders and items.",
     "status": "not-applicable",
-    "evidence": "This is server work; the frontend calls the command in src/plugins/api/index.ts:1221 and 1608."
+    "evidence": "Server work. The frontend's return types in src/plugins/api/index.ts:1228 accept both."
    },
    {
-    "requirement": "backlog#709: Frontend: subfolders on the collection page, for audiobooks as well as playlists.",
+    "requirement": "backlog#709: Frontend: subfolders on the collection page.",
     "status": "met",
-    "evidence": "src/composables/useCollectionDetails.ts:21 loads both media types and src/views/CollectionDetails.vue:4 lists the returned items."
+    "evidence": "src/views/CollectionDetails.vue lists the subfolders and items returned by useCollectionDetails; covered in tests/composables/useCollectionDetails.test.ts."
    },
    {
     "requirement": "backlog#709: Frontend: breadcrumb.",
     "status": "met",
-    "evidence": "src/components/collection/CollectionHero.vue:14; tests/components/collection/CollectionHero.test.ts covers a playlist folder and a nested audiobook series."
+    "evidence": "src/components/collection/CollectionHero.vue:13; tests/components/collection/CollectionHero.test.ts covers playlist folders and nested audiobook series."
    },
    {
     "requirement": "backlog#709: Check query plans and timings on a large library.",
     "status": "not-applicable",
-    "evidence": "This concerns the server's database queries, which this frontend PR does not change."
+    "evidence": "Server database work, outside this frontend PR."
    }
   ],
   "human_points": [
@@ -83,16 +88,19 @@
     "raised_by": [
      "review-5122385025"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6590254635"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add breadcrumb links to the parent series for nested audiobook series.",
+    "point": "Add links to the parent series on the page of a nested audiobook series.",
     "raised_by": [
      "review-5122385030"
     ],
     "settled_by": [
-     "review-5122418707"
+     "review-5122418707",
+     "review-5122438514"
     ],
     "status": "waived"
    }
@@ -103,7 +111,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good and meets the frontend requirements for both backlog items.\n\nPlaylist folders now show their provider icon on narrow screens too. As you pointed out, nested audiobook series already have links to their parent series, and the new test covers that.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the frontend requirements for backlog#708 and backlog#709. Playlist folders now show their provider icon on narrow screens too.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -113,13 +121,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the playlist folder views of backlog#708 and the frontend part of backlog#709: subfolders on the collection page and the breadcrumb. The server work of backlog#709 is not in this PR.",
+    "covers": "All of backlog#708 (playlist folders in the frontend) and the frontend part of backlog#709: subfolders on the collection page and the breadcrumb. The server work of backlog#709 is not in this PR.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the frontend parts of both backlog items are met and the earlier points are settled. Three minor points remain, none of them blocking."
+  "summary": "No changes are needed: the frontend requirements of both backlog items are met. Only three optional, minor points remain."
  },
- "request_id": "frontend-3905-issue-8307788950",
- "seconds": 55.321545808999986,
- "credits": 57.0323
+ "request_id": "frontend-3905-push-c9f4c7a6ecb8",
+ "seconds": 58.13961924399999,
+ "credits": 59.63984
 }
