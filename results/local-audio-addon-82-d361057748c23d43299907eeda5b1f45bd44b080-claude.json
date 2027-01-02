@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d361057748c23d43299907eeda5b1f45bd44b080",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 91,
+   "explanation": "Player output now goes to stderr only after redaction, so the container log no longer shows the pairing token or the 6-digit code. Both READMEs tell users to read them there to pair a Music Assistant on another machine, /api/players doesn't expose the code either, and scripts/smoke_test.sh:2038 and :2048 assert lines that are now replaced.",
+   "fix": "Write the original line to std::cerr before redacting, and redact only what goes to the LogStore."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 136,
+   "explanation": "reconcile() only restarts a player whose device is missing. Devices can be stored by hardware key, so when a card profile change replaces the sink under the same key, missing() is false and the player keeps running with `pulse:<old sink name>`, which no longer exists, until someone restarts it.",
+   "fix": "Remember the sink name each player was launched with, and restart the player when find_sink() resolves to a different name."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 244,
+   "explanation": "Every unpaired player gets a pairing token endpoint on 172.30.32.1, and the Basic setting is dropped on promotion. A user who turned local pairing off has the token served to other apps again after promoting, and on a host without that address the player refuses the endpoint and keeps restarting.",
+   "fix": "Carry the local pairing choice and address over from the Basic config, and leave the endpoint out when it is off or the address isn't on this host."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 194,
+   "explanation": "Promotion moves the Basic player's control socket from `control.sock` to `basic.sock`. Other apps that use the documented `control.sock` in the shared config folder, such as a voice assistant lowering the volume, stop working after promotion.",
+   "fix": "Keep `paths.basic.control_socket` for the legacy player."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/advanced.cpp",
+   "line": 272,
+   "explanation": "Reset moves the custom sink definitions away but never unloads their PulseAudio modules. The remap and combine sinks stay in Home Assistant's shared audio, and the API can't remove them because sink changes return 409 in Basic Mode.",
+   "fix": "Unload the custom sinks the manager owns before moving the advanced folder."
+  },
+  {
+   "severity": "minor",
+   "file": "local_audio/CHANGELOG.md",
+   "line": 15,
+   "explanation": "Advanced players, line-ins and promotion/reset have no changelog entry. The 0.4.1 entry says ingress clients can switch card profiles, but profile and mute changes now return 409 in Basic Mode.",
+   "fix": "Add an entry for the new features and the Basic Mode restriction."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/instances.cpp",
+   "line": 87,
+   "explanation": "`buffer_seconds` is loaded and saved, but nothing uses it, so changing it in config.yaml has no effect.",
+   "fix": "Leave it out until it is used, or pass it to the player."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new parameters of apply_saved_settings default to no phases and no sink reset, so calls without arguments don't trigger a sink reset.",
+   "file": "manager/src/audio_api.h",
+   "line": 35
+  },
+  {
+   "fact": "AtomicYaml::advanced still treats a config file without the advanced_mode key as Advanced Mode, so older marker files keep working.",
+   "file": "manager/src/atomic_yaml.cpp",
+   "line": 13
+  },
+  {
+   "fact": "The web client's request helper sends only GET or POST, so the new 409 on the PUT card profile and mute routes doesn't affect calls made through it.",
+   "file": "web/src/lib/api.ts",
+   "line": 69
+  },
+  {
+   "fact": "The web client's Status type already allows a null basic_player, which is what Advanced Mode now returns.",
+   "file": "web/src/lib/api.ts",
+   "line": 24
+  },
+  {
+   "fact": "main starts the Basic player itself only when there is no HTTP server or the mode is Basic, so it isn't started twice in Advanced Mode.",
+   "file": "manager/src/main.cpp",
+   "line": 35
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: pairing tokens and codes no longer reach the container log, which breaks the documented ways to pair by hand. Three problems concern sink changes, the local pairing setting and the control socket path, and there are three minor points.",
+ "request_id": "local-audio-addon-82-push-d361057748c2",
+ "seconds": 345.691864322,
+ "credits": 167.50188
+}
