@@ -7,34 +7,28 @@
    "severity": "critical",
    "file": "music_assistant/providers/audible/audible_helper.py",
    "line": 290,
-   "explanation": "A book marked finished in Audible without a last-heard annotation is never marked played in Music Assistant. Handle the explicit `is_finished` flag even when Audible returns no position, while respecting stored resets."
+   "explanation": "A book marked finished in Audible without a last-heard annotation is never marked played, even though the library explicitly reports `is_finished`. Handle finished books without an annotation while respecting local resets and lookup failures."
   },
   {
    "severity": "critical",
    "file": "music_assistant/providers/audible/audible_helper.py",
    "line": 1096,
-   "explanation": "Once a book has been marked unplayed in Music Assistant, this condition rejects every subsequent zero position for ten years, even one timestamped after a new listening session. A later reset in the Audible app will therefore leave stale progress in Music Assistant; distinguish the original reset from newer resets."
+   "explanation": "After a book is marked unplayed in Music Assistant, the ten-year reset entry suppresses every subsequent zero position, even one recorded after the user resumed listening and then reset the book in Audible. Distinguish the original reset acknowledgement from later, genuinely newer resets so stale local progress can be cleared."
   },
   {
    "severity": "problem",
    "file": "music_assistant/providers/audible/audible_helper.py",
    "line": 289,
-   "explanation": "The new loop over all previously heard books has no suspending await. Add `await asyncio.sleep(0)` per iteration so a large library cannot monopolize the event loop."
-  },
-  {
-   "severity": "problem",
-   "file": "music_assistant/providers/audible/audible_helper.py",
-   "line": 1049,
-   "explanation": "Every single-book resume lookup now loads the entire provider's ten-year reset history. Use `mass.cache.get` for the requested ASIN and reserve `get_all` for library sync."
+   "explanation": "The new loop over all heard books has no suspending await, so a large library can monopolize the event loop when the consumer also completes synchronously. Add `await asyncio.sleep(0)` per iteration as required by the repository's event-loop standard."
   },
   {
    "severity": "minor",
    "file": "music_assistant/providers/audible/audible_helper.py",
    "line": 1055,
-   "explanation": "The new private methods `_fetch_last_positions`, `_parse_last_positions` and `_set_progress` have multiline docstrings with parameter lists. Reduce them to one-line descriptions in keeping with the review guidelines."
+   "explanation": "The new private methods `_fetch_last_positions`, `_parse_last_positions`, and `_set_progress` have multiline docstrings with parameter lists. Keep their docstrings to one line each."
   }
  ],
- "request_id": "server-8924-push-6b760fea81cc",
- "seconds": 22.228883071000013,
- "credits": 54.89804
+ "request_id": "server-8924-issue-8304052900",
+ "seconds": 22.923075455999992,
+ "credits": 53.66392
 }
