@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1571cf73971760b02bfad6832226a4b52426566",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/collection/CollectionHero.vue",
+   "line": 99,
+   "explanation": "The breadcrumb only shows when the item id names a provider account, so a nested series across providers (e.g. `audiobook___Arc`) opens without links to the series above it. backlog#709 asks for the breadcrumb for every media type with collections, audiobooks included.",
+   "fix": "Show the parent series for nested audiobook series too, or state in the PR that a shared series has no single parent and is left out on purpose."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/helpers.ts",
+   "line": 211,
+   "explanation": "The docstring of `getListItemProviderIconDomain` still says every item type other than playlists follows `getProviderIconDomain`, but folders of an account now return that account's provider icon.",
+   "fix": "Mention folders next to playlists in the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`getLibraryPlaylists` only gains an optional last parameter, and the overload without it still returns `Playlist[]`. Callers that don't pass it, such as the genre page, the add to playlist dialog, the companion and AI Radio, keep getting plain playlists.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1172
+  },
+  {
+   "fact": "`detailRoute` only sends collections whose id starts with `playlist___` to the new route. Audiobook series still open the `collection` route, so the changed click handler and queue context bar keep working for them.",
+   "file": "src/helpers/author_narrator.ts",
+   "line": 45
+  },
+  {
+   "fact": "`getCollectionFolder` returns undefined for anything that isn't a collection or whose provider account isn't loaded, so the provider lookup in `getListItemProviderIconDomain` can't fail and other items keep their icon.",
+   "file": "src/plugins/api/helpers.ts",
+   "line": 343
+  },
+  {
+   "fact": "`collapseLabelKey` falls back to the series label for every listing except `playlists`, so the author and narrator pages, which use `artistaudiobooks`, still get a valid label after the old translation keys were removed.",
+   "file": "src/helpers/listing_filters.ts",
+   "line": 175
+  },
+  {
+   "fact": "The played state refresh only reacts to audiobook updates, so playlist folders never trigger the audiobook collection request.",
+   "file": "src/composables/useCollectionMetadata.ts",
+   "line": 25
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found. Two minor points: nested series across providers get no breadcrumb, and one docstring is out of date.",
+ "request_id": "frontend-3905-issue-8306806467",
+ "seconds": 148.514866891,
+ "credits": 133.7003
+}
