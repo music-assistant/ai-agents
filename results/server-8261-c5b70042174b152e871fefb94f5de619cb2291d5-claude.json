@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5b70042174b152e871fefb94f5de619cb2291d5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1068,
+   "explanation": "Cleanup only removes a source when its library row is gone. When a user unfollows a streaming playlist, sync keeps the row and only sets `in_library` to false, so `_for_current_user` hides the source but cleanup keeps it. Every save then puts it back, and ordered playback can't be enabled.",
+   "fix": "For playlists, also treat a row as missing when none of its provider mappings has `in_library` set, and add a test for an unfollowed playlist."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 142,
+   "explanation": "Each evaluation shuffles the sources again, and playback uses `iter_tracks`, which doesn't read the cached listing the user sees. Starting an ordered playlist from a chosen track therefore plays a different album order and drops every album that now lands before that track, even if it was listed after it.",
+   "fix": "Keep the shuffled source order stable between the listing and the playback started from it, for example with a short-lived order or seed per user and playlist."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 374,
+   "explanation": "If a genre filter has no saved name and its genre was deleted, `get_library_item` raises `MediaNotFoundError` and the whole selected-source playlist fails. Missing artist and album filters are logged and ignored instead.",
+   "fix": "Catch the error, log it and leave that genre out of the filters."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code replaced the base branch's comment with one saying a batch tops out around 55 tracks. `get_dynamic_tracks` caps similar tracks by `target_size`, so larger targets can return more.",
+   "fix": "Restore the comment from the base branch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_smart_playlist_rules` can now raise `InsufficientPermissions` when no selected source is visible. Its only caller outside the provider catches `MusicAssistantError` and continues without rules.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 710
+  },
+  {
+   "fact": "The module split keeps `SmartPlaylistProvider` importable from the package, which is the only name code outside the provider imports.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 9
+  },
+  {
+   "fact": "`_deduplicate_tracks` is now async, and all of its callers in the provider await it.",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 132
+  },
+  {
+   "fact": "Rules saved before this change load with ordered playback off and no selected sources, so existing playlists keep their current evaluation path.",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 209
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and two minor points: unfollowed source playlists can't be cleaned up, and starting an ordered playlist from a chosen track reshuffles it and can skip albums.",
+ "request_id": "server-8261-push-c5b70042174b",
+ "seconds": 309.547854505,
+ "credits": 303.85404
+}
