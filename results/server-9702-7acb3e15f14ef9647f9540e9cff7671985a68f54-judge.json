@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7acb3e15f14ef9647f9540e9cff7671985a68f54",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Squeezelite gets its audio over HTTP and offers the continuous stream, so it now gets the item without track info. Its media callback returns early for anything but radio and live sources, so the display shows \"Music Assistant\" for the whole queue. It can change its metadata mid-stream, and README item 12 in this PR asks such protocols to send the track. Continuous is not its default method, so this stays a problem.",
+    "file": "music_assistant/providers/squeezelite/player.py",
+    "line": 481
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The callback can use the old stream URL, but only if it fires in the short time a new start is resolving and pushing its URL, and the old push must also arrive last. The existing debounced media callback already has the same race after a skip, so the new timer adds little to it.",
+    "file": "music_assistant/providers/alexa/__init__.py",
+    "line": 472
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the team's style asks for one line on private helpers.",
+    "file": "tests/scenarios/test_music_quiz_display.py",
+    "line": 48
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A failed Alexa track update must not count as sent, so that a later update of the same track sends it again.",
+    "raised_by": [
+     "pullreview-6587191889",
+     "review-5119904211"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The continuous stream fix works for Google Cast and Alexa, with one change still needed for Squeezelite. The earlier Alexa issue is fixed: if sending the track details fails, the next update for that track tries again.\n\n**Requested changes**\n\n1. [PROBLEM] Squeezelite players set to `Continuous stream` show \u201cMusic Assistant\u201d for the whole queue instead of the current track (see the comment on `music_assistant/controllers/players/playback.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/playback.py",
+    "line": 1017,
+    "body": "[PROBLEM] Squeezelite also gets the stream without track details here, so its display stays on \u201cMusic Assistant\u201d for the whole queue. It can update the display during playback, but `music_assistant/providers/squeezelite/player.py` at line 481 skips updates for anything other than radio and live sources. As item 12 in the players README calls for, send the current track details there for continuous streams too, both when playback starts and whenever the track changes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Google Cast or Alexa speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: Squeezelite displays never get the real track on a continuous stream. The earlier Alexa point is fixed."
+ },
+ "request_id": "server-9702-issue-8295622601",
+ "seconds": 100.76191447299999,
+ "credits": 75.22062
+}
