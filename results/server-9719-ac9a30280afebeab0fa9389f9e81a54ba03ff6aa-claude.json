@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac9a30280afebeab0fa9389f9e81a54ba03ff6aa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 749,
+   "explanation": "This still says an audiobook continues with the next book in the collection and ends the queue when there is none. After the last book of a nested series, `get_next_audiobook` now continues with the series above it, and the repository standards ask for a README that a change makes incomplete to be updated in the same PR.",
+   "fix": "Add that a finished nested series continues with the larger series, and that the queue only ends when no series above it has an unplayed book left."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Playlist folders keep subfolders first: no code in music_assistant/ outside this helper uses parent_sequences, so a nested entry without them fails this length check and its subfolder sorts before all own items.",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 238
+  },
+  {
+   "fact": "Playing a collection no longer depends on the order of the items passed in: it reloads the series and keeps only the listed books, so a listing narrowed to one author still plays only that author's books.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1073
+  },
+  {
+   "fact": "The generic item lookup returns the result of get_collection unchanged and does not rely on subfolders coming before own items.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1722
+  },
+  {
+   "fact": "The queue loader flattens a playlist folder with flatten_collection, which handles subfolders at any position, so the new placement does not drop playlists.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1136
+  }
+ ],
+ "unread": [],
+ "summary": "The ordering and playback changes look correct, and the callers checked do not rely on the old order. One problem: the player queues README does not describe how playback continues after a nested series.",
+ "request_id": "server-9719-push-ac9a30280afe",
+ "seconds": 98.27741347000001,
+ "credits": 94.90694
+}
