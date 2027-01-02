@@ -1,0 +1,385 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5b70042174b152e871fefb94f5de619cb2291d5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Library sync keeps the row of an unfollowed streaming playlist and only clears in_library. _source_library_playlist then rejects it, so the source is hidden and every save puts it back, while _missing_source_uris only treats a source as missing when its row is gone. The user can't remove it or turn on ordered playback.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1068
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Sources are shuffled on every evaluation. The track listing comes from a short cache, but playback goes through iter_tracks, which evaluates again. With queue shuffle off, get_playlist_tracks drops everything before the start track in that new order, so albums listed after the chosen track can be left out.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 142
+   },
+   {
+    "ids": [
+     "A3",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup does raise for a deleted genre, but only when the rule has no stored name for it. Rules normally carry genre_names, so this needs both a missing name and a deleted genre.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 374
+   },
+   {
+    "ids": [
+     "A4",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The move replaced the base branch's comment with a fixed figure of about 55 tracks, while get_dynamic_tracks caps similar tracks by target_size.",
+    "file": "music_assistant/providers/smart_playlist/evaluator.py",
+    "line": 676
+   },
+   {
+    "ids": [
+     "B1",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Create and update don't check the media type or the visibility of track and album sources. Evaluation rejects unsupported types and resolves sources as the current user, and a failing source is logged and skipped. It mainly affects API clients that send invalid sources, so it is a validation gap and not broken functionality.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 945
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Playback in playlist order uses iter_tracks, which calls the provider directly and not the listing cache. _playlist_sample then evaluates an ordered playlist anew, so each play gets a fresh shuffle and a fresh visibility check. The cached listing is kept per user for two minutes only.",
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 1958
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Each selected library track does get its own lookup, but these are individually picked sources and the database call suspends. The work per cached source is small, and the later loops over all tracks yield per item. Batching would be an improvement, but a stall in normal use isn't plausible.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 143
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comprehension doesn't yield, but it only does one isinstance check per item on a list already in memory. That takes around a millisecond even for a very long playlist, so it can't plausibly disturb playback.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 216
+   },
+   {
+    "ids": [
+     "B5",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "list_smart_playlists shares one batch lookup for track and album sources, but _for_current_user still runs a library query for every playlist source of every smart playlist. AGENTS.md asks to avoid a query per item in a loop.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1026
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_evaluate_sources already removes duplicates and unavailable tracks, and its filter step only narrows that list. The second pass in both selected-source branches does nothing except add a yield per track.",
+    "file": "music_assistant/providers/smart_playlist/evaluator.py",
+    "line": 64
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The module split and test moves are still in the same PR as the feature. This was already requested in the first review and no maintainer waived it, so that decision stands and it isn't raised again.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Folders do count as resolved even when none could be browsed, so the result is an empty playlist and not the clear error. The failure isn't silent, though: each inaccessible folder is logged as a warning. Only the message to the user is less clear.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 163
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Hidden sources are put first, so an otherwise unchanged save can reorder source_uris and trigger one unneeded metadata refresh. Playback isn't affected, because the sources or tracks are shuffled.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 611
+   },
+   {
+    "ids": [
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says the replacement sources are added only if no existing source is visible, but the method always appends them.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 473
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_DynamicSourceError is raised in one place and never caught by its own type. Callers handle it as InvalidDataError, so the class adds nothing.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 59
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A saved provider playlist that left the library breaks listing and playback of smart playlists.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463733"
+    ],
+    "settled_by": [
+     "review-4986383732",
+     "review-4986394465"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Sources deleted from the library are put back on every save and block ordered playback.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463740"
+    ],
+    "settled_by": [
+     "review-4986383792",
+     "review-4986394531"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Generating a static playlist with ordered playback ignores the requested track count.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463749"
+    ],
+    "settled_by": [
+     "review-4986383845",
+     "review-4986394606"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The filter and duplicate removal loops run over the whole source pool without yielding.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463756"
+    ],
+    "settled_by": [
+     "review-4986383896",
+     "review-4986394692"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the module split and test moves into their own PR, separate from the feature.",
+    "raised_by": [
+     "pullreview-6400578250"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Grouping and sorting folder tracks blocks the event loop.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961061"
+    ],
+    "settled_by": [
+     "review-5023996677",
+     "review-5024031685"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An artist or album filter whose item was removed from the library breaks the smart playlist.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961055"
+    ],
+    "settled_by": [
+     "review-5023996705",
+     "review-5024032082"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A source playlist that becomes dynamic stops the whole ordered playlist.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961013"
+    ],
+    "settled_by": [
+     "review-5023996719",
+     "review-5024032453"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Collecting provider IDs for a large selection doesn't yield to other tasks.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961068"
+    ],
+    "settled_by": [
+     "review-5023996735",
+     "review-5024032768"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Dynamic refills bypass the cache and fetch every selected album again.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120525"
+    ],
+    "settled_by": [
+     "review-5024473661",
+     "review-5024707004"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A temporary failure at one music service stops the whole smart playlist.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120516"
+    ],
+    "settled_by": [
+     "review-5024473667",
+     "review-5024707241"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Visibility of selected library tracks and albums is checked with one query per item.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120541"
+    ],
+    "settled_by": [
+     "review-5024473714",
+     "review-5024707552"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ordered album-only playlists are marked dynamic, so refills lose the album track order.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120496"
+    ],
+    "settled_by": [
+     "review-5121009821",
+     "review-5121024074"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A smart playlist that includes itself hangs when opened instead of reporting the loop.",
+    "raised_by": [
+     "pullreview-6588569597",
+     "review-5121075102"
+    ],
+    "settled_by": [
+     "review-5121123243",
+     "review-5121132725"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Artist and album filters miss tracks from services that identify them by the service's domain.",
+    "raised_by": [
+     "pullreview-6588569597",
+     "review-5121075105"
+    ],
+    "settled_by": [
+     "review-5121123357",
+     "review-5121132801"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The selected-source mode and ordered playback are in good shape, but three issues still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] An unfollowed streaming playlist can block ordered playback even after the user runs cleanup (see the comment on `provider.py`).\n2. [PROBLEM] Starting playback from a chosen track can skip entire albums shown after it in the playlist (see the comment on `source_evaluator.py`).\n3. [PROBLEM] Opening the smart playlist list still requires a separate library lookup for each playlist used as a source (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1068,
+    "body": "[PROBLEM] When a user unfollows a streaming playlist, Music Assistant keeps its record but marks it as no longer in the library. Cleanup misses that record, so every save restores the hidden source and the user can't enable ordered playback. Treat the playlist as missing when none of its linked providers still lists it in the library, and add a test for this case.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 142,
+    "body": "[PROBLEM] Starting playback shuffles the sources again, so the album order can differ from what the user sees. When they start from a particular track, playback skips every album that moved ahead of it in the new order. Keep the displayed order when starting playback from that list, including for the shuffle of `ordered_groups` at line 174.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1026,
+    "body": "[PROBLEM] Opening the smart playlist list runs a separate library query for every playlist used as a source across all the smart playlists. Look up those playlists in one batch, as you already do for tracks and albums, following the [project standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) on avoiding queries in loops.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three new problems need fixing: unfollowed source playlists can't be removed, starting an ordered playlist from a chosen track can skip albums, and listing runs a query per source playlist. The earlier request to split the refactor into its own PR is also still open."
+ },
+ "request_id": "server-8261-push-c5b70042174b",
+ "seconds": 177.62280175099994,
+ "credits": 127.29704
+}
