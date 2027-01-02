@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b07d9564b1b1fc4075c79c888d8f3ed65caf75d6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1992,
+   "explanation": "The scan always has a waiter in `reserve()` that takes each link as soon as it opens, so while a scan runs (up to 4 hours after a worker connects, and every night) a track that plays almost never finds an idle link in `take()`. A server that cannot analyze then skips every played track, including streaming-service tracks the scan can never cover, and a capable server analyzes them itself during playback; give playback priority, for example by keeping a link free for it while a player streams.",
+   "principle": "Playback comes first at every analysis speed: the background scan must give way to what is playing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1956,
+   "explanation": "The new private scan helpers (`_scan_on_server`, `_scan_on_workers`, `_scan_track`, `_scan_track_on_link`, `_get_scan_offer`, `_get_scan_stream_details`) have multi-line docstrings with parameter lists that mostly restate the signature, such as `:param scan: The run of the scan.`. One line each is enough.",
+   "principle": "Docstrings give the caller clarity and stay compact; for simple functions a single-line docstring is fine, and private-method docstrings should be one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9704-issue-8296363139",
+ "seconds": 165.113314791,
+ "credits": 128.62614
+}
