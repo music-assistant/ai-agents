@@ -12,7 +12,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The marker does also match a refused first connection, which the description says fails right away. The README and the code document retrying refused connections, and the only effect is a half-second wait and one more attempt before the same error. That leaves a mismatch in the description and an imprecise log line, not broken behaviour.",
+    "reason": "The marker does match a refusal on any port, so a solo speaker that refuses the first connection also gets a second attempt, which the description says it doesn't. The effect is small: about half a second and one more attempt, then the same error as before. The README documents the retry for refused connections and a test covers the refused data port. What remains is a mismatch in the description and a log line that only says \"reset\".",
     "file": "music_assistant/providers/airplay/stream.py",
     "line": 103
    },
@@ -23,7 +23,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private method _wait_for_connection spans several lines, while the review guidelines ask for one line on private methods.",
+    "reason": "The private method's docstring is now several lines long and describes the retry; the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/airplay/stream_session.py",
     "line": 1570
    },
@@ -33,7 +33,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper _failing_connections has a multi-line docstring with a parameter list, which the review guidelines flag as minor.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "tests/providers/airplay/test_connection_retry.py",
     "line": 200
    }
@@ -48,12 +48,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The single retry is a sensible fix for speakers playing on their own, and the tests cover what happens if the second attempt fails, someone stops playback during the wait or the speaker is part of a group.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover what happens if the second connection attempt fails, playback stops or another stream takes over during the wait, and confirm that grouped playback is unaffected.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Samsung AirPlay speaker",
+   "device": "Samsung speaker with AirPlay 2",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -62,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "The single reconnect for AirPlay speakers that play alone is sound and well tested. Only minor points remain, so no changes are requested."
+  "summary": "The single retry for solo AirPlay speakers is sound and tested, including on real devices. Only minor points remain, so no changes are requested."
  },
- "request_id": "server-9698-issue-8294305277",
- "seconds": 23.653420694999994,
- "credits": 30.09884
+ "request_id": "server-9698-refresh-2e913af44a7f-2701020012",
+ "seconds": 25.537284115999995,
+ "credits": 27.79838
 }
