@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "641e77fca84f6fb3c0e241e0dbe854b4e08ab6d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/playback_session.py",
+   "line": 85,
+   "explanation": "`progress_ms` now advances continuously, so it passes through 3001-5000 ms, where `_classify_drift` does not treat a near-zero Ynison status as a queue rebuild (that guard needs `our_ms > 5000`). A radio queue-rebuild status of about 0 ms arriving 3-5 s into a track, after the grace window, is now classified as a seek and restarts the track; before, the position stayed at the start value until the first 5 s sync, so it was ignored. Align the queue-rebuild threshold with the 3 s drift threshold and add a test for this window.",
+   "principle": "Review for correctness and bugs: a fix must not break existing behavior, here the guard against false seeks on radio queue rebuilds.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9717-push-641e77fca84f",
+ "seconds": 58.98092149799999,
+ "credits": 64.73556
+}
