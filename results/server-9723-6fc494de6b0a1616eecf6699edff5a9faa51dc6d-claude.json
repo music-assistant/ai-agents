@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fc494de6b0a1616eecf6699edff5a9faa51dc6d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1211,
+   "explanation": "An author first synced without an ASIN never gets one later: when a newly bought book supplies it, `_library_item_needs_update` ignores `details`, and the audiobook sync only links the existing artist without updating its mapping. `get_artist` then finds no ASIN, so that author never gets a picture or biography.",
+   "fix": "Include the mapping details in the artist sync snapshot and update the artist when the provider has an ASIN the stored mapping lacks. Add a test where the ASIN only appears on a second sync."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1177,
+   "explanation": "Any failed contributor request, including a 404, becomes `ProviderUnavailableError`, which `_update_artist_metadata` doesn't catch for music providers. The whole refresh then stops before the other metadata sources run and before `last_refresh` is stored; whether Audible returns 404 for ASINs it lists can't be settled from the code.",
+   "fix": "Treat a 404 for a contributor as an author without details, and return the basic artist."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The author and narrator browse folders now return artists instead of subfolders, and nothing in the repository still calls the removed Audible author and narrator helpers.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 399
+  },
+  {
+   "fact": "Audible does not declare AUTHOR_AUDIOBOOKS or NARRATOR_AUDIOBOOKS, so an artist's books come from the library database without a request to Audible.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1230
+  },
+  {
+   "fact": "A mapping without details leaves that column out of the upsert, so a later sync without an ASIN does not erase a stored one.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2218
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an author ASIN that first appears after the initial sync is never stored, so the picture and biography stay missing. One minor point about failed contributor requests stopping the metadata refresh.",
+ "request_id": "server-9723-issue-8305140515",
+ "seconds": 152.038235257,
+ "credits": 137.6351
+}
