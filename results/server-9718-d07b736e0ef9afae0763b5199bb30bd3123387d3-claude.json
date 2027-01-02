@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d07b736e0ef9afae0763b5199bb30bd3123387d3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3803,
+   "explanation": "Folders are only filtered for the user who loads the item, but library update events send that same item to other clients. When the owner of a private account edits a playlist that is also on a shared account, `websocket_client.py` only clears `favorite`, so other users receive the private account's folder names.",
+   "fix": "In the websocket event handler, also drop collections whose `provider_instance` is hidden from that client's user."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1136,
+   "explanation": "All playlists of a folder are resolved one after another within the single 60 second play request deadline. A large folder with uncached playlists on a throttled service could run out of time, and then nothing plays, not even the playlists already resolved. Reading the code can't settle how often this happens.",
+   "fix": "Test with a large uncached folder. If it times out, keep what was resolved by then or load the remaining playlists in the background."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_collection can now return subfolders among its items. The author and narrator playback path flattens them, so it still only handles audiobooks.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 732
+  },
+  {
+   "fact": "Continuing with the next audiobook only looks at the direct books of a collection, so a subfolder in the items can't break it.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 767
+  },
+  {
+   "fact": "Playing an audiobook collection flattens its subfolders first, so it still starts the first unfinished book.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1076
+  },
+  {
+   "fact": "Audiobookshelf looks up collapsed collections by name. It filters on its own account and only reports series without an account, so a folder can't replace a series there.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1751
+  },
+  {
+   "fact": "An entry without a provider_instance keeps the old id format, so the ids of existing audiobook series don't change.",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 44
+  },
+  {
+   "fact": "The metadata refresh after a track change now writes the stored metadata with only last_refresh reset, so folders hidden from the editor are kept.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2754
+  },
+  {
+   "fact": "Entries stored before collection_type existed are read as series, so no database migration is needed.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4751
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, and the change covers both linked backlog items. Two minor points: update events can show folder names of hidden accounts, and a large folder may hit the play request deadline.",
+ "request_id": "server-9718-push-d07b736e0ef9",
+ "seconds": 278.2903159389999,
+ "credits": 186.14046
+}
