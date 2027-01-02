@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "60e52114455c98c67792b4aa7fa2023324f9b6cd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The bookmarks controller is the only caller of a provider's get_bookmarks. It adds the result to the rows stored in Music Assistant, so returning an empty list on failure keeps the stored bookmarks listed.",
+   "file": "music_assistant/controllers/music/bookmarks.py",
+   "line": 141
+  },
+  {
+   "fact": "Audible declares only the read feature for audiobooks. Adding and removing bookmarks depends on the separate edit feature, so new bookmarks still go to the Music Assistant table, and get_bookmarks is never called for podcast episodes.",
+   "file": "music_assistant/controllers/music/bookmarks.py",
+   "line": 48
+  },
+  {
+   "fact": "The lookup goes through the throttled _request. Within without_rate_limit_waits, a rate limit fails the call at once but still holds back the provider's other callers, so the throttler is not bypassed.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 131
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The Audible bookmark lookup is read only, goes through the throttler and keeps the bookmarks stored in Music Assistant listed when Audible fails; the README and tests cover the new behavior.",
+ "request_id": "server-9731-issue-8307261475",
+ "seconds": 61.823654596,
+ "credits": 69.98398
+}
