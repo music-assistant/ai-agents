@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e918f1f90f07549f3322fd12bbde90c4edca3478",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 201,
+   "explanation": "A non-dynamic or order-preserving smart playlist that includes itself, directly or through another such playlist, hangs: `playlists.tracks()` enters `cached_listing`, finds the fill its own call chain started, and awaits it forever, so the cycle guard in `get_playlist_tracks` is never reached. Save-time validation does not reject cycles and the cycle tests mock this path out, so detect the cycle before calling `playlists.tracks()` (or on save) and test it through the real listing cache.",
+   "principle": "Reviews must cover correctness and bugs; broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": null,
+   "explanation": "The PR combines a new selected-sources and ordered-playback feature with splitting the whole provider into modules and reorganising its test suite, about 12,900 changed lines, which hides the behavior changes among moved code. The removed TODO itself planned this split for a separate PR, so move the refactor into its own PR first.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes and refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1027,
+   "explanation": "`list_smart_playlists` batches the visibility lookup for track and album sources, but this line still runs a separate library query for every playlist source of every smart playlist. Include playlist sources in the batched `_visible_library_sources` lookup.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 944,
+   "explanation": "Create and update only check playlist URIs here, so an unsupported source such as `library://artist/1` is saved and then only logged and skipped at playback, or fails as \"None of the selected smart playlist sources are available\" if it is the only source. `clean_missing_sources` already rejects these types, so apply the same media type check in this shared validator.",
+   "principle": "Never silently swallow errors or anomalous data; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "While moving this code, the PR replaced the existing comment (a batch holds at most 5 base tracks plus what their similar lists offer) with a fixed \"~55 tracks (5 base + ~50 similar)\" figure, although the logic did not change and similar tracks are requested with `limit=None`. Restore the original comment.",
+   "principle": "Respect existing comments from authors and do not remove them unless needed; comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8261-push-e918f1f90f07",
+ "seconds": 183.68690634400002,
+ "credits": 235.5298
+}
