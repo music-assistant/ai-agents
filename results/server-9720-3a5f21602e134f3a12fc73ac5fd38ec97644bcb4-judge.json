@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3a5f21602e134f3a12fc73ac5fd38ec97644bcb4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The calculation is a few linear passes over in-memory sets. A book is normally in only a few series, so the intersections stay small and even a large library should cost milliseconds. That is not the heavy CPU work the event loop standard sends to a thread, and it runs once per library per audiobook sync, only with the option on.",
+    "file": "music_assistant/providers/audiobookshelf/helpers.py",
+    "line": 62
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Nesting is part of a collection's item id, and the sync replaces the ancestors without refreshing the recommendation payload. That payload is served for an hour, and once more after it expires. Opening or playing a series with an old id calls get_collection, which raises MediaNotFoundError when no book has that path any more. The \"Continue series\" row is on by default.",
+    "file": "music_assistant/providers/audiobookshelf/__init__.py",
+    "line": 567
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Stop the series listing on the first empty page, so a library sync can't run forever, and let the simulated listing in the test end with an empty page.",
+    "raised_by": [
+     "pullreview-6590041161",
+     "review-5122387746"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't run a library-wide collection query for every nested series when loading the recommendation shelves.",
+    "raised_by": [
+     "pullreview-6590041161",
+     "review-5122387752"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! The nesting option is sound and well tested, with one issue left to fix. Both earlier requests are addressed: the series listing now stops on the first empty page and the test covers that case, and recommendations load series nested under the same parent in a single query.\n\n**Requested changes**\n\n1. [PROBLEM] After a sync changes how series are nested, users may no longer be able to open or play them from \u201cContinue series\u201d (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audiobookshelf/__init__.py",
+    "line": 567,
+    "body": "[PROBLEM] Switching the nesting option or adding books can change a series\u2019 ID on the next sync, but recommendations keep the old ID for up to an hour and can show it once more after that. Opening or playing the series from \u201cContinue series\u201d, which is on by default, then fails with \u201cCollection not found\u201d. After a successful audiobook sync, call `self._schedule_recommendation_refresh()` if the series ancestors differ from those in `previous`, and add a test for that case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: cached recommendation shelves keep outdated series ids after a sync changes the nesting. Both earlier requested changes are fixed."
+ },
+ "request_id": "server-9720-issue-8307783359",
+ "seconds": 71.95479265399996,
+ "credits": 59.90986
+}
