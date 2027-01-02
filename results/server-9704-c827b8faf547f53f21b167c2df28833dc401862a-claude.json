@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c827b8faf547f53f21b167c2df28833dc401862a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`on_worker_only` defaults to False and no provider overrides `start_analysis`, so sessions for playback, radio and live sources start as before. Only the background scan passes domains that make it True.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 306
+  },
+  {
+   "fact": "Without a connected worker that runs a provider at the server's version, the nightly scan still picks exactly the providers that analyze on the server.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1883
+  },
+  {
+   "fact": "`_start_analysis_on_providers` defaults `on_worker` to empty, so its callers for playback, radio and live sources keep their fallback to the server.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2462
+  },
+  {
+   "fact": "`release()` only frees a link that no provider joined and that is still open, so a session already running on a reserved link is not handed to another track.",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 456
+  },
+  {
+   "fact": "The new load hook only runs for audio analysis providers. It only sets a timer when a connected worker runs the provider, so loading other providers is unchanged.",
+   "file": "music_assistant/mass.py",
+   "line": 1971
+  },
+  {
+   "fact": "An analysis worker process loads its providers through `load_worker_provider`, which does not call the new load hook, so it never schedules a library scan itself.",
+   "file": "music_assistant/mass.py",
+   "line": 1558
+  }
+ ],
+ "unread": [],
+ "summary": "No new findings. The worker scan, the nightly takeover and the fallback to the server hold up when read through, and the earlier review points are fixed or were settled by the maintainer.",
+ "request_id": "server-9704-issue-8296953777",
+ "seconds": 141.581463843,
+ "credits": 134.45312
+}
