@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5b70042174b152e871fefb94f5de619cb2291d5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": null,
+   "explanation": "The PR splits the provider into several modules and redistributes the whole test suite while also adding the selected-sources feature, giving about 13,000 changed lines in which moved and new code are hard to tell apart. The removed TODO had marked this split for a separate PR, so land the move first and the feature on top.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes and refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 163,
+   "explanation": "`_folder_tracks` catches every browse error and returns an empty list, yet the folders are always counted as a resolved source. If the only selected folder is deleted or its share is offline, the playlist comes back empty instead of raising the \"None of the selected smart playlist sources are available\" error.",
+   "principle": "Never silently swallow errors; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 374,
+   "explanation": "If a selected genre was deleted and the rule has no stored name for it, this lookup raises `MediaNotFoundError` and the whole playlist fails. Deleted artist and album filters are ignored with a warning a few lines above, so handle missing genres the same way.",
+   "principle": "Correctness: a stale filter reference should be handled consistently with the surrounding code, not break playback.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 943,
+   "explanation": "Create and update only check playlist URIs here, so an unsupported source such as `library://artist/1` is saved and then skipped or fails at playback. `clean_missing_sources` already rejects unsupported media types, so move that check into this shared validation.",
+   "principle": "Never silently accept anomalous data; raise a typed error instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1026,
+   "explanation": "`list_smart_playlists` batches the visibility lookup for track and album sources, but each playlist source still runs its own library query here, for every source of every smart playlist. Batch the playlist sources as well.",
+   "principle": "Use indexed joins and lookups. Avoid issuing a query per item in a loop.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 611,
+   "explanation": "Hidden sources are always moved to the front, so an unchanged save by a user who cannot see every source can reorder `source_uris` and count as a rule change, triggering a forced metadata refresh. Keep the stored order, as the folder handling just above does.",
+   "principle": "Correctness and consistency with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code replaced the base branch's comment (at most 5 base tracks plus what their similar lists offer) with a fixed \"~55 tracks\" figure. Restore the existing comment.",
+   "principle": "Respect existing comments from authors; don't remove or rewrite them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 473,
+   "explanation": "The docstring says the replacement sources are added only if no existing source is visible, but the method always appends them. Describe the actual behavior.",
+   "principle": "A docstring should provide clarity to the caller about what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 59,
+   "explanation": "`_DynamicSourceError` is raised once and never caught by its own type; callers only handle it as `InvalidDataError`. Raise `InvalidDataError` directly and drop the class.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8261-push-c5b70042174b",
+ "seconds": 192.506628311,
+ "credits": 251.34288
+}
