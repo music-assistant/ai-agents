@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1a8e04aa24dfc372612e0f100b9f19a0e4c643bf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "web/src/views/SettingsView.vue",
+   "line": 101,
+   "explanation": "The \"Global buffer\" slider has no effect on playback: `buffer_seconds` is only saved, loaded and echoed back in stats, and `InstanceStore::render()` never passes it to sendspin-cli. The RAM estimate and the \"Buffer: N s\" row in Stats for Nerds therefore present a value no player uses; wire it into the player config or leave the setting out until it works.",
+   "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/settings.cpp",
+   "line": 82,
+   "explanation": "This catch-all turns every failure (invalid YAML, permission denied, disk full, bad value type) into the same generic 503 without logging the cause, so a failed save cannot be diagnosed from the logs this PR adds. It also keeps the exception from reaching the handler in `Advanced::request`, which already logs through `failure()` and redacts YAML errors; let it propagate or log the reason here.",
+   "principle": "Never silently swallow errors: let them propagate or raise, and don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/components/PlayerStats.vue",
+   "line": 16,
+   "explanation": "Stats are fetched once on mount, so connection, state, format and delay freeze while the dialog stays open. The dialog this replaces read from the status stream, which pushes the same player entries every second; read the live entry from `useManager()` and fetch only what the stream lacks.",
+   "principle": "Stay event-driven: when state looks stale, use or fix the event stream.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/views/SettingsView.vue",
+   "line": null,
+   "explanation": "This PR bundles several independent features in about 1,000 lines: log controls, diagnostics export, player stats, global settings, MQTT configuration and the Basic Mode reset UI. Split them into separate PRs; the MQTT form in particular could ship with the connection engine it depends on, since until then it only stores credentials and reports `configured-pending`.",
+   "principle": "Keep pull requests small and single-purpose.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/views/LogsView.vue",
+   "line": 24,
+   "explanation": "The hardcoded category list replaces one derived from the actual entries, and nothing in the manager logs under `sdk`, `trigger` or `mqtt`, so those tabs always show \"No matching logs\". Deriving the tabs from the entries, with the aliases applied, avoids dead filters and picks up new categories automatically.",
+   "principle": "Prefer the simplest solution that works, and avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "local-audio-addon-83-issue-8295929230",
+ "seconds": 110.05573558400002,
+ "credits": 85.06196
+}
