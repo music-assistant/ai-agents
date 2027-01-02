@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1a8e04aa24dfc372612e0f100b9f19a0e4c643bf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "web/src/views/SettingsView.vue",
+   "line": 101,
+   "explanation": "The global buffer setting has no effect on playback: `buffer_seconds` is saved and shown, but `InstanceStore::render` never passes it to a player. Saving 120 s changes nothing, while the RAM estimate and the Buffer row in Stats for Nerds (set in advanced.cpp:501) present it as the real buffer.",
+   "fix": "Apply the value when rendering players, in a range the player accepts, and restart them. Otherwise hide the control and the stats row until it is supported."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/PlayerStats.vue",
+   "line": 16,
+   "explanation": "Stats are fetched once when the dialog opens, whereas the old dialog followed the live status stream. If a player disconnects or changes format while the dialog is open, it keeps showing the old state.",
+   "fix": "Take the live fields from the manager stream, or refetch periodically while the dialog is open."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/views/SettingsView.vue",
+   "line": 129,
+   "explanation": "A saved MQTT password can't be removed from this form, because a blank field is left out of the request and keeps the old one. Someone switching to a broker without a password is left with the old secret stored.",
+   "fix": "Add a \"Remove saved password\" action that sends an empty `password`, which the API already accepts."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Saving settings in Basic Mode creates config.yaml with `advanced_mode: false`, and `AtomicYaml::advanced` reads that value rather than only checking that the file exists, so a restart stays in Basic Mode.",
+   "file": "manager/src/atomic_yaml.cpp",
+   "line": 16
+  },
+  {
+   "fact": "`promote()` reads saved settings only when config.yaml exists, so promoting without one still uses the store's current values, as before.",
+   "file": "manager/src/instances.cpp",
+   "line": 222
+  },
+  {
+   "fact": "The new fixed log categories still cover everything the manager emits: `startup`, `http` and `advanced` are aliased, and `player` and `audio` match directly.",
+   "file": "web/src/views/LogsView.vue",
+   "line": null
+  },
+  {
+   "fact": "`LogStore::clear` takes the same mutex as `append` and `recent` and leaves subscribers in place, so live log streams keep working after a clear.",
+   "file": "manager/src/log_store.cpp",
+   "line": 59
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the global buffer setting is saved and reported but never reaches a player. Two minor points concern stats that go stale while open and a saved MQTT password that can't be removed in the UI.",
+ "request_id": "local-audio-addon-83-issue-8295929230",
+ "seconds": 212.05765153,
+ "credits": 126.51326
+}
