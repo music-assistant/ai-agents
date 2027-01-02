@@ -6,32 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The queue-rebuild guard needs our_ms > 5000, while drift over 3000 ms already counts as a seek. For a track started at 0, the old position stayed at 0 until the first 5-second sync, so a near-zero status was ignored. The position now passes through 3001-5000 ms after the grace window, so the same status is classified as a seek and restarts the track. The echo and relay checks don't cover a status another device publishes under a new version, and no test covers this window.",
+    "reason": "The position now advances continuously, so it passes through 3001-5000 ms once the 3-second grace window has ended. There, a near-zero queue-rebuild status exceeds the 3000 ms drift threshold but fails the `our_ms > 5000` guard, so it counts as a seek and restarts the track. Before, the position stayed at its start value until the first 5-second sync. The existing queue-rebuild tests only cover 30 s and 120 s. This was already raised on this same head and the code is unchanged.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 1634
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "A radio queue rebuild that reports a near-zero position three to five seconds into a track is mistaken for a seek and restarts it. Use the three-second threshold in the queue-rebuild check and add a test.",
+    "raised_by": [
+     "pullreview-6589142267",
+     "review-5121596799"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! This fixes the false seeks during normal playback between progress reports. There's one more case to cover before it's ready.\n\n**Requested changes**\n\n1. [PROBLEM] Rebuilding the radio queue on another device can now restart the track three to five seconds into playback (see the comment on `playback_session.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/yandex_ynison/playback_session.py",
-    "line": 85,
-    "body": "[PROBLEM] If another device rebuilds the radio queue and reports a position near zero just over three seconds into a track, Music Assistant can mistake that for a seek and restart the track. The new position estimate passes through this window, but the check that ignores queue rebuilds in `provider.py:1634` only kicks in after five seconds. Use the same three-second threshold (`threshold_ms`) there as for detecting seeks, and add a test that playback continues when a queue rebuild happens between three and five seconds.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @luismanuel001! The fix works for normal playback between progress reports. One requested change from the earlier review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] If another device rebuilds the radio queue and reports a position near zero three to five seconds into a track, Music Assistant can mistake it for a seek and restart the track. In `music_assistant/providers/yandex_ynison/provider.py:1634`, use the same three-second threshold (`threshold_ms`) for ignoring queue rebuilds as for detecting seeks, and add a test that playback continues during a rebuild in that window.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -44,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "The fix for false seeks between progress reports works as described. One problem remains: a radio queue rebuild 3-5 seconds into a track can now restart it."
+  "summary": "The fix for false seeks between progress reports works, but the earlier point about radio queue rebuilds three to five seconds into a track is still open. No new points were found."
  },
- "request_id": "server-9717-push-641e77fca84f",
- "seconds": 61.24660662400004,
- "credits": 60.73882
+ "request_id": "server-9717-refresh-641e77fca84f-2701020857",
+ "seconds": 33.31739346200001,
+ "credits": 33.6078
 }
