@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5ef8f8a8f9f47a1dd300998be196bd4c7bc775b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/usePlayPauseCommand.ts",
+   "line": 75,
+   "explanation": "loadingShown turns the button into stop even while a track is playing. If the server also sets play_action_in_progress when items are only added to the queue, adding a large playlist during playback turns pause (and the space bar) into stop, ending the current track; this can't be settled from the frontend code alone. PlayerCard.vue line 387 does the same.",
+   "fix": "Confirm that the server sets the flag only when a new track starts. Otherwise, offer stop for a load only when the player isn't already playing."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/PlayerCard.test.ts",
+   "line": 856,
+   "explanation": "Real timers are only restored inside the test body, so if an earlier line in this test throws, the fake timers leak into the tests after it. The other test files in this PR restore them in afterEach.",
+   "fix": "Move vi.useRealTimers() into an afterEach."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "PlayBtn is the only consumer of showStop and of the loading state the composable returns, and it was updated for the renamed loadingShown and the new meaning of showStop.",
+   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/PlayBtn.vue",
+   "line": 71
+  },
+  {
+   "fact": "The space bar shortcut only uses isDisabled and playPause, so dropping isLoading from the return value doesn't affect it, and it stops a load through the same playPause.",
+   "file": "src/composables/usePlayPauseShortcut.ts",
+   "line": 20
+  },
+  {
+   "fact": "isDisabled still returns true without a player before it checks showStop, so the stop button can't be enabled with nothing to address.",
+   "file": "src/composables/usePlayPauseCommand.ts",
+   "line": 80
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. Two minor points: whether adding to the queue during playback can turn pause into stop, and fake timers that can leak in a test.",
+ "request_id": "frontend-3901-issue-8297160501",
+ "seconds": 81.323591257,
+ "credits": 68.40598
+}
