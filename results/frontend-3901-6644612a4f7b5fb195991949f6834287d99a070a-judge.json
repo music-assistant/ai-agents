@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "In this state a non-pausable source is playing, so the button already shows Stop and a press sends exactly that. An idle player stays disabled for the first 150 ms, so a quick second press on play can't cancel the new track.",
+    "reason": "While radio or another non-pausable source plays, the button already shows Stop, so a press or Space does what the button says. Starting the new track happens from another control, so this is not a second press of the same button, and the same press stops the load 150 ms later anyway. Keeping Stop available here is intended.",
     "file": "src/composables/usePlayPauseCommand.ts",
     "line": 78
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The stop mock is indeed not cleared between these cases, so the later call assertions can pass on an earlier call. The first case still proves that the shared click handler sends Stop, and every case checks that the Stop button appears, so little is left uncovered.",
+    "reason": "The beforeEach doesn't clear the mocks, so the later stop assertions can pass on an earlier case's call. The impact is small: the first case does prove the command, each case must find the stop_playback button, and the label and the command both follow loadingShown. Clearing the mocks in beforeEach would be tidier.",
     "file": "tests/components/PlayerCard.test.ts",
     "line": 869
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The repository's guidelines place composable tests under tests/, and this new one sits in src/composables/. An existing test, usePlayActionInProgress.test.ts, sits there too, so this is only a matter of placement.",
+    "reason": "The repository's instructions say composable tests live under tests/. Many existing composable tests sit next to their source in src/composables, so this is only a small placement point.",
     "file": "src/composables/useLoadingShown.test.ts",
     "line": 1
    },
@@ -39,9 +39,9 @@
     "ids": [
      "A4"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The one-line comment gives the reason a loading track shows Stop, which the condition alone doesn't say.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment mostly repeats the condition below it. This is optional cleanup.",
     "file": "src/composables/usePlayPauseCommand.ts",
     "line": 69
    }
@@ -54,7 +54,9 @@
      "pullreview-6587678369",
      "review-5120312929"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587928484"
+    ],
     "status": "addressed"
    },
    {
@@ -63,7 +65,9 @@
      "pullreview-6587869043",
      "review-5120482470"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587928484"
+    ],
     "status": "addressed"
    },
    {
@@ -72,7 +76,9 @@
      "pullreview-6587869043",
      "review-5120482474"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587928484"
+    ],
     "status": "addressed"
    }
   ],
@@ -82,7 +88,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. All three earlier requests are fixed, and tracks that start right away still look as before.\n\nGrouped players\u2019 cards now show Stop while the leader\u2019s queue is loading. The main button and space bar can stop a track loading on the player\u2019s own queue even when an external source is active. Player cards also show Stop while loading when the active source can\u2019t pause.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Stopping a track while it loads works across all three controls, and tracks that start quickly look just as before.\n\nAll three earlier requests are fixed. Grouped players\u2019 cards now check the leader\u2019s queue, the main button and space bar can stop a loading track while an external source is active, and player cards show Stop while loading even if the source can\u2019t pause.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -96,9 +102,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: stopping a track while it loads works from the main button, the player cards and the space bar, and all three earlier requests are fixed. Only minor test remarks remain."
+  "summary": "No requested changes: the three earlier points are fixed and only minor test and comment points remain."
  },
- "request_id": "frontend-3901-push-6644612a4f7b",
- "seconds": 54.48542359300001,
- "credits": 43.13206
+ "request_id": "frontend-3901-issue-8305209001",
+ "seconds": 36.45130634200001,
+ "credits": 34.44232
 }
