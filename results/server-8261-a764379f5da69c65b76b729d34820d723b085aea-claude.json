@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a764379f5da69c65b76b729d34820d723b085aea",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 479,
+   "explanation": "A deleted or merged genre is only ignored when the rule has no saved name for it. With a name in `genre_names` the id stays active but matches no library links, so `SourceFilters` rejects every library track that has genres, and a playlist filtered on that genre alone can come out empty.",
+   "fix": "Check every id in `rules.genre_ids` against the library, with or without a saved name, and drop the missing ones for this evaluation, as `entity_keys` does for artists and albums. Add a test with a saved name for the missing genre."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code replaced the base branch's comment with a different one: it now says a batch tops out around 55 tracks (5 base + ~50 similar), while the base says the size depends on what the 5 seeds' similar lists offer. The moved test docstring in `test_seeds.py` changed from ~30 to ~55 tracks in the same way.",
+   "fix": "Restore the base branch's comment and test docstring, and check the other moved code against the current base."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Providers that don't override `dynamic_playlist_keeps_order` return False, so radio playlists and other dynamic playlists keep the mixed, recency-gated refill.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 116
+  },
+  {
+   "fact": "`is_smart_shuffle_active` now follows `shuffle_enabled` on a dynamic queue. `_enter_dynamic_mode` still turns shuffle on first, and `_sync_dynamic_shuffle` turns it off only when `keeps_order` is set.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1773
+  },
+  {
+   "fact": "The published track filter now also rejects queued tracks. This is safe for the radio playlist because `allocate_refill` already drops tracks in `pool_keys`, and the filter stays advisory.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 305
+  },
+  {
+   "fact": "The new `track_filter` arguments are optional and default to None, so callers that pass only the include predicate behave as before.",
+   "file": "music_assistant/helpers/track_filter.py",
+   "line": 90
+  },
+  {
+   "fact": "The only import of the smart playlist package from elsewhere in the server is a type-only import of `SmartPlaylistProvider`, which the package still exports after the split.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 129
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a deleted genre with a saved name can still empty a selected-source playlist. One minor point: moving the code changed a comment and a test docstring from the base branch's wording.",
+ "request_id": "server-8261-push-a764379f5da6",
+ "seconds": 295.532596812,
+ "credits": 334.15528
+}
