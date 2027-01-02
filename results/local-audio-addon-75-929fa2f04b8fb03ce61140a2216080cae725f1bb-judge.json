@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "Already decided as critical on this same head, and the code is unchanged. The build clones the tip of the unmerged branch `multi-channel-output` and exits when it differs from the recorded SHA, so a new commit or the branch's removal breaks every image build. The description calls the pin temporary, but it is still in place.",
+    "reason": "The build shallow-clones the tip of the unmerged branch and exits when it differs from the recorded SHA, so a new commit, a rebase or the branch's removal breaks every image build. This was already decided as critical on this same head commit, and the code is unchanged.",
     "file": "Dockerfile",
     "line": 5
    },
@@ -23,17 +23,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The variable table still gives the format as `<codec>:<rate>:<depth>:2`, while the updated text at line 118 also allows 6 and 8 channels. This is a small documentation mismatch, and the detailed text is correct.",
+    "reason": "The variable table still gives the format as `<codec>:<rate>:<depth>:2`, while the updated text at lines 118-119 also allows 6 and 8 channels. It is a small documentation mismatch.",
     "file": "README.md",
     "line": 58
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The smoke step covers what this repository adds: the profile switch, its order relative to the input switch, the new sink name and the next start. Offering six- and eight-channel formats is the upstream player's behaviour, and the test makes no claim to check it.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The smoke step does use a null output and a stand-in that always reports two channels, so it doesn't prove multichannel playback. That playback is implemented in the upstream player, though. This repository's own change is the profile switching, which the unit checks and this smoke step cover.",
     "file": "scripts/smoke_test.sh",
     "line": 1932
    }
@@ -41,7 +41,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Pin the player to a release tag and its matching commit instead of the unmerged `multi-channel-output` branch before merging.",
+    "point": "Replace the temporary player branch pin with the release tag and matching commit of the player release that includes multi-channel output.",
     "raised_by": [
      "pullreview-6585937753",
      "review-5118794606"
@@ -56,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! The output profile switch looks solid, and the unit and smoke tests cover it well. The temporary player pin from the previous review is still the only thing holding up the merge.\n\n**Requested changes**\n\n1. [CRITICAL] Every image build will fail if the unmerged `multi-channel-output` branch gets another commit or is deleted. Before merging, set `SENDSPIN_CLI_REF` and `SENDSPIN_CLI_SHA` in `Dockerfile` at line 5 to the release tag and matching commit for the player release that includes multi-channel output.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! The output profile switching looks solid, and the tests cover it well. The earlier request to replace the temporary player pin is still open.\n\n**Requested changes**\n\n1. [CRITICAL] Every image build will fail if the `multi-channel-output` branch gets a new commit or is deleted, because the build expects the latest commit on that branch to match the one recorded in the Dockerfile. Before merging, set `SENDSPIN_CLI_REF` and `SENDSPIN_CLI_SHA` at `Dockerfile:5` to the tag and matching commit of the player release that supports multi-channel output.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -66,13 +66,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Covers #74: 5.1 and 7.1 playback through a player with multi-channel support, plus an Output card profile setting that switches the sound card to a matching profile at start.",
     "draft": null
    }
   },
-  "summary": "The profile switch is sound, but the earlier critical point is still open: the player is pinned to an unmerged upstream branch. The author says it has not been tested on a real sound card or HDMI."
+  "summary": "The profile switching holds up, but the temporary player branch pin is still a critical open point and no test on a real sound card or HDMI output is confirmed. The author has also asked whether the new setting is still wanted next to the manager, and no maintainer has answered yet."
  },
- "request_id": "local-audio-addon-75-push-929fa2f04b8f",
- "seconds": 45.37632237300001,
- "credits": 41.98332
+ "request_id": "local-audio-addon-75-refresh-929fa2f04b8f-2701020113",
+ "seconds": 50.38301141500001,
+ "credits": 43.7399
 }
