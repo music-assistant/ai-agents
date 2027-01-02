@@ -1,0 +1,93 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "62770d00aafdb2f37477a1821608266e99d00649",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 121,
+   "explanation": "One failed write drops the driver for the whole board, and refresh() then skips it until someone clicks Reconnect or restarts the app, so a single webhook timeout during an off switch leaves the amplifier on. The app starts before Home Assistant (`startup: services`), so a virtual board whose off webhooks point at Home Assistant can fail its default AllOff on every host boot and stay disconnected.",
+   "fix": "Keep a virtual board connected after a failed webhook. Retry failed switches and reopen dropped boards with a backoff, then apply the wanted state again."
+  },
+  {
+   "severity": "critical",
+   "file": "local_audio/apparmor.txt",
+   "line": 68,
+   "explanation": "The manager runs in this outer profile, which has no `network netlink` rule, but libusb built with udev (as Debian's is) opens a netlink socket for its hotplug monitor during init. If that is denied, `ftdi_new()` returns null and `Scan::ftdi()` silently reports no boards, so FTDI relays can't be found or opened on HAOS. This comes from reading only and should be confirmed under the enforced profile.",
+   "fix": "Add `network netlink raw,` (and `dgram` if needed) to the outer profile, and log a failed `ftdi_new()` instead of treating it as no hardware."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 142,
+   "explanation": "With startup behavior NoChange, `power` is not synchronized with the hardware. Reconnecting a GPIO board during playback requests all lines inactive while `power` stays true, so the amplifier goes off and isn't switched back on. After an app restart, a relay left on is shown as off and isn't switched off while nothing plays.",
+   "fix": "Have drivers report their real state after opening, and set each channel's `power` from it. For GPIO, reset `power` to false when the lines are requested."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 175,
+   "explanation": "Shutdown switches boards one after another, and a webhook may block for 3 seconds, but s6 kills this service after 2 seconds (`sendspin-cli/timeout-kill`). One unreachable webhook therefore gets the manager killed before later boards run their AllOff, leaving those relays on.",
+   "fix": "Switch hardware boards first and give the webhooks a short shared deadline that fits in the 2 seconds along with the player stop."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/triggers/hardware.cpp",
+   "line": 117,
+   "explanation": "In synchronous bitbang mode, every byte written also puts a byte in the chip's receive buffer, and output stalls when that buffer is full. Nothing here reads those bytes, so after a few hundred switches the relays can stop reacting while `ftdi_write_data` still reports success. This needs confirming on a real board.",
+   "fix": "Read one byte back with `ftdi_read_data` after each write, or use `BITMODE_BITBANG`."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/triggers/hardware.cpp",
+   "line": 221,
+   "explanation": "Discovery, and adding any hardware board, opens every CH340 adapter, sets it to 9600 baud and writes probe bytes. `flock` only protects against programs that also take that lock, so a serial device used by another Home Assistant app can be disturbed.",
+   "fix": "List CH340 ports without probing and probe only the one the user picks, or warn before scanning. When adding a board, scan only the selected device."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/advanced.cpp",
+   "line": 170,
+   "explanation": "If `triggers.yaml` is invalid, `start()` throws and `triggers_ready_` stays false, so the page shows \"Loading triggers\u2026\" forever without an error. On the late-PulseAudio path (line 206), the same exception also leaves `reconcile()` before it launches the waiting players.",
+   "fix": "Catch trigger startup errors separately, show them in the status, and continue starting players."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/lib/api.ts",
+   "line": 155,
+   "explanation": "A failed relay write returns 503 without an error text, so a failed Test or Override tells the user that PulseAudio is unavailable.",
+   "fix": "Return an error text from the trigger engine for its 503 responses, such as \"The relay board did not respond\"."
+  },
+  {
+   "severity": "minor",
+   "file": "local_audio/CHANGELOG.md",
+   "line": null,
+   "explanation": "The README says the version bump and changelog section are part of the pull request that makes the change, but this one has neither. The new triggers, the supported boards and the added USB, UART and GPIO access aren't documented for users either.",
+   "fix": "Bump the version, add a changelog section, and describe trigger setup and the new device access in the app README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playback event callback still calls the existing `trigger_` callback after the new relay update, so its consumers keep their events.",
+   "file": "manager/src/advanced.cpp",
+   "line": 149
+  },
+  {
+   "fact": "`Diagnostics` gained a field, and its only construction site passes the trigger state.",
+   "file": "manager/src/http_server.cpp",
+   "line": 332
+  },
+  {
+   "fact": "In Basic Mode the relay engine has no boards, so the new cleanup after deleting a sink changes nothing and writes no file.",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 198
+  }
+ ],
+ "unread": [],
+ "summary": "Two critical points: one failed switch disables a board until it is manually reconnected, and the AppArmor profile likely blocks FTDI boards on HAOS. Three problems concern relay state, shutdown timing and FTDI writes, and four points are minor.",
+ "request_id": "local-audio-addon-85-push-62770d00aafd",
+ "seconds": 296.052227974,
+ "credits": 139.22508
+}
