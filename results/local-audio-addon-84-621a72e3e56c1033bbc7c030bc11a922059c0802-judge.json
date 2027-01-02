@@ -1,0 +1,129 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "621a72e3e56c1033bbc7c030bc11a922059c0802",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real: the catalog is only checked when a format is set through the API, and render() passes the saved format on unchecked. A device saved as a card-based key still resolves after the card switches to a stereo profile, so the next launch pins 6 or 8 channels on a stereo output, which the README says is a refusal to start. It is not critical because it needs a saved surround format plus a card-key device or a hand-edited file; the web UI saves sink names and sets no format.",
+    "file": "manager/src/instances.cpp",
+    "line": 361
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Speculative: nothing in the repository shows that sendspin-cli 1.1.0 refuses mono on a mono Pulse sink, and the catalog deliberately offers one channel for such sinks.",
+    "file": "manager/src/instances.cpp",
+    "line": 55
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A device change clears the format but keeps the channel map. The map can only come from a hand-edited file today, and nothing here shows how the player handles a map that doesn't match the output, so the impact is unproven.",
+    "file": "manager/src/advanced.cpp",
+    "line": 421
+   },
+   {
+    "ids": [
+     "A4",
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fake records watch, and the test compares the exact command list. The supervisor only sends watch 100 ms after a launch, and the test makes a few quick local requests between relaunches, so it would only fail on an unusually slow run.",
+    "file": "manager/tests/http.cpp",
+    "line": 420
+   },
+   {
+    "ids": [
+     "A5",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both settings are only read from the stored YAML files. The create and update handler answers 400 for either key, and the web UI, README and changelog don't mention them as player or line-in settings, so hand-editing stored files is the only way to use them.",
+    "file": "manager/src/instances.cpp",
+    "line": 163
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The changes share one purpose, adopting the sendspin-cli 1.1 features, and the PR is about 300 lines with tests. Splitting it isn't needed.",
+    "file": "manager/src/process_supervisor.cpp",
+    "line": 302
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The fallback sections close the socket and end after the first status-kv reply, before the one-second retry. The stalled handshake section only tests shutdown. Timeout fallback, retry backoff and no retry after a rejection are therefore untested.",
+    "file": "manager/tests/supervision.cpp",
+    "line": 142
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! The integration looks sound overall, with three changes needed before it's ready.\n\n**Requested changes**\n\n1. [PROBLEM] A saved surround format can stop a player from starting after its output switches to stereo (see the comment on `instances.cpp`).\n2. [PROBLEM] Users have to edit settings files by hand to set the player channel map or line-in signal threshold (see the comment on `instances.cpp`).\n3. [PROBLEM] The tests don't cover what happens when status streaming times out or when the player should and shouldn't retry it (see the comment on `supervision.cpp`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "manager/src/instances.cpp",
+    "line": 22,
+    "body": "[PROBLEM] At line 361, the player now gets the saved channel count without checking whether the current output supports it. If the player identifies its output by sound card and that card switches from 5.1 or 7.1 to stereo, the player fails to start and keeps retrying. Check saved formats against the formats the current output offers at launch.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/instances.cpp",
+    "line": 163,
+    "body": "[PROBLEM] The API rejects `channel_map` and `signal_threshold` when creating or updating a player or line-in, so users can only set them by editing the stored YAML files. Accept both settings through the API for their respective devices and document the allowed values, in line with [the project's configuration standard](https://github.com/music-assistant/server/pull/2928#discussion_r2683016235).",
+    "suggestion": null
+   },
+   {
+    "file": "manager/tests/supervision.cpp",
+    "line": 142,
+    "body": "[PROBLEM] These tests stop after the first `status-kv` reply, before we can tell whether the player retries status streaming correctly. Add cases that check the player falls back to polling when `watch` times out, waits longer between retries after temporary failures, and never retries `watch` after an explicit rejection.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "sound card with 5.1 or 7.1 output",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems: saved surround formats aren't checked at launch, the two new settings can only be set by hand-editing files, and the watch timeout and retry paths are untested. A test on real hardware is still needed."
+ },
+ "request_id": "local-audio-addon-84-push-621a72e3e56c",
+ "seconds": 106.21592965600001,
+ "credits": 77.27006
+}
