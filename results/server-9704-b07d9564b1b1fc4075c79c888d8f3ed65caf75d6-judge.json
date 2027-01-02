@@ -1,0 +1,165 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b07d9564b1b1fc4075c79c888d8f3ed65caf75d6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The worker scan keeps a waiter in reserve(), which is woken as soon as a link opens, while a track that plays only gets a link from take() that is idle at that moment. Nothing keeps a link free for playback. A server that cannot analyze then declines a streaming-service track, which the scan never covers. This was requested earlier and is still open: the code still does this and no maintainer has waived it.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1992
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: the maintainer waived handing tracks over in the middle of a scan as not worth the extra moving parts. A worker that connects during a scan gets its own scan right after it.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1927
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The wait does not check the deadline or a waiting nightly scan, but it normally ends when a link frees up after the track that uses it, or when the worker is gone. The loop then checks _scan_goes_on() and gives the link back, so the usual cost is a delay of about one track.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1992
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs several workers that run different providers or versions. The README documents that a track is on one worker. A provider that declines records no failure, so the track stays a candidate for just that provider, and a later scan then reserves a link that matches it.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 2049
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop does wait on the first candidate, but this only holds up other tracks when connected workers run different providers. With workers that run the same providers, any free link fits the waiting track. The cost is a slower scan, not a wrong result.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1992
+   },
+   {
+    "ids": [
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private scan helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1957
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Small server with a strong worker: time to a result, memory and CPU of the server",
+    "status": "met",
+    "evidence": "The PR description gives measurements on a server with 2 cores and 2 GB and a desktop computer as worker: 29 tracks a minute, about one core and under 200 MB during the scan, and a playback result about a minute before the track ends at 11% of one core."
+   },
+   {
+    "requirement": "The library scan runs at the speed of the worker and starts when a worker connects",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio_analysis.py:1974 runs one track on every free link, and music_assistant/controllers/streams/audio_analysis.py:1843 schedules the scan when the connected workers gain a provider. Covered by tests/controllers/streams/test_analysis_worker_scan.py."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A worker that connects during a nightly scan should get its own scan as soon as that one finishes.",
+    "raised_by": [
+     "review-5119943560"
+    ],
+    "settled_by": [
+     "review-5119984501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A provider that finishes loading on the worker later should trigger another scan.",
+    "raised_by": [
+     "review-5119943569"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Give playback priority over the background scan for worker connections.",
+    "raised_by": [
+     "review-5119943575"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add the measurements the backlog item asks for, or say they are left for later.",
+    "raised_by": [
+     "review-5119943565"
+    ],
+    "settled_by": [
+     "review-5119984397"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Start sending tracks to a worker that connects while the running scan is still busy with server-only tracks.",
+    "raised_by": [
+     "review-5119943571"
+    ],
+    "settled_by": [
+     "review-5119984501"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Schedule a worker scan when the server finishes loading a provider that a connected worker runs.",
+    "raised_by": [
+     "review-5120047835"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This covers both parts of [backlog#801](https://github.com/music-assistant/backlog/issues/801), and the first-time setup issue is fixed: the server now schedules a scan when it finishes loading a provider the worker already runs. The earlier request to give playback priority is still open.\n\n**Requested changes**\n\n1. [PROBLEM] The background scan takes each worker connection as soon as it becomes free, so on a server that can't analyze tracks itself, a track from a streaming service can miss its only chance for analysis because the scan only covers local files. Give playback priority in `music_assistant/controllers/streams/audio_analysis.py:1992`, for example by keeping one connection free while a player is streaming if the worker has more than one.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers both items of backlog#801: measurements on a small server with a strong worker, and a library scan that runs at the speed of the worker and starts when one connects.",
+    "draft": null
+   }
+  },
+  "summary": "Both backlog items are met and the first-time setup problem is fixed. One earlier problem is still open: the background scan leaves little chance for a playing track to get a worker connection."
+ },
+ "request_id": "server-9704-issue-8296363139",
+ "seconds": 77.04257736,
+ "credits": 59.56082
+}
