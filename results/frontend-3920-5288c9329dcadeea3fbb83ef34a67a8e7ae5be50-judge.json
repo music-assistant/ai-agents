@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5288c9329dcadeea3fbb83ef34a67a8e7ae5be50",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The guard at line 60 runs before the awaited settings read, and the track is only marked as starting later, in sendPlayRequest. Two quick presses on an album or playlist track can therefore both send a play request. The value is cached, so this only happens while the first read after a (re)connect or a core settings save is pending, mostly on a slow or remote connection. The track restarts but nothing breaks, so it is not critical. No test covers a delayed settings read.",
+    "file": "src/helpers/media_item_actions.ts",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The guard does skip arrays, and the seasonal wrap mix is played as one. But that button had no repeat-press protection before this PR either, and it is not among the places the PR says it covers. It is an optional follow-up, not a regression.",
+    "file": "src/composables/useSeasonalWrapMix.ts",
+    "line": 58
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "All tracks of a multi-item request are marked as starting, so their play buttons ignore presses until the request finishes. This is deliberate and tested in play_media.test.ts. It only affects the tracks the user just chose to play together; other items and Next stay available, and before this PR most play buttons were disabled during a load.",
+    "file": "src/helpers/play_media.ts",
+    "line": 25
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Clicking Play again with a mouse while an item loads should not open its page.",
+    "raised_by": [
+     "review-5122458823",
+     "pullreview-6590126395"
+    ],
+    "settled_by": [
+     "pullreview-6590207033"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Tapping Play again in a list on a touch screen while the item loads should not open its page.",
+    "raised_by": [
+     "review-5122458830",
+     "pullreview-6590126395"
+    ],
+    "settled_by": [
+     "pullreview-6590207033"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add before-and-after screenshots or a short video of the UI changes to the PR description.",
+    "raised_by": [
+     "pullreview-6590207033"
+    ],
+    "settled_by": [
+     "issue-8307763836",
+     "issue-8307821846"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The loading indicators are clear, and other Play buttons, Next and Previous stay available while a track loads. The earlier requests are all addressed, with one small gap left in how repeat presses are handled.\n\n**Requested changes**\n\n1. [PROBLEM] Pressing Play twice quickly on a track in an album or playlist can restart the track (see the comment on `media_item_actions.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/helpers/media_item_actions.ts",
+    "line": 60,
+    "body": "[PROBLEM] The first time Music Assistant fetches the play setting after connecting, reconnecting or saving core settings, two quick presses on an album or playlist track can both start playback and make the track restart. This is most noticeable on a slow connection because the track isn't marked as starting until the setting comes back. Mark it as starting before fetching the setting, clear that mark when the play request ends, and add a test that delays the settings response and checks that only one play request goes through.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: two quick presses on an album or playlist track can both start playback while the play setting is still being fetched. The earlier requested changes are fixed."
+ },
+ "request_id": "frontend-3920-issue-8308973643",
+ "seconds": 82.05297494900003,
+ "credits": 76.17372
+}
