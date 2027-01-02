@@ -10,18 +10,18 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The filter replaces the same synchronous comprehension that was already inline at both call sites, so it adds no new pass over the tracks. It only compares a few attributes on tracks already in memory, next to several similar synchronous filters. Library queries are capped at 2000 tracks; only folder rules are uncapped, and even for a very large folder this pass should stay well below the few hundred milliseconds the event-loop standard is about.",
+    "reason": "The PR doesn't add this loop: it moves an existing synchronous year comprehension into a helper, at the same place and over the same list. Each round only compares a few attributes in memory, so even a library-sized folder list should stay well below the few hundred milliseconds the event-loop standard warns about. The neighbouring popularity, duration, last-played and deduplication passes work the same way.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
-    "line": 167
+    "line": 169
    },
    {
     "ids": [
      "A2",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private functions. It matches the neighbouring helpers and is style only.",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor. It does match the neighbouring filter helpers, so it is only a style point.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
     "line": 158
    }
@@ -29,7 +29,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Should this feature be added at all, given that few providers supply a track release date and the filter would often leave 0 tracks?",
+    "point": "Should this feature be added at all, given that few providers supply a track release date and the filter could often return 0 tracks?",
     "raised_by": [
      "issue-7478277053",
      "issue-7483308847"
@@ -38,7 +38,7 @@
     "status": "open"
    },
    {
-    "point": "Hold this PR while the team looks into filling original release dates from MusicBrainz, together with the related request to show and sort albums by original release year.",
+    "point": "Hold this PR while the team looks into getting original release dates from MusicBrainz, together with the related request for original album years.",
     "raised_by": [
      "issue-7505064738"
     ],
@@ -46,7 +46,7 @@
     "status": "open"
    },
    {
-    "point": "Don't add a second rule: make the existing Year rule use the track's own release date when known and fall back to the album year. The code now does this, but the maintainer hasn't confirmed it yet.",
+    "point": "Don't add a second rule: make the existing Year rule use the track's own release date when known and fall back to the album year.",
     "raised_by": [
      "issue-8250591740"
     ],
@@ -54,25 +54,25 @@
     "status": "open"
    },
    {
-    "point": "Most streaming providers don't set a track's own release date, so the rule would drop every track; fall back to the album's year or make the limitation clear.",
+    "point": "Tracks from streaming providers have no release date of their own, so the rule dropped them all; fall back to the album's year or make the limitation clear.",
     "raised_by": [
      "pullreview-6053114212",
      "review-4691409856"
     ],
     "settled_by": [
-     "issue-8250591740"
+     "pullreview-6588609091"
     ],
     "status": "addressed"
    },
    {
-    "point": "When few tracks match the year range, the rule could load the whole library in batches of 500 and slow down playback, browsing and sync.",
+    "point": "When few tracks match the year range, the rule could load the whole library in repeated batches and slow down playback, browsing and sync.",
     "raised_by": [
      "pullreview-6523140459",
      "review-5067928559"
     ],
     "settled_by": [
-     "review-5067968433",
-     "review-5067980008"
+     "review-5067980008",
+     "pullreview-6588609091"
     ],
     "status": "addressed"
    }
@@ -83,7 +83,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good. The Year rule works consistently with and without seed tracks, and the new test covers how it handles missing years.\n\nBoth earlier concerns are fixed. Falling back to the album year means streaming playlists no longer come up empty just because the provider doesn't supply track release dates. The rule also no longer loads the library in repeated batches.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This looks good. The Year rule works consistently with and without seed tracks, and still keeps tracks when neither the track nor the album has a known year.\n\nBoth earlier issues are fixed. Falling back to the album year when a track's own release year is missing means streaming playlists no longer come up empty just because the provider doesn't supply track dates. The rule also no longer loads the library in repeated batches.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -97,9 +97,9 @@
     "draft": null
    }
   },
-  "summary": "The Year rule now prefers the track's own release year and falls back to the album year, as a maintainer asked. No changes are needed; only a minor docstring style point was confirmed."
+  "summary": "The Year rule now prefers the track's own release year and falls back to the album year, with no requested changes. Only a minor docstring style point was confirmed, and three maintainer points still await their reply."
  },
- "request_id": "server-8133-push-d75b5f0db17d",
- "seconds": 47.15158016699999,
- "credits": 46.131
+ "request_id": "server-8133-refresh-d75b5f0db17d-2701020632",
+ "seconds": 46.71247713400001,
+ "credits": 44.75874
 }
