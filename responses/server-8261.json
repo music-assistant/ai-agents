@@ -535,5 +535,62 @@
    "https://github.com/music-assistant/server/pull/8261#discussion_r5122261456",
    "https://github.com/music-assistant/server/pull/8261#discussion_r5122261521"
   ]
+ },
+ {
+  "request_id": "server-8261-push-691e19f193ac",
+  "attempt": 1,
+  "time": "2027-01-02T12:06:41Z",
+  "talk_at": "2027-01-02T11:57:28Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "691e19f193ac058e7a5ae9f0e8d055294835a371",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "c5b70042174b152e871fefb94f5de619cb2291d5",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] music_assistant/providers/smart_playlist/provider.py:804: The sort key is the absolute number of recently played or queued tracks. Once every group was heard within the song window, that number is the group's length, so each refill picks the same shortest groups and the longer ones starve.",
+   "[problem] music_assistant/providers/smart_playlist/provider.py:804: The sort calls the recency filter for every track of every group without suspending. Each call parses the title and builds song keys, and this runs on every refill, so a large folder can hold the event loop.",
+   "[problem] music_assistant/controllers/player_queues/queue_loader.py:1727: Adding the same ordered playlist again leaves one distinct URI, so keeps_order stays on while blend() picks single tracks and interleaves them into the upcoming items. Albums are split while shuffle shows as off. It affects on",
+   "[problem] music_assistant/controllers/player_queues/queue_loader.py:779: A refill recomputes keeps_order, but _fill_dynamic_tracks never updates shuffle_enabled or smart_shuffle_active. After an added finite source is used up, or the ordering rule is edited, the locked shuffle state contradicts how",
+   "[problem] music_assistant/controllers/player_queues/queue_loader.py:1727: keeps_order is runtime-only while the shuffle state is kept across a restart. Adding a source before the next refill skips this branch, and no later refill turns shuffle back on, so the mixed queue stays shown as unshuffled wi",
+   "[problem] music_assistant/providers/smart_playlist/source_evaluator.py:131: Ordered playlists can still be created with is_dynamic=False. Those are evaluated again on playback and the groups are shuffled each time, so starting from a displayed track can drop albums that moved ahead of it. The earlie",
+   "[problem] music_assistant/controllers/player_queues/README.md:803: The README still says that a dynamic queue plays with shuffle on and that every top-up is recency-gated. Both are wrong for an ordered playlist, and AGENTS.md requires the README to be corrected in the same PR."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Consider moving the module split and test moves into their own PR.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Starting playback from a chosen track reshuffles the sources and can skip albums shown after it.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ]
  }
 ]
