@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "274b209d87befa96fd4a2648c53cbae21f3c0793",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 306,
+   "explanation": "The soft edge trails behind the front, so just before a word ends its last 2.4 characters are still fading to transparent, then snap to fully lit when it turns \"solid\". Short words like \"I \" never get a fully lit part before the snap, so the highlight visibly pops at each word end instead of gliding.",
+   "fix": "Move the front over the word's width plus the edge: `front = local * (width + EDGE_CHARS)`, `to = front / width * 100`, `from = (front - EDGE_CHARS) / width * 100`. Add a test just before a word's end."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 536,
+   "explanation": "The pace limit can end a line's last word up to 0.4 seconds after it was sung, with no check against the next line's start. When the next line follows directly, a quick last word is still partly unlit when its line stops being active.",
+   "fix": "Cap the last word's paced end at the next line's start."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 100,
+   "explanation": "Curly quotes, \"\u266a\" and \"\u2026\" are missing from the neutral characters, so a Hebrew or Arabic line starting with one counts as left-to-right. `dir=\"auto\"` still lays the words out from the right, but the highlight sweeps each word from the left.",
+   "fix": "Skip every character that isn't a letter, for example with `/\\p{L}/u`, and let the first letter decide."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 130,
+   "explanation": "`_lineStart` is never used, and the docstring still says spans run from the line's start. The first `karaokeSpans` test title also says the line's start is the lead-in, while the test expects the opposite.",
+   "fix": "Drop the parameter, and correct the docstring and the test title."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 280,
+   "explanation": "The docstring says the soft edge is centred on the front and crosses words without a seam, but the code puts the edge behind the front and restarts it for each word.",
+   "fix": "Describe the per-word fill as it works now."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 148,
+   "explanation": "The viewer no longer uses `findActiveWord`, so it and `isWordActiveAt` are now only reached from their own tests.",
+   "fix": "Remove both functions and the `findActiveWord` tests."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 104,
+   "explanation": "No caller passes the `contextLines` prop, so it adds an option that is always 3 and makes the row class logic harder to follow.",
+   "fix": "Replace the prop with a named constant."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 845,
+   "explanation": "The description says the setting blurs and dims distant lines, but turning it off only removes the blur. The lines stay dimmed.",
+   "fix": "Mention only the blur in the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The viewer's props are unchanged, so its callers in PlayerFullscreen.vue and PartyDashboardView.vue need no changes.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 99
+  },
+  {
+   "fact": "The callers' `:deep()` size rules still apply because the new line component keeps the `lyrics-line` and `break-note` class names.",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 2
+  },
+  {
+   "fact": "Line positioning still works because `setLineRef` takes the root element from the component instance before storing it.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 178
+  },
+  {
+   "fact": "Saving the two new preferences without a reload is safe because the viewer reads them through computed refs on the user store.",
+   "file": "src/composables/userPreferences.ts",
+   "line": 196
+  },
+  {
+   "fact": "Lyrics without a precise player clock keep the line-only display because the sweep data is only built in word mode.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 405
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the highlight pops at the end of each word instead of gliding. Seven minor points cover quick last words, right-to-left detection, unused code and inaccurate texts.",
+ "request_id": "frontend-3898-push-274b209d87be",
+ "seconds": 200.620822036,
+ "credits": 111.67436
+}
