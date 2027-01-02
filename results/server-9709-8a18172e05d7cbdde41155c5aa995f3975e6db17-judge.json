@@ -1,0 +1,200 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a18172e05d7cbdde41155c5aa995f3975e6db17",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "resume() starts its item through the public play_index, which marks every earlier play action on the player as given way. A pick that is still looked up before it takes the lock, such as one without an option on a grouped player whose picks go to the group, is then silently lost when play or resume restarts an idle queue. The README says play and resume wait for the start. The existing test only covers a pick that already holds the lock.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1611
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new helper reads the same player setting as the existing _play_media_overrides_group in the player controller. The behaviour is the same, so this is only duplication.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4386
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_drop_step does return before _drop_loading when a step is waiting, so a halt can wait for the lookup. It needs a repeated Next, then within its one-second debounce a request without an option that mixes types or is a plain url, then a slow lookup and a halt. The request is still marked as given way, so it does not play after the halt: the effect is a rare delay.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3477
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop does not suspend for media objects or uris that parse at once, but it only reads a type or splits a string for each entry the client sent. _resolve_audio_source_request already walks the same list in the same way. A noticeable stall is not plausible for a normal request.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4378
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3383
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_step does not check continues_playback(), so the delayed MusicCast advance can drop a loading pick. It only happens when a user picks a track in the three seconds after a track ended and that pick still loads. A next that waited for the lock would also have moved past the pick, so the exposure is small.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3094
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Next with no next track must not cancel the track or play request that is loading.",
+    "raised_by": [
+     "review-5120120471"
+    ],
+    "settled_by": [
+     "pullreview-6587671832"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop and Pause must also cancel a new play request while its default queue option is looked up.",
+    "raised_by": [
+     "review-5120120475"
+    ],
+    "settled_by": [
+     "pullreview-6587671832"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Play after pausing a station or dynamic playlist that is starting must start what the queue shows, not the old track.",
+    "raised_by": [
+     "review-5120307016"
+    ],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An earlier pick must not cancel a later one when its lookup finishes first.",
+    "raised_by": [
+     "review-5120307021"
+    ],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The latest pick must replace earlier picks that still wait for their turn.",
+    "raised_by": [
+     "review-5120307024"
+    ],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The playlist lookup test must check that commands finish before the clock advances past the lookup.",
+    "raised_by": [
+     "review-5120307028"
+    ],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Next on the last track must not skip the first track of a playlist that is still looked up.",
+    "raised_by": [
+     "review-5120579943"
+    ],
+    "settled_by": [
+     "pullreview-6588142650"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Pause must cancel a Next or Previous that waits for its turn.",
+    "raised_by": [
+     "review-5120579950"
+    ],
+    "settled_by": [
+     "pullreview-6588142650"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The pause timeout must not cancel a track the user just picked.",
+    "raised_by": [
+     "review-5120723825"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Adding a track with the default option must not cancel a pending Next or Previous.",
+    "raised_by": [
+     "review-5120723831"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The tests cover a wide range of commands while tracks load, but there's still one case where the player loses the user's pick.\n\nBoth requests from the last review are fixed. The pause timeout no longer cancels a track the user just picked, and adding a track with the default queue option no longer cancels a waiting Next or Previous.\n\n**Requested changes**\n\n1. [PROBLEM] Pressing Play or Resume while Music Assistant is still looking up a new pick can bring back the old track instead (see the comment on `controller.py` at line 1651).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1651,
+    "body": "[PROBLEM] When the queue isn't playing, Play or Resume calls this method from line 1611 and cancels any earlier pick that's still being looked up, so the old track plays instead. This can happen when the user leaves the queue option at its default on a grouped player that sends picks to the group. Have `resume` call `_handle_play_index` directly so it doesn't cancel the pick, pass `None` for a position of zero as this method does, and add a test that presses Play during the lookup.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: Play or Resume can silently cancel a pick that is still being looked up. The two requests from the last review are fixed, and no test on a real device is confirmed yet."
+ },
+ "request_id": "server-9709-issue-8299639328",
+ "seconds": 147.44698545499995,
+ "credits": 110.54868
+}
