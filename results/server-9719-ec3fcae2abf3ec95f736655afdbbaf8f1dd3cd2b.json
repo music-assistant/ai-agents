@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ec3fcae2abf3ec95f736655afdbbaf8f1dd3cd2b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 237,
+   "explanation": "When a nested entry supplies its own `sequence` but omits `parent_sequences`, the length check discards even its known local sequence. In a nested series mixing such entries with fully numbered ones, books with missing parent positions incorrectly sort after all fully numbered books; use `entry.sequence` directly at the leaf level."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1094,
+   "explanation": "The new recursive ordering scans and sorts every descendant synchronously on the event loop, even when the caller requests a small page. Move the collection ordering work to `asyncio.to_thread` or process it cooperatively so large playlist folders cannot stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_folder_collections.py",
+   "line": 600,
+   "explanation": "The flat-series comparison no longer verifies agreement with SQLite because `get_collection` now re-sorts both the flat and nested results using the same Python sequence keys. Compare against the collapsed library listing's SQL order or an explicit expected order instead."
+  }
+ ],
+ "request_id": "server-9719-push-ec3fcae2abf3",
+ "seconds": 23.461655160000007,
+ "credits": 137.29984
+}
