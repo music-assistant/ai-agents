@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ace19f3b1fe89330cdb47e571ff054edc3e29dc6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1166,
+   "explanation": "The catalogue response lacks `is_finished`, so opening an episode directly before listing its podcast treats a manually finished episode with a mid-episode position as unfinished. Playback resumes there instead of starting over; the new test masks this by fetching the episode list first."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1196,
+   "explanation": "A newly finished episode without a last-position annotation is remembered as finished but returned with `fully_played=None` on the first listing. The queue can consequently select an already finished episode, even though subsequent listings mark it played."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 763,
+   "explanation": "Every resume lookup fetches the same catalogue metadata again despite `_call_api` caching the response. Enable `use_cache=True` for the catalogue request while keeping the separate listening-position request fresh."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 752,
+   "explanation": "The final loop yields an arbitrarily large episode listing without suspending, contrary to the repository's event-loop standard. Add `await asyncio.sleep(0)` before each yield, as the audiobook loop does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1151,
+   "explanation": "The new private `_add_progress` method has a multiline docstring with a parameter list. Keep private-method docstrings to one line."
+  }
+ ],
+ "request_id": "server-9738-issue-8309798144",
+ "seconds": 24.608716168,
+ "credits": 59.8662
+}
