@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0e433b6496fdc8ea7b24e3d18302c1b6ccc73dd1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The overwrite stores `update.disc_number or cur_item.disc_number` on the new album. drop_stale_album_links only clears the track number, and _album_changed ignores a missing disc number, so later syncs do not correct it. Moving a track from disc 2 to an album without disc tags is normal use, but the effect is a wrong disc number rather than broken playback or lost data, so it is a problem and not critical.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1119
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "For an artist with provider `library`, _get_library_item_by_match calls _get_library_item_by_own_mapping first, which returns the item id at once without a database query. Artists already linked by their source id are resolved from the snapshot, so the matching only runs for credits that are not linked.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2701
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "overwrite_with_source_track removes every external id the source does not give, also when only the album or a number changed. The README describes looking these up again as intended, and the tags can usually find them again, so the effect is limited.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1122
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An artist id the library knows as another artist of the same name must not be matched by name.",
+    "raised_by": [
+     "review-5122891191"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove stored external ids the source does not supply when a track is retagged as another song, and test a source that supplies none.",
+    "raised_by": [
+     "review-5122891196"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound, with one case left where the library keeps an old detail. Both earlier requests are fixed and covered by tests: tracks now move to the right artist even when the two artists share a name, and updates remove old external IDs even when the source supplies none.\n\n**Requested changes**\n\n1. [PROBLEM] A track can keep its old disc number when it moves to a different album (see the comment on `tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1119,
+    "body": "[PROBLEM] If a track moves from disc 2 of one album to another album and the media server gives no disc number, the library shows it on disc 2 of the new album. Later syncs won't correct it because they ignore a missing disc number. Clear the old disc number when the album changes and add a test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: a retagged track can keep its old disc number on a new album. Both earlier requested changes are fixed."
+ },
+ "request_id": "server-9735-issue-8310001023",
+ "seconds": 61.15815527900003,
+ "credits": 55.24656
+}
