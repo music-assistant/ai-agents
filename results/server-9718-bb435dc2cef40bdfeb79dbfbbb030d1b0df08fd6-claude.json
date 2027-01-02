@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bb435dc2cef40bdfeb79dbfbbb030d1b0df08fd6",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_collection can now return subfolders among its items. The author and narrator playback path flattens them before it reads books, so nested books still play.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 732
+  },
+  {
+   "fact": "Playing an audiobook collection flattens subfolders before it picks the first unfinished book, so a nested collection never reaches code that expects a book.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1076
+  },
+  {
+   "fact": "A playlist folder is replaced by its playlists before the enqueue logic runs, so it never reaches the resolver branch that only accepts audiobook collections.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1127
+  },
+  {
+   "fact": "Collapsed library listings still hold only plain items in each collection, because rows are parsed straight into items. The artist audiobooks listing, which reads name and version of each member, therefore keeps working.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4518
+  },
+  {
+   "fact": "Series ids keep their old form without an account, so series links that clients already hold still resolve.",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 44
+  },
+  {
+   "fact": "A track change on a playlist writes back the stored metadata instead of the user's filtered copy, so folders of hidden accounts are kept.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2754
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found, and both points from the previous review are fixed. The PR conflicts with its base branch and the base's current API_SCHEMA_VERSION was not available to compare, so check that 154 is still right when resolving the conflicts.",
+ "request_id": "server-9718-issue-8307780519",
+ "seconds": 195.065299638,
+ "credits": 143.47142
+}
