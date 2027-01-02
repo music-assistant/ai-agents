@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c0424b690b4f085da9e16d9aa37f014f1e76b92f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 661,
+   "explanation": "The description says an existing date is never replaced, but a manual Refresh in which every source responds writes fresh values over stored ones (`_apply_fresh_values` in enrichment.py, line 535). If a track's stored date is no longer supplied by any of its music sources, for example because the file it came from is gone, the MusicBrainz date replaces it.",
+   "fix": "Correct the description: a background refresh only fills a missing date, while a manual Refresh can replace a stored date that no higher-priority source supplies."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Sources are sorted by rank and the first value wins, so a date from a local file or music service in the same refresh beats the MusicBrainz date, which ranks as online metadata.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 500
+  },
+  {
+   "fact": "Without a forced refresh, only a local metadata provider's values may overwrite stored ones, so a background refresh does not replace a stored date with the MusicBrainz one.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 535
+  },
+  {
+   "fact": "MusicBrainz does not declare the LYRICS feature, so the other caller of get_track_metadata, the lyrics lookup in the metadata controller, skips it and is unaffected by the new return value.",
+   "file": "music_assistant/providers/musicbrainz/constants.py",
+   "line": 21
+  },
+  {
+   "fact": "The date comes from the recording lookup already made for genres, so the change adds no MusicBrainz request.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 654
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small, adds no requests and fills missing track dates as intended. One minor point: the description's claim that an existing date is never replaced does not hold for a manual Refresh.",
+ "request_id": "server-9512-push-c0424b690b4f",
+ "seconds": 65.79905347800002,
+ "credits": 77.82266
+}
