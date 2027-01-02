@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4302724e409ccbcc5de17f47b55641e4334fadbe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/details/MediaRowList.vue",
+   "line": 38,
+   "explanation": "With a mouse, pressing play again on a loading album under \"Appears on\" or \"Other versions\" opens that album: the spinner (z-[3], takes clicks) covers the disabled play button, so the press bubbles to the row's onItemClick. ArtistTopTracksRow and TrackTableRow have the same overlay and do this when clicking a track is set to open it.",
+   "fix": "Put pointer-events-none on the root of ArtworkSpinner, so the disabled play button under it swallows the press."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": 330,
+   "explanation": "On touch screens, tapping play again on a loading album or playlist row opens its page instead of doing nothing. The shared Button has disabled:pointer-events-none, so the tap falls through to the row's onClick, which navigates for items whose click action is to open.",
+   "fix": "Don't disable the button while the item is starting, since handlePlayBtnClick already ignores the repeat; use aria-disabled and dimmed styling instead."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 70,
+   "explanation": "For a track in an album or playlist, the item is only marked as starting after readClickSetting returns. On a slow connection a quick second press passes the check on line 60 too, so two play requests are sent and the track starts over.",
+   "fix": "Mark the item as starting before reading the setting, and clear the mark when the play request is done."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ArtworkSpinner.vue",
+   "line": null,
+   "explanation": "The PR changes the UI on covers, rows and play buttons, but its description has no before and after screenshots or video, which the repository's CLAUDE.md asks for.",
+   "fix": "Add screenshots or a short video of the loading state, including at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The queue-wide play_action_in_progress check is still used by the play/pause command, so removing it from lists and Next/Previous leaves the main play button's loading state unchanged.",
+   "file": "src/composables/usePlayPauseCommand.ts",
+   "line": 66
+  },
+  {
+   "fact": "Player cards read the queue-wide flag through usePlayActionInProgress directly, so dropping it from useMediaPlayState does not affect them.",
+   "file": "src/components/PlayerCard.vue",
+   "line": 374
+  },
+  {
+   "fact": "useMediaPlayState now returns only connected; its three callers, all statistics components, read nothing else, and no disablePlayButton use is left in the repository.",
+   "file": "src/composables/useMediaPlayState.ts",
+   "line": 9
+  },
+  {
+   "fact": "playMediaFrom sends the same parent uri, start_item and sort options as the playMedia calls it replaces, so what the server receives is unchanged.",
+   "file": "src/helpers/play_media.ts",
+   "line": 47
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: pressing play again on a loading item can open its page, with a mouse in the detail rows and on touch in list rows. Two minor points: a short gap before a track is marked as starting, and missing screenshots.",
+ "request_id": "frontend-3920-issue-8306998034",
+ "seconds": 108.193883557,
+ "credits": 97.38438
+}
