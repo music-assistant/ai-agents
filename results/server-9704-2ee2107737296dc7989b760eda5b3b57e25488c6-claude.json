@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2ee2107737296dc7989b760eda5b3b57e25488c6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1842,
+   "explanation": "A worker that connects while a scan runs gets no scan of its own, and the running scan only covers the providers it started with. On a server that cannot run Smart Fades or Sonic Analysis, a nightly scan doing only Loudness therefore never picks them up when the worker connects at 01:00, and nothing starts afterwards, so they wait until the next night or a reconnect.",
+   "fix": "Remember that a worker connected during the scan and start the worker scan when the lock is released, or add the newly runnable providers to the running scan."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 505,
+   "explanation": "The callback only fires when the worker was not connected yet, so a provider that loads later on a connected worker triggers no scan. If Smart Fades is ready first and the first Sonic Analysis load (a download of about 690 MB) takes longer than the 30 second settle time, the scan starts without Sonic Analysis and its tracks wait for the nightly scan or a reconnect.",
+   "fix": "Also call the callback when a new link lists a provider or version the worker did not run before, and make sure a scan that is already running does not swallow it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1980,
+   "explanation": "The scan reserves every link as soon as it is free, for up to four hours and also in the daytime after a worker connects, so a track that starts playing rarely finds an idle one. On a server that cannot analyze itself, start_analysis() then declines the played track, and a streaming track is never covered by the scan, so it gets no Smart Fades or Sonic Analysis from that play.",
+   "fix": "Give played tracks priority over the scan, for example by keeping one link free while a player streams when the worker has more than one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1944,
+   "explanation": "The new private scan methods, such as _scan_on_server, _scan_on_workers, _scan_track, _scan_track_on_link and _get_scan_offer, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten these docstrings to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "start_analysis() is only defined on the base class and no provider in the repository overrides it, so the new on_worker_only keyword the controller always passes reaches every provider safely.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 301
+  },
+  {
+   "fact": "on_worker_only defaults to False and the controller only sets it for domains in on_worker, which is empty for playback, radio and live source sessions, so those still fall back to the server.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2474
+  },
+  {
+   "fact": "Without a connected worker that runs a provider, the scan selects only providers with analyses_locally, which is the earlier behavior.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1871
+  },
+  {
+   "fact": "release() only frees a link that no provider joined and that is still open, so releasing after a scanned track cannot take a link away from a running session.",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 455
+  }
+ ],
+ "unread": [],
+ "summary": "Three problems and one minor point: providers that become available during a scan or after the worker connected can miss their scan, and the scan can take every worker link from tracks that play.",
+ "request_id": "server-9704-issue-8295488578",
+ "seconds": 247.906991072,
+ "credits": 153.7914
+}
