@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ac9a30280afebeab0fa9389f9e81a54ba03ff6aa",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 238,
+   "explanation": "The length check discards a book's own known sequence when its parent sequences are omitted. In a nested series mixing books with and without parent positions, this pushes numbered books with unknown parent positions behind later books; use entry.sequence directly at the leaf and check parent positions independently."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 190,
+   "explanation": "An item belonging to several descendants of the same subfolder is appended once per matching entry, and every recursive call processes all those copies again. Deduplicate each subfolder's items before recursing to avoid multiplicative work at every shared path level."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1095,
+   "explanation": "The new recursive ordering and sorting process every descendant synchronously on the event loop, even for a paginated request. Move the ordering work to asyncio.to_thread or make traversal cooperative so large collections cannot stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1073,
+   "explanation": "Flattening the fetched collection can introduce duplicate books when several subseries contain the same book, causing repeated resume-position requests for finished books even when the original collapsed listing contained each book once. Deduplicate by item ID in playback order, as _next_unplayed_book already does."
+  }
+ ],
+ "request_id": "server-9719-push-ac9a30280afe",
+ "seconds": 29.240687214999994,
+ "credits": 143.95512
+}
