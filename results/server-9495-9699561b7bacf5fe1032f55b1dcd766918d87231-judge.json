@@ -6,25 +6,25 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on an earlier head and waived by a maintainer: it only matters when the provider unloads while a refresh is pending or running. The unload code hasn't changed in a way that affects this, so that decision stands.",
+    "reason": "Already decided: a maintainer waived cancelling pending podcast refreshes on unload, because it only matters when the provider is unloaded while one is pending or running. The unload code has not changed since.",
     "file": "music_assistant/providers/recommendations/__init__.py",
-    "line": 135
+    "line": 137
    },
    {
     "ids": [
-     "A2",
+     "B2",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "run_task does return early while the refresh is running, but the refresh reads episodes straight from the provider, so only a podcast or episode that appears during that run can be missed. The last run is recorded at its start, so the next sync completion event triggers a new refresh, as does the 6-hour schedule. The effect is a delay, not a lost episode, and a maintainer already chose to leave it.",
-    "file": "music_assistant/controllers/tasks/controller.py",
-    "line": 708
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on the PR and decided by a maintainer. The task controller does ignore a run request while the task is running, but this needs a podcast sync to finish during a refresh, and the next podcast sync or the 6-hour schedule picks the episodes up.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 446
    },
    {
     "ids": [
@@ -32,7 +32,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The stored row has about one entry per podcast mapping, so the scan is a cheap in-memory pass next to the provider request made for each podcast, and the loop yields after every podcast. A maintainer already decided to leave it.",
+    "reason": "Already raised on the PR and decided by a maintainer. The row holds about one entry per podcast mapping, so the scan is small next to the provider request made for each podcast, and the refresh yields after every podcast.",
     "file": "music_assistant/providers/recommendations/__init__.py",
     "line": 475
    },
@@ -42,21 +42,26 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The short comment gives the reason for the sleep and is the same wording used next to this call throughout the codebase, for example in the podcasts and playlists controllers.",
+    "reason": "The short comment is the wording used for the same yield across the server, for example in the podcasts and playlists controllers, and it says why the sleep is there.",
     "file": "music_assistant/providers/recommendations/__init__.py",
     "line": 433
    }
   ],
   "spec": [
    {
-    "requirement": "Send a server event when a podcast in the library gets a new episode, using the existing `recommendations_updated` provider event with `row: latest_episodes`.",
+    "requirement": "The server sends an event when a podcast in the library gets a new episode, so Home Assistant automations and notifications can react.",
     "status": "met",
-    "evidence": "music_assistant/providers/recommendations/__init__.py:510; covered by test_event_only_when_a_latest_episode_changed in tests/providers/recommendations/test_latest_episodes.py"
+    "evidence": "music_assistant/providers/recommendations/__init__.py:510 signals when the row has other episodes; covered by test_event_only_when_a_latest_episode_changed and test_changed_podcast_is_read_right_away"
+   },
+   {
+    "requirement": "The latest-episodes row sends the existing `recommendations_updated` provider event with `row: latest_episodes`.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:511; test_event_only_when_a_latest_episode_changed checks the literal event and row names"
    }
   ],
   "human_points": [
    {
-    "point": "The event only says that the row changed, so a listener can't tell a new episode from a library change; send a separate event for a new episode.",
+    "point": "The event only says that the row changed, so a listener can't tell a new episode from a changed podcast library.",
     "raised_by": [
      "review-5066589171"
     ],
@@ -71,13 +76,12 @@
      "review-5066589179"
     ],
     "settled_by": [
-     "review-5066706316",
-     "review-5066719397"
+     "review-5066706316"
     ],
     "status": "waived"
    },
    {
-    "point": "Read the podcast library with `collect_cooperatively` so other tasks can run.",
+    "point": "Read the podcast library without holding up other tasks.",
     "raised_by": [
      "review-5066589184"
     ],
@@ -105,7 +109,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good. The faster refreshes and the notification clients receive when the latest podcast episodes change meet the requirements of music-assistant/backlog#703.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the requirements of music-assistant/backlog#703. Clients can now find out about new podcast episodes sooner.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -115,13 +119,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers all of music-assistant/backlog#703: the `recommendations_updated` event with `row: latest_episodes` when the latest podcast episodes change, plus faster refreshes of that row.",
+    "covers": "Covers the whole item: the server sends `recommendations_updated` with `row: latest_episodes` when the latest podcast episodes change, and finds new episodes sooner.",
     "draft": null
    }
   },
-  "summary": "No changes are needed and the linked backlog item is met. The remaining points are minor, or were already settled by a maintainer."
+  "summary": "No changes needed: the backlog item is met, and the remaining findings were already decided by a maintainer or don't hold."
  },
- "request_id": "server-9495-push-9699561b7bac",
- "seconds": 51.46469691599998,
- "credits": 44.1283
+ "request_id": "server-9495-refresh-9699561b7bac-2701021206",
+ "seconds": 42.94769708200002,
+ "credits": 41.27246
 }
