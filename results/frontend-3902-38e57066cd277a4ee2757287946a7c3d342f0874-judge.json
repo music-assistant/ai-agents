@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "38e57066cd277a4ee2757287946a7c3d342f0874",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The entries do keep the disabled value from when the menu was built, so picking a player under Play on does not enable them. But that is existing behavior of the shared play menu, which every play button already uses without a player, and this PR does not change it. Once a player is picked, pressing the version's play button again plays it directly.",
+    "file": "src/layouts/default/ItemContextMenu.vue",
+    "line": 1943
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Two versions on the same source do get the same button label, but it follows the existing More options label in the same row. The surround badge is readable text just before the button, so a stereo and a surround version can still be told apart. A more specific label is a nice-to-have.",
+    "file": "src/components/ProviderDetails.vue",
+    "line": 103
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Each row in Source details of a track or album gets a play button with the tooltip Play this version.",
+    "status": "met",
+    "evidence": "src/components/ProviderDetails.vue:99-117; tests in tests/components/ProviderDetails.test.ts"
+   },
+   {
+    "requirement": "The play button takes the place of the preview button, which goes away or moves into a menu.",
+    "status": "met",
+    "evidence": "The sample button and its code are gone; src/components/ProviderDetails.vue:99 holds the new button"
+   },
+   {
+    "requirement": "That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now.",
+    "status": "met",
+    "evidence": "Frontend part: src/helpers/media_item_actions.ts:117 sends the version's uri with pin_source, and the play menu passes it on too (src/layouts/default/ItemContextMenu.vue:613); tests/helpers/playVersion.test.ts. Keeping the queue on that version and the fallback belong to the linked server PR."
+   },
+   {
+    "requirement": "The rows show the channels next to the quality, so a surround version is recognisable.",
+    "status": "met",
+    "evidence": "src/components/ProviderDetails.vue:77-83; the speaker layout tests in tests/components/ProviderDetails.test.ts"
+   },
+   {
+    "requirement": "Every other play keeps the automatic choice.",
+    "status": "met",
+    "evidence": "pinSource defaults to false in src/layouts/default/ItemContextMenu.vue:581 and 1895; the pin_source passthrough test in tests/plugins/api/playMedia.test.ts"
+   },
+   {
+    "requirement": "Task, server: a play command takes the version to play and keeps the queue items on it.",
+    "status": "not-applicable",
+    "evidence": "Server work, in the linked backend PR music-assistant/server#9713"
+   },
+   {
+    "requirement": "Task, frontend: the play button per row, channels in the quality label.",
+    "status": "met",
+    "evidence": "src/components/ProviderDetails.vue:60-62 and 77-117"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and covers the frontend requirements for backlog#606. Playing a specific version leaves the automatic choice intact everywhere else.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend part of backlog#606: a Play this version button on each source row of a track or album, and the speaker layout shown for surround versions. The server part is in server#9713.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; both findings are minor. The frontend part of the spec is met, and the server part is in the linked backend PR."
+ },
+ "request_id": "frontend-3902-issue-8297748354",
+ "seconds": 40.81836679400001,
+ "credits": 44.91864
+}
