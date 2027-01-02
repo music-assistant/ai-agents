@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8c85a748d07bc15ad3f96612ebc54c16df15e12d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "web/src/components/wizard/SetupWizard.vue",
+   "line": 74,
+   "explanation": "Next remains enabled while card profile changes, volume-limit saves and stereo splits are pending. Advancing unmounts the component responsible for displaying any failure, so users can finish setup with unsaved settings or select an output before the routing change completes."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/components/audio/VolumeControl.vue",
+   "line": 41,
+   "explanation": "If a write is in flight and a newer slider adjustment is still debounced when the component unmounts, save() returns because busy is true. The cleared timer remains truthy, so the in-flight write's completion also skips the retry and the final adjustment is lost."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/components/audio/CardSettings.vue",
+   "line": 26,
+   "explanation": "Boot mute is editable in Basic Mode without explaining that it will not take effect. The manager's apply_saved_settings() returns immediately outside Advanced Mode, so a successful save can leave users expecting an output to be muted at startup when it will not be."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/components/audio/VolumeControl.vue",
+   "line": 12,
+   "explanation": "The saved value is cleared only when the incoming numeric value changes. If a refresh reports the same live volume as before the write, the optimistic value continues to override the manager's actual volume, even after a manual refresh."
+  }
+ ],
+ "request_id": "local-audio-addon-81-issue-8294830212",
+ "seconds": 30.067374502999996,
+ "credits": 51.89676
+}
