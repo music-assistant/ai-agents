@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "33f5199c4deadd81892c1a58e7ac41e64c767fbf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3402,
+   "explanation": "When a pick on Kitchen takes the only stream slot of a paused Den, `take_over_stream_slot` runs Den's `_handle_stop` in Kitchen's task (stream_slots.py line 323), and this line adds Den to Kitchen's play action for good. If the user then stops Den or picks a track on it while Kitchen still loads, `_drop_waiting_starts` marks Kitchen's action as given way, so `_loading_start` raises `StartDropped` at line 3353 and Kitchen's track never plays, without an error.",
+   "fix": "Don't add the player of a nested stop to the running action, for example by only adding players for actions that start playback, or remove it again when the nested block ends. Add a test that stops or plays the other player after its slot was taken over, while the new track still loads."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "play_index only drops a loading start for a command of its own: playback the server continues by itself and calls nested in another play action, such as a resume, still wait as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1659
+  },
+  {
+   "fact": "The queue's _handle_play_media, which can now raise StartDropped, is only called from play_media, which suppresses that error, so no provider or API caller sees it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1063
+  },
+  {
+   "fact": "_play_index catches StartDropped itself, so its other callers (seek, a next or previous, play_index) end without an error when their load is dropped.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4126
+  },
+  {
+   "fact": "A live source is resolved before the default queue option is looked up, so the plugins that call play_media with only a source uri still reach select_source.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1079
+  },
+  {
+   "fact": "A stop from a task that already holds the player's lock, such as the one after repeated source failures, drops no waiting commands, because those arrived after it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3390
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: after a pick takes over another player's stream slot, a command on that other player can silently cancel the pick while it still loads.",
+ "request_id": "server-9709-issue-8300406142",
+ "seconds": 308.67711818400005,
+ "credits": 207.77752
+}
