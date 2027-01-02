@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "308872c586d94b51073d046c631dd38f2a095ea3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The checksum is stored before the request, and nothing resets it when api_request raises on an error answer, timeout or connection error. Repeat callbacks for the same track are normal (the palette resolves later, and play_media now sets its own timer), and before this change they would have sent it again. Now they return early, so the display stays on \"Music Assistant\" until the track, its metadata or the stream changes. It needs a failed request and only affects the display, so it is not critical.",
+    "file": "music_assistant/providers/alexa/__init__.py",
+    "line": 519
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The artist is now None at the start of a continuous stream, so the fallback sends \"Flow Mode\". The first poll that finds the Roku playing replaces it with the real track, so it is brief and cosmetic.",
+    "file": "music_assistant/providers/roku_media_assistant/player.py",
+    "line": 196
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private test helper has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. Style only.",
+    "file": "tests/scenarios/test_music_quiz_display.py",
+    "line": 48
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The continuous stream fix works as intended, with one issue to address on Alexa.\n\n**Requested changes**\n\n1. [PROBLEM] If a track update fails, an Echo can keep showing \u201cMusic Assistant\u201d for the rest of that track (see the comment on `music_assistant/providers/alexa/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/alexa/__init__.py",
+    "line": 519,
+    "body": "[PROBLEM] If the upload fails or times out, Music Assistant still treats the track details as sent and skips later attempts for the same track on this stream. That can leave the Echo showing \u201cMusic Assistant\u201d until the next track. Keep recording the checksum before the upload to prevent duplicates, but on failure clear `_last_meta_checksum` only if it still matches this upload, then let the error propagate.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Google Cast or Amazon Echo speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a failed Alexa metadata upload is recorded as sent, so the track is not sent again. Two minor points are left out of the review, and a test on a real device is still needed."
+ },
+ "request_id": "server-9702-issue-8295356941",
+ "seconds": 46.861088318999975,
+ "credits": 51.15584
+}
