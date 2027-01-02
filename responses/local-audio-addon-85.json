@@ -59,5 +59,112 @@
    "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"
   ],
   "backport_applies": null
+ },
+ {
+  "request_id": "local-audio-addon-85-issue-8296813035",
+  "attempt": 1,
+  "time": "2027-01-02T02:48:36Z",
+  "talk_at": "2027-01-02T02:45:21Z",
+  "action": "review",
+  "requested_by": "chrisuthe",
+  "head_sha": "62770d00aafdb2f37477a1821608266e99d00649",
+  "comments": [
+   "issue-8296813035"
+  ],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "62770d00aafdb2f37477a1821608266e99d00649",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] manager/src/triggers/engine.cpp:121: Board::set catches any failed write, logs nothing and resets the driver. refresh() then skips the whole board until a reconnect, re-enable or restart, so one failed webhook or relay write can leave an amplifier on. Already raised on this commit.",
+   "[critical] local_audio/apparmor.txt:68: The manager runs in the outer profile, which allows only inet, inet6 and unix sockets, while udev-backed libusb opens a netlink socket during init. Scan::ftdi() returns no board when ftdi_new() fails, which hides the cause. This comes from reading the code, no",
+   "[problem] manager/src/triggers/engine.cpp:175: The service is killed after 2000 ms, while one webhook can block for 3000 ms and boards are switched one after another once the players have stopped. Already raised on this commit as a problem, and that severity stands.",
+   "[problem] manager/src/triggers/engine.cpp:142: Requesting the GPIO lines drives them all inactive, but with NoChange connect() leaves each channel's power value as it was, so an active channel isn't switched back on. It needs a reconnect with a non-default setting, so it stays a problem, as already",
+   "[problem] manager/src/triggers/hardware.cpp:348: Discovery and adding any hardware board open every CH340 port, set it to 9600 baud and write probe bytes, and flock only stops programs that take the same lock. It happens only on a user action and the port settings are restored afterwards. Already ra",
+   "[problem] manager/src/triggers/hardware.cpp:117: The board is opened in BITMODE_SYNCBB and set() writes a byte without ever reading the returned one, so the receive buffer can fill up. The effect still needs confirming on a real board. Already raised on this commit.",
+   "[problem] manager/src/advanced.cpp:206: Engine::start() throws on an invalid triggers.yaml, which leaves triggers_ready_ false and the page on its loading text. On the late-PulseAudio path it also leaves reconcile() before waiting players are launched. Already raised on this commit.",
+   "[problem] manager/src/triggers/engine.cpp:337: The engine returns 503 without an error text, and the web client then shows its PulseAudio message for a failed relay or webhook. Already raised on this commit as a problem, and that severity stands.",
+   "[problem] manager/src/advanced.cpp:257: Nothing tells the relay engine when a player process exits or its status query fails; on_status runs only after a successful query. A player that restarts normally corrects this within its restart delay, so the amplifier stays on only when the player can't rec",
+   "[problem] manager/src/triggers/engine.cpp:310: Saving a virtual board replaces its driver but keeps each channel's power value. update() then sees no change, so the old off webhook and the new on webhook are never called for a channel that is already on."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": false
+  },
+  "open_points": [
+   {
+    "point": "One failed relay command or webhook disconnects the whole board until someone reconnects it.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "The outer AppArmor profile doesn't allow the netlink socket libusb needs, which can hide FTDI boards on Home Assistant OS.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "A slow webhook can use up the shutdown time before other boards get their shutdown commands.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Reconnecting a GPIO board with No change selected leaves the remembered relay state out of step with the hardware.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Discovering or adding a board sends test data to unrelated CH340 serial devices.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Bytes returned in FTDI synchronous bitbang mode are never read, so relays can stop switching.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "An invalid triggers.yaml leaves the Triggers page loading and can stop waiting players from starting.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "A failed relay or webhook test is reported as a PulseAudio outage.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
