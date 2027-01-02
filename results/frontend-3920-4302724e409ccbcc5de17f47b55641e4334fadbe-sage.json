@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4302724e409ccbcc5de17f47b55641e4334fadbe",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/details/MediaRowList.vue",
+   "line": 38,
+   "explanation": "The spinner overlay (`absolute inset-0 z-[3]`) sits above the hover `RowPlayButton`, which has no z-index, and it still takes pointer events. A second press on a starting item therefore hits the spinner, bubbles to the row's `onItemClick` and opens the detail page instead of doing nothing; add `pointer-events-none` as `EditorialHeroCard` does.",
+   "principle": "Keep new UI consistent with equivalent existing views, including interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/track-table/TrackTableRow.vue",
+   "line": 80,
+   "explanation": "The new `ArtworkSpinner` (z-[3]) covers the hover play button and takes its clicks. Pressing play again on a loading track, or double-clicking it, bubbles to the row's `onClick` and opens the track page, although the PR says a repeated press does nothing; let the pointer through with `pointer-events-none`.",
+   "principle": "Keep new UI consistent with equivalent existing views, including interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/artist/ArtistTopTracksRow.vue",
+   "line": 61,
+   "explanation": "The spinner now also shows while a track is starting, and it lies above the overlay `RowPlayButton` while still taking pointer events. A second press on the play button reaches `onTrackClick` on the row and navigates to the track instead of being ignored; add `pointer-events-none`.",
+   "principle": "Keep new UI consistent with equivalent existing views, including interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/ListviewItem.vue",
+   "line": 330,
+   "explanation": "On touch screens the shared `Button` gets `disabled:pointer-events-none`, so a second tap on the play button of a starting item falls through to the row's `onClick` and opens the detail page. `handlePlayBtnClick` already ignores repeated presses, so keep the button enabled while the item is starting, or catch the tap around it.",
+   "principle": "Keep new UI consistent with equivalent existing views, including interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ArtworkSpinner.vue",
+   "line": null,
+   "explanation": "The PR adds visible progress states to covers, list rows, album tracks and the large play button, but its description has no screenshots or video of the result.",
+   "principle": "Include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  }
+ ],
+ "request_id": "frontend-3920-issue-8306998034",
+ "seconds": 98.67938798299998,
+ "credits": 99.13046
+}
