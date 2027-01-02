@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b07d9564b1b1fc4075c79c888d8f3ed65caf75d6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1927,
+   "explanation": "When a worker connects during a server-only scan, tracks are moved to `for_workers`, but no worker lane starts until every server lane finishes. A large backlog of server-only tracks can leave the worker idle for the entire remaining scan budget; start the worker lane as soon as eligible tracks are queued."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1992,
+   "explanation": "The reservation wait observes neither the scan deadline nor a pending nightly takeover. If all matching links are occupied by playback, the worker scan can hold the scan lock long after it should stop, delaying even nightly work that needs no worker."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2049,
+   "explanation": "With workers supporting different providers, `reserve()` takes a link matching any missing provider, but this marks every remotely supported provider as worker-only. Providers unsupported by the reserved link consequently decline the track without being requeued, leaving their analysis missing even when another connected worker is available."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1992,
+   "explanation": "Waiting synchronously for the next candidate's matching link blocks dispatch of every subsequent candidate, including tracks that other idle workers can analyze. Dispatch eligible tracks independently so a busy worker does not stall workers with different capabilities."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1957,
+   "explanation": "The new private scan helpers use multiline docstrings with parameter lists, contrary to the review guidelines. Keep their docstrings to a single line describing their purpose."
+  }
+ ],
+ "request_id": "server-9704-issue-8296363139",
+ "seconds": 29.721489409,
+ "credits": 521.22004
+}
