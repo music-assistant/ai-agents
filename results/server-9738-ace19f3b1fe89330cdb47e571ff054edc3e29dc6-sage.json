@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ace19f3b1fe89330cdb47e571ff054edc3e29dc6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1193,
+   "explanation": "When a position lookup fails (`_fetch_last_positions` logs the error and breaks), every newly finished episode without an answer is stored as finished at the current time. The episode list never rechecks known finished episodes, so that made-up time becomes permanent: it can override older real Music Assistant progress, and an earlier second listen in the app counts as finished. Only remember the finish when the lookup was answered, and add a test for a failed batch.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 762,
+   "explanation": "`get_podcast_episode` now runs on every episode start, but calls `_call_api` without `use_cache=True`, so the catalogue details are requested again each time although `_call_api` has just written that same response to the cache. This response carries no listening progress, so it can be served from the cache while only the last position is fetched live.",
+   "principle": "Route external API lookups through MA's cache with a per-method TTL, and do not re-fetch what the cache already holds.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+  }
+ ],
+ "request_id": "server-9738-issue-8309798144",
+ "seconds": 115.468814975,
+ "credits": 110.16592
+}
