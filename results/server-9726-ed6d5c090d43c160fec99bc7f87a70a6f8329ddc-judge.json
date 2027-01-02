@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring, while the review guidelines ask for one line on private methods. It is style only and has no effect on behaviour.",
+    "reason": "The new private helper has a docstring of several lines, while the team's review guidelines ask for one line on private methods. It is a style point only and doesn't affect behaviour.",
     "file": "music_assistant/controllers/config/flows.py",
     "line": 622
    }
@@ -19,68 +19,74 @@
    {
     "requirement": "Opened through the External URL: the sign-in returns to the External URL.",
     "status": "met",
-    "evidence": "music_assistant/controllers/config/flows.py:650 uses get_auth_callback_base, which returns the External URL when the request host matches it; covered by the \"external\" case of test_callback_follows_the_connection_of_the_user in tests/controllers/config/test_setup_flows.py"
+    "evidence": "music_assistant/controllers/config/flows.py:650 and music_assistant/models/setup_flow.py:231; covered by the 'external' case of test_callback_follows_the_connection_of_the_user in tests/controllers/config/test_setup_flows.py"
    },
    {
     "requirement": "Over remote access: the sign-in returns to a page on app.music-assistant.io, which connects to the server itself and delivers the result, also when the sign-in opens in another browser than the app.",
     "status": "met",
-    "evidence": "music_assistant/models/setup_flow.py:230 builds the page address with the Remote ID and flow id; covered by the \"remote-access\" cases of test_callback_follows_the_connection_of_the_user. The page itself is in music-assistant/app.music-assistant.io#7, which the description says is live."
+    "evidence": "Server side: music_assistant/controllers/config/flows.py:643 and music_assistant/models/setup_flow.py:230; covered by the 'remote-access' cases of test_callback_follows_the_connection_of_the_user. The page itself is in music-assistant/app.music-assistant.io#7, which the description says is live."
    },
    {
-    "requirement": "That page asks whether you started the sign-in yourself before it sends anything, and shows the Remote ID of the server.",
+    "requirement": "The page asks whether you started the sign-in yourself before it sends anything, and shows the Remote ID of the server.",
     "status": "not-applicable",
-    "evidence": "The page is in another repository (music-assistant/app.music-assistant.io#7), which the description says is live. This PR only passes it the Remote ID and flow id."
+    "evidence": "The page is built in music-assistant/app.music-assistant.io#7, not in this repository. This PR passes the Remote ID to it (music_assistant/models/setup_flow.py:230)."
    },
    {
     "requirement": "At home nothing changes.",
     "status": "met",
-    "evidence": "music_assistant/models/setup_flow.py:211 falls back to the Internal URL; covered by the \"home\" and \"home-assistant-at-home\" cases of test_callback_follows_the_connection_of_the_user"
+    "evidence": "music_assistant/models/setup_flow.py:211 falls back to the Internal URL; covered by the 'home' and 'home-assistant-at-home' cases of test_callback_follows_the_connection_of_the_user"
    },
    {
     "requirement": "The address registered with each service does not change, so users' own Spotify, Google, Microsoft and Yoto apps keep working.",
     "status": "met",
-    "evidence": "music_assistant/helpers/oauth.py:33 still returns the fixed hosted callback address; only the state value carries the new return address"
+    "evidence": "music_assistant/helpers/oauth.py:33 still returns the fixed hosted callback page; only the address carried in the state differs"
    },
    {
     "requirement": "From the Home Assistant sidebar, with Home Assistant opened on an internet address: the same page while remote access is on, otherwise the External URL if there is one.",
     "status": "met",
-    "evidence": "music_assistant/controllers/config/flows.py:646; covered by the three \"home-assistant-away\" cases of test_callback_follows_the_connection_of_the_user"
+    "evidence": "music_assistant/controllers/config/flows.py:646; covered by the 'home-assistant-away' cases of test_callback_follows_the_connection_of_the_user"
    },
    {
     "requirement": "Apple Music and Alexa use a sign-in page on the server itself, so away from home they still need an External URL.",
     "status": "met",
-    "evidence": "music_assistant/providers/apple_music/setup_flow.py:189 and music_assistant/providers/alexa/setup_flow.py:124 use server_url; covered by tests/providers/apple_music/test_setup_flow.py and tests/providers/alexa/test_setup_flow.py"
-   },
-   {
-    "requirement": "A new Spotify setup still needs the Spotify app on a device at home to pair the playback after the sign-in.",
-    "status": "met",
-    "evidence": "The PR does not change music_assistant/providers/spotify/setup_flow.py, and the description states the same limit"
+    "evidence": "music_assistant/providers/apple_music/setup_flow.py:207 and music_assistant/providers/alexa/setup_flow.py:124 use server_url; covered by tests/providers/apple_music/test_setup_flow.py and tests/providers/alexa/test_setup_flow.py"
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The change needs a test on real hardware that the author hasn't confirmed. The maintainer waived it: the only player provider change is the address of the Amazon sign-in page in the Alexa setup.",
+    "raised_by": [
+     "issue-8306594500"
+    ],
+    "settled_by": [
+     "issue-8307078479"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the server-side requirements for music-assistant/backlog#787. We have no changes to request, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and covers the server side of music-assistant/backlog#787. No changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": false,
-   "device": "Amazon Echo speaker",
+   "author_says_untested": true,
+   "device": "Amazon Echo",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of backlog#787: a provider sign-in returns to the External URL, or to the app.music-assistant.io page over Remote Access and from Home Assistant opened on an internet address. At home nothing changes.",
+    "covers": "The server side of music-assistant/backlog#787: provider sign-ins return to the External URL, the app.music-assistant.io page or the Internal URL, depending on how the user is connected.",
     "draft": null
    }
   },
-  "summary": "No requested changes; the server side of the spec is met. The only finding is a minor docstring style point, and no test of the Alexa change on a real device is confirmed."
+  "summary": "No changes are needed and the server side of the spec is met; the only finding is a minor docstring style point. No device test is confirmed, and the maintainer waived it."
  },
- "request_id": "server-9726-issue-8306465276",
- "seconds": 44.64960615300001,
- "credits": 41.8994
+ "request_id": "server-9726-refresh-ed6d5c090d43-2701021242",
+ "seconds": 54.53384501299999,
+ "credits": 43.74802
 }
