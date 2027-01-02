@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "37ff97bdb38b00e53bf34797ad8576acf1b83265",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and declined by the maintainer: the switch only adds items, so it can't empty the row, and the dot marks rows that hide something. The code matches that: the option is only an extra flag on the request.",
+    "file": "src/components/HomeWidgetRows.vue",
+    "line": 675
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A failed save isn't silent: the API's global handler shows an error toast, because this call doesn't suppress it, and the preference is rolled back. On success the switch and the refetched row show the result, as with the existing hide-played and source filters.",
+    "file": "src/plugins/api/index.ts",
+    "line": 4080
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment only repeats what the name rowToggles and its short body already say.",
+    "file": "src/components/HomeWidgetRows.vue",
+    "line": 631
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The in-progress row can also show the next book of a series.",
+    "status": "met",
+    "evidence": "The switch is offered when the server marks the row as supporting it (src/components/HomeWidgetRows.vue:641), and the option is sent with the row's request (src/plugins/api/index.ts:2239)."
+   },
+   {
+    "requirement": "The next book is the first unfinished one after the book finished last, when none is in progress.",
+    "status": "not-applicable",
+    "evidence": "The server selects the book, in the linked music-assistant/server#9494. This PR only covers the frontend switch."
+   },
+   {
+    "requirement": "Off by default.",
+    "status": "met",
+    "evidence": "Only a saved value of true turns it on (src/components/discover/utils/rowNextInCollection.ts:41), covered by the test \"is off until the user turns it on\" in src/components/discover/utils/rowNextInCollection.test.ts."
+   },
+   {
+    "requirement": "Switched on per user.",
+    "status": "met",
+    "evidence": "The choice is saved in the signed-in user's preferences (src/components/discover/utils/rowNextInCollection.ts:21)."
+   },
+   {
+    "requirement": "There is no separate row.",
+    "status": "met",
+    "evidence": "The PR adds a switch to the existing row's filter menu and no new row (src/components/HomeWidgetRows.vue:641)."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Make supports_include_next_in_collection a required boolean and remove the older-server comment and test case.",
+    "raised_by": [
+     "pullreview-6521623521",
+     "review-5066580353"
+    ],
+    "settled_by": [
+     "review-5066666129",
+     "review-5066692183"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and meets the frontend requirements for music-assistant/backlog#697. The earlier request is now addressed: the field is a required boolean, and the comment and test for older servers are gone.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend part of music-assistant/backlog#697: a per-user switch, off by default, that adds the next book of a series to the \"In progress\" row.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the frontend part of the spec is met and the earlier requested change is fixed. Only one minor comment nit remains."
+ },
+ "request_id": "frontend-3814-push-37ff97bdb38b",
+ "seconds": 47.919050975999994,
+ "credits": 44.91886
+}
