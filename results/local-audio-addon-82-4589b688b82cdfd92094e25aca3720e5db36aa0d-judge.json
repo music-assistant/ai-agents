@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "socket() returns basic.sock for the promoted player, while the READMEs, the app_config mapping and container-healthcheck all use control.sock. Companion apps lose the documented control channel after promotion.",
+    "reason": "Already decided on this head, and the code still shows it: socket() gives the promoted player basic.sock, while the health check and the documented commands use control.sock.",
     "file": "manager/src/instances.cpp",
     "line": 194
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "render() erases the configured pairing-token-endpoint and adds one on 172.30.32.1 for every unpaired player. This overrides local_pairing: false and local_pairing_port, and skips the run script's check that the host has that address.",
+    "reason": "Already decided on this head, and the code still shows it: render() erases the configured pairing-token-endpoint and adds one on 172.30.32.1 for every unpaired player, even when local pairing is off.",
     "file": "manager/src/instances.cpp",
     "line": 245
    },
@@ -32,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "After load() throws, active_ stays true, items_ is empty and busy_ is released. The next POST /api/players saves only the new player over players.yaml. Hooks can only be set by editing that file by hand, so an invalid entry is plausible.",
+    "reason": "Already decided on this head, and the code still shows it: a failed load leaves Advanced Mode active with an empty list and releases busy_, so the next create saves over players.yaml.",
     "file": "manager/src/advanced.cpp",
     "line": 67
    },
@@ -44,7 +44,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "An old marker file still counts as Advanced Mode, but a missing players.yaml loads as an empty list and Basic is no longer started, so nothing plays. It is not critical because no earlier code in the repository writes that marker; it had to be created by hand.",
+    "reason": "Already decided on this head as a problem, and the code still shows it: an old marker file counts as Advanced Mode, a missing players.yaml is skipped, and the Basic player is not started.",
     "file": "manager/src/instances.cpp",
     "line": 94
    },
@@ -54,7 +54,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "failure() logs one fixed text, and its callers drop both the exception message and the instance ID, so different failures can't be told apart.",
+    "reason": "Already decided on this head, and the code still shows it: failure() logs one fixed text, and its callers drop the exception message and the instance ID.",
     "file": "manager/src/advanced.cpp",
     "line": 52
    },
@@ -64,9 +64,39 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "A YAML error returns false with nothing logged, so a damaged config looks like Basic Mode. Promoting again from there overwrites players.yaml.",
+    "reason": "Already decided on this head, and the code still shows it: any YAML error returns false without a log entry, which looks the same as Basic Mode, and a later promotion overwrites players.yaml.",
     "file": "manager/src/atomic_yaml.cpp",
     "line": 14
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head, and the code still shows it: resume_pending is set from auto_resume alone, without checking whether the player was streaming before the device went away.",
+    "file": "manager/src/advanced.cpp",
+    "line": 146
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head, and the code still shows it: only the legacy player gets the Basic options, so new instances have no server value.",
+    "file": "manager/src/instances.cpp",
+    "line": 228
+   },
+   {
+    "ids": [
+     "B10"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head, and the code still shows it: only sink add and remove events skip the debounce, so a source that returns within 1.5 seconds can be missed.",
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 394
    },
    {
     "ids": [
@@ -74,7 +104,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The error is discarded, but the command is only sent right after the same socket answered with connected=1, so a failure is unlikely and only costs one opt-in resume.",
+    "reason": "The failure is discarded, but the command is only sent right after a successful status reply on the same socket. A failure is therefore unlikely, and the user can still press play.",
     "file": "manager/src/advanced.cpp",
     "line": 180
    },
@@ -84,7 +114,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "These are small, infrequent YAML writes on user actions, startup or first pairing. Playback runs in separate processes, so a slow sync only briefly delays the manager.",
+    "reason": "These are small, infrequent writes, and audio runs in separate player processes. A slow disk would briefly delay the manager's API but not playback.",
     "file": "manager/src/advanced.cpp",
     "line": 370
    },
@@ -96,7 +126,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Reset with archive=false does leave the extra instances' state folders behind, but they are unused and private, and playback isn't affected.",
+    "reason": "Reset with archive false does leave the extra instances' state folders behind, but they are unused private data and don't affect later players, which get new GUIDs.",
     "file": "manager/src/instances.cpp",
     "line": 186
    },
@@ -108,7 +138,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "buffer_seconds is loaded and saved but never used. No API or UI offers it, so only someone editing the file by hand would notice.",
+    "reason": "buffer_seconds is loaded and saved but never used. No API or documentation offers it as a setting, so this is unused configuration rather than broken behaviour.",
     "file": "manager/src/instances.cpp",
     "line": 178
    },
@@ -119,7 +149,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "on_trigger() has no caller, so notifications are dropped, but no existing feature depends on them and user hooks still run. This is unused plumbing, not broken behavior.",
+    "reason": "Nothing registers an on_trigger callback yet, so events are dropped. No user-facing feature depends on them, and the user's own start and stop hooks still run.",
     "file": "manager/src/http_server.h",
     "line": 25
    },
@@ -129,7 +159,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The fallback applies only with --optional-http, which the run script sets for Compose. Promotion and player changes return 403 there, so there are normally no Advanced players to lose. Ingress mode exits instead, and a test covers both cases.",
+    "reason": "This fallback only applies to standalone installs with optional HTTP. They can't switch to Advanced Mode because changes return 403, and keeping the Basic player running is the stated intent.",
     "file": "manager/src/main.cpp",
     "line": 35
    },
@@ -139,9 +169,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The run script always passes SENDSPIN_STATE_DIR, a read-only constant set to /data/state, which is the same path as paths.state(). They don't differ in either deployment.",
-    "file": "rootfs/usr/lib/sendspin-cli/common.sh",
-    "line": 16
+    "reason": "The paths don't differ in the shipped image: the run script passes the fixed /data/state, which is also what paths.state() returns with the default data folder.",
+    "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+    "line": 109
    },
    {
     "ids": [
@@ -149,7 +179,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Sending an unchanged device does clear the format, but only when a client includes device without format. No client in the repository does this, and the format can be set again.",
+    "reason": "The format is cleared even when the device is unchanged, but only if a client sends device without format. Updates may contain just the changed field, so this is easy to avoid.",
     "file": "manager/src/advanced.cpp",
     "line": 339
    },
@@ -159,9 +189,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The cited test only shows that a negative value in a status reply is parsed. Nothing in the repository shows that the delay command accepts negative values, and the endpoint deliberately limits it to 0-5000.",
-    "file": "manager/src/advanced.cpp",
-    "line": 328
+    "reason": "The cited test only shows that a negative value in a status reply is parsed. Nothing in the code shows that the player's delay command accepts negative values.",
+    "file": "manager/tests/supervision.cpp",
+    "line": 55
    },
    {
     "ids": [
@@ -169,39 +199,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "restore() takes the snapshot by reference and refreshes it after each sink it loads, so the later loop sees the new sinks. load() also applies the saved output limit itself.",
+    "reason": "restore() takes the snapshot by reference and refreshes it after each recreated sink, so the device loop sees the new sinks. Loading a sink also applies its saved limit.",
     "file": "manager/src/custom_sinks.cpp",
-    "line": 274
-   },
-   {
-    "ids": [
-     "B10"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Only sink add and remove events skip the 1.5-second debounce. A source that drops and returns within that time is never seen as missing, so the line-in isn't restarted by the recovery path.",
-    "file": "manager/src/audio_pulse.cpp",
-    "line": 394
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "resume_pending is copied from auto_resume without checking whether the player was playing, so a paused or idle player gets a play command when its device returns or PulseAudio comes up late.",
-    "file": "manager/src/advanced.cpp",
-    "line": 146
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Only the legacy player inherits the Basic options. With a fixed server and no host D-Bus, decide_daemons keeps Avahi down, so new instances neither dial out nor advertise.",
-    "file": "manager/src/instances.cpp",
-    "line": 228
+    "line": 308
    },
    {
     "ids": [
@@ -209,7 +209,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "text() rejects an empty device, so a player can't be switched back to the default output through the API, although an empty device is a valid state.",
+    "reason": "text() rejects an empty string, so a player with a chosen device can't be set back to the default output through the API.",
     "file": "manager/src/advanced.cpp",
     "line": 338
    },
@@ -219,80 +219,98 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The changelog covers custom sinks but not promotion, reset, extra players or line-ins.",
+    "reason": "The changelog covers Advanced Mode only for sinks and device settings, not for promotion, reset, extra players or line-ins.",
     "file": "local_audio/CHANGELOG.md",
     "line": null
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Keep the Basic player's existing control socket path when promoting it.",
+    "raised_by": [
+     "review-5119859434"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Only enable local pairing when the Basic configuration includes it, and keep its address and port.",
+    "raised_by": [
+     "review-5119859435"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Block changes until the saved player list has loaded successfully.",
+    "raised_by": [
+     "review-5119859438"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Start the list with the Basic player when Advanced Mode is marked but players.yaml is missing.",
+    "raised_by": [
+     "review-5119859442"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Log the underlying error and the affected player or source ID.",
+    "raised_by": [
+     "review-5119859445"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Report an unreadable config.yaml instead of silently treating it as Basic Mode.",
+    "raised_by": [
+     "review-5119859447"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Auto-resume only when the player was playing before its device disconnected.",
+    "raised_by": [
+     "review-5119859448"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Pass the configured server address to new players and line-ins, or start the bundled discovery services.",
+    "raised_by": [
+     "review-5119859451"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Handle input devices being added or removed immediately.",
+    "raised_by": [
+     "review-5119859453"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @chrisuthe! There are a few blockers before merge, particularly around keeping existing players working when switching to Advanced Mode and protecting saved settings when startup fails.\n\n**Requested changes**\n\n1. [CRITICAL] Switching to Advanced Mode breaks companion app control and the container health check for the Basic player (see the comment on `instances.cpp`).\n2. [CRITICAL] Unpaired players make pairing codes available locally even when the user has turned local pairing off (see the comment on `instances.cpp`).\n3. [CRITICAL] Adding a player after a startup error can erase all previously saved players (see the comment on `advanced.cpp`).\n4. [PROBLEM] Users with an older Advanced Mode marker but no saved player list lose playback after updating (see the comment on `instances.cpp`).\n5. [PROBLEM] The logs don't tell users which player failed or why (see the comment on `advanced.cpp`).\n6. [PROBLEM] A damaged configuration can put users back in Basic Mode and lead them to overwrite their saved players (see the comment on `atomic_yaml.cpp`).\n7. [PROBLEM] Reconnecting an audio device can start music on a player that was paused or idle (see the comment on `advanced.cpp`).\n8. [PROBLEM] Music Assistant can't find new players or line-ins on some setups with a fixed server address (see the comment on `instances.cpp`).\n9. [PROBLEM] A line-in that disconnects briefly can miss automatic recovery (see the comment on `audio_pulse.cpp`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "manager/src/instances.cpp",
-    "line": 194,
-    "body": "[CRITICAL] Switching to Advanced Mode moves the Basic player's control socket to `basic.sock`. Companion apps and the container health check still use the documented `control.sock` path, so they can no longer reach the player. Keep the Basic player's existing control socket path when promoting it.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/instances.cpp",
-    "line": 245,
-    "body": "[CRITICAL] Every unpaired player makes its pairing token available on `172.30.32.1`, even when local pairing is off. This also ignores the user's chosen port and skips the check that the host has that address. Only enable local pairing when the Basic configuration includes `pairing-token-endpoint`, and keep its address and port for the promoted player.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/advanced.cpp",
-    "line": 67,
-    "body": "[CRITICAL] If the saved players can't be loaded at startup, Advanced Mode continues with an empty list. Adding a player then replaces `players.yaml` with just that player, erasing the others. Block changes until the saved list loads successfully.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/instances.cpp",
-    "line": 94,
-    "body": "[PROBLEM] If an older `config.yaml` marks Advanced Mode as enabled but `players.yaml` is missing, no players start after the update. Start the list with the Basic player when the file is missing, but respect an existing empty list because the user may have deleted all players.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/advanced.cpp",
-    "line": 52,
-    "body": "[PROBLEM] When a player won't start, the logs give the same message whether a port is already in use, the configuration is invalid or the player process failed to start. Log the underlying error and the affected player or source ID when available.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/atomic_yaml.cpp",
-    "line": 14,
-    "body": "[PROBLEM] If `config.yaml` can't be read as valid YAML, the manager silently assumes Basic Mode. Switching back to Advanced Mode then overwrites `players.yaml`. Report the configuration error and keep that state separate from an intentional Basic Mode setup.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/advanced.cpp",
-    "line": 146,
-    "body": "[PROBLEM] With auto-resume enabled, reconnecting a device starts playback even if the player was paused or idle before the disconnect. Remember whether the player was playing before stopping it and resume only if it was.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/instances.cpp",
-    "line": 228,
-    "body": "[PROBLEM] New players and line-ins don't inherit the configured server address. With a fixed server and no host D-Bus, the bundled discovery service stays off, so they neither connect directly nor advertise themselves to Music Assistant. Pass the configured server address to them or start the bundled discovery services in Advanced Mode.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/audio_pulse.cpp",
-    "line": 394,
-    "body": "[PROBLEM] If a line-in disconnects and returns within 1.5 seconds, the manager misses the disconnect and never restarts the source. Handle input devices being added or removed immediately, just as you do for output devices.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @chrisuthe! This is a full review of the same commit as last time. All nine earlier requests are still open, so this isn't ready to merge yet. We have no new requests.\n\n**Requested changes**\n\n1. [CRITICAL] Switching to Advanced Mode moves the Basic player's control socket to `basic.sock`, so companion apps and the container health check can no longer reach it. Keep the existing `control.sock` path for that player in `manager/src/instances.cpp:194`.\n2. [CRITICAL] Every unpaired player makes its pairing code available on `172.30.32.1` even when local pairing is off, and ignores the user's chosen port. In `manager/src/instances.cpp:245`, enable local pairing only when the Basic configuration allows it and keep the Basic player's configured address and port when switching modes.\n3. [CRITICAL] If the saved player list fails to load at startup, adding a player overwrites `players.yaml` and erases the other players. In `manager/src/advanced.cpp:67`, block changes until the saved list loads successfully.\n4. [PROBLEM] Users whose older configuration enables Advanced Mode but has no `players.yaml` end up with no player after updating. In `manager/src/instances.cpp:94`, start with the Basic player if the file is missing, but leave an existing empty list alone.\n5. [PROBLEM] The logs give users the same message for every failure, so they can't tell what went wrong or which player or source was affected. In `manager/src/advanced.cpp:52`, log the cause and the player or source ID when available.\n6. [PROBLEM] If the manager can't read `config.yaml`, it silently starts in Basic Mode, and switching back to Advanced Mode overwrites `players.yaml`. In `manager/src/atomic_yaml.cpp:14`, report the configuration error instead of treating it as a deliberate choice of Basic Mode.\n7. [PROBLEM] With auto-resume on, reconnecting an audio device starts music even if the player was paused or idle. In `manager/src/advanced.cpp:146`, remember whether the player was playing before the disconnect and resume only if it was.\n8. [PROBLEM] New players and line-ins don't inherit the configured server address, so Music Assistant can't find them on setups with a fixed server and no host D-Bus. In `manager/src/instances.cpp:228`, pass them the configured address or start the bundled discovery services in Advanced Mode.\n9. [PROBLEM] If a line-in disconnects and returns within 1.5 seconds, the manager can miss the disconnect and never restart the source. In `manager/src/audio_pulse.cpp:394`, handle input devices being added or removed immediately, as you already do for output devices.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Home Assistant OS host with a USB sound card and line-in",
+   "device": "Home Assistant host with a USB sound card and line-in",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -301,9 +319,9 @@
     "draft": null
    }
   },
-  "summary": "Three critical issues need fixing: the moved control socket, the pairing token served against the user's setting, and possible loss of saved players. Six further problems affect upgrades, error reporting, auto-resume, discovery and line-in recovery."
+  "summary": "The code is unchanged since the last review, so its three critical issues and six problems are still open. No new requested changes were found, and a test on real audio hardware is still needed."
  },
- "request_id": "local-audio-addon-82-issue-8294830478",
- "seconds": 251.35886028899995,
- "credits": 130.8198
+ "request_id": "local-audio-addon-82-issue-8295156757",
+ "seconds": 77.178772563,
+ "credits": 70.46772
 }
