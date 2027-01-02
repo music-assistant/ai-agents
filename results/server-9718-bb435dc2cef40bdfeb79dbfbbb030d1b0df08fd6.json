@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bb435dc2cef40bdfeb79dbfbbb030d1b0df08fd6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 645,
+   "explanation": "Automatic audiobook continuation resolves only the book's immediate folder, and `_next_unplayed_book` ignores subfolders. Finishing the last book in one subfolder therefore stops playback even when the parent collection has unfinished books in subsequent subfolders or directly under it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 697,
+   "explanation": "A book can retain a folder entry after its account drops it from the library. If that folder still contains other books, `get_collection` succeeds without returning this book, so author/narrator playback removes it from the standalone list and never adds it back; verify actual membership before excluding it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4505,
+   "explanation": "Parsing a collection materializes and deserializes every descendant synchronously on the event loop, even when the caller requests a small page. Large folders can stall playback; make the parsing cooperative or move the CPU-heavy work off the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1116,
+   "explanation": "Replacing iteration with repeated `list.pop(0)` makes processing a large play request quadratic because every removal shifts all remaining entries. Use a deque with `popleft()` and `extendleft(reversed(...))` to preserve folder playback order without penalizing ordinary requests."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4310,
+   "explanation": "The new private helper has a multiline docstring with a parameter list, contrary to the project's private-method documentation convention. Reduce it to a one-line description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4533,
+   "explanation": "Keep this private method's docstring to one line and move any necessary explanation of the SQL visibility rules into an inline comment."
+  }
+ ],
+ "request_id": "server-9718-issue-8307780519",
+ "seconds": 33.214722094999985,
+ "credits": 49.25688
+}
