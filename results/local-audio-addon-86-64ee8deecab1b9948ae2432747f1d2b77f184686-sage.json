@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "64ee8deecab1b9948ae2432747f1d2b77f184686",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 81,
+   "explanation": "Discovery always publishes the restart button, offset number and override switch. In standalone mode the dispatcher drops every command because `ingress_only` is false, and in Basic Mode `Advanced::mutate` answers 409 for player commands, so Home Assistant shows controls that never work. Only add command entities when the current mode can execute them.",
+   "principle": "Guard UI actions against missing or unavailable state instead of offering actions that cannot work.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 188,
+   "explanation": "The `AudioResponse` of an MQTT command is discarded by `asio::detached`, so 409 and 503 results are neither logged nor retried. `Advanced::request` returns 409 while `busy_`, so a Home Assistant automation that restarts two players at once silently loses the second command.",
+   "principle": "Never silently swallow errors; let them propagate or surface them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 241,
+   "explanation": "The list of published topics lives only in this session's cache, which is cleared on every connect and lost on every reload or restart. After a reset to Basic Mode, a base topic or prefix change, or a player deletion while the broker is offline, the old retained discovery configs are never cleared, leaving ghost devices in Home Assistant.",
+   "principle": "Prior project decision: check for orphaned items after a sync and remove them.",
+   "citation_url": "https://github.com/music-assistant/support/issues/2362#issuecomment-2132373724"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 89,
+   "explanation": "The bridge id is the constant `mra_bridge_addon` or `mra_bridge_standalone`, and the default player is always `mra_player_basic`, with nothing specific to the installation. Two installations on one broker overwrite each other's retained discovery topics and merge into one device, even with different base topics, because neither the discovery topic nor the unique ids include the base topic.",
+   "principle": "Prior project decision: items from separate accounts or instances that share an id must be kept apart, not merged.",
+   "citation_url": "https://github.com/music-assistant/support/issues/6641#issuecomment-6015225384"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 282,
+   "explanation": "This catches every `std::exception`, logs nothing and reports \"Invalid MQTT configuration\". Unreadable files, libmosquitto init failures and TLS setup failures all look like a bad configuration, with no trace of the real cause in the logs.",
+   "principle": "Catch specific, expected exception types; no broad except that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 100,
+   "explanation": "`find_sink` returns null for a player with an empty `device`, which is what promoting a Basic player with a bare `pulse` output creates. If that default output is the USB DAC, the UI shows the buttons as Connected but every press is silently ignored; resolve the default sink or tell the user that an explicit output is required.",
+   "principle": "Never silently swallow errors or anomalous data, or collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/hid_buttons.cpp",
+   "line": 103,
+   "explanation": "A failed `open()` of a matching input device is skipped without logging errno, so a permission or container device-access denial shows as \"Waiting for Device\" forever. This is a plausible failure: the PR only adds AppArmor rules for `/dev/input`, the Compose file does not map it, and no physical DAC was tested.",
+   "principle": "Never silently swallow errors; let them propagate or surface them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/components/audio/HidButtons.vue",
+   "line": 17,
+   "explanation": "The toggle can be used in Basic Mode, but `Advanced::changed()` returns early when Advanced Mode is inactive, so no HID listener is ever started. The setting saves and then stays on \"Waiting for Device\"; use `useAudioAction(true)` or explain that Advanced Mode is required.",
+   "principle": "Guard UI actions against missing or unavailable state instead of offering actions that cannot work.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": null,
+   "explanation": "This XL PR combines two independent features, USB HID volume buttons and a Home Assistant MQTT bridge, which share almost no code. Splitting them would let each be reviewed, tested and reverted separately.",
+   "principle": "Keep pull requests small and single-purpose.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/advanced.h",
+   "line": 12,
+   "explanation": "No caller or test passes the new `mock_input` constructor parameter, so it and its branches in `sync_hid` are unused. Either add a test that uses it to cover `sync_hid` and `hid_target`, or remove it.",
+   "principle": "Avoid speculative flexibility and abstractions without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "local-audio-addon-86-push-64ee8deecab1",
+ "seconds": 257.932388244,
+ "credits": 153.59176
+}
