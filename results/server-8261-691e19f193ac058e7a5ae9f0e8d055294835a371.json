@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "691e19f193ac058e7a5ae9f0e8d055294835a371",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 982,
+   "explanation": "Creation and rule updates validate playlist sources but never check the visibility of newly submitted tracks or albums, or reject unsupported media types. This allows ordered playback to be enabled with inaccessible sources, contrary to the visibility requirement; apply the same source validation used by cleanup before saving."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1727,
+   "explanation": "Adding the same ordered playlist again leaves `keeps_order` enabled because there is still only one distinct URI, but the subsequent `blend()` allocates individual tracks and interleaves them into the existing tail. This can split albums while the queue still reports ordered playback; handle repeated additions through the ordered path instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 372,
+   "explanation": "A refill recomputes `keeps_order` but never synchronizes `shuffle_enabled` or `smart_shuffle_active` when the mode changes. Editing an active playlist's ordering setting or retiring the other sources can leave the queue reporting a shuffle mode opposite to how its new tracks are actually played."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1162,
+   "explanation": "Cleaning missing sources performs a separate library lookup for every saved URI, even for a large collection of individually selected tracks. Batch these lookups by media type and provider, as the visibility checks already do, to avoid monopolizing the shared database connection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 198,
+   "explanation": "Rebuilding the source groups walks every track in an unbounded playlist or folder without yielding. Add a cooperative suspension per track or move the reconstruction off the event loop, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 804,
+   "explanation": "The synchronous sort evaluates the recency predicate for every track in every selected group before applying the sample limit. Large folder or playlist sources can therefore block the audio event loop; compute the group scores cooperatively before sorting."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 794,
+   "explanation": "The new private `_ordered_sample` method has a multiline docstring with a parameter list. Keep its docstring to one line and put any necessary explanation of the ranking algorithm beside the code."
+  }
+ ],
+ "request_id": "server-8261-push-691e19f193ac",
+ "seconds": 29.286622647,
+ "credits": 184.54912
+}
