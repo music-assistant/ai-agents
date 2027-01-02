@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "328dc8c54b9dba7199d797c3e6a80ca36ceb736d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/details/MediaRowList.vue",
+   "line": 38,
+   "explanation": "ArtworkSpinner (`absolute inset-0 z-[3]`) sits above the disabled RowPlayButton overlay, which has no z-index, so a second press on the artwork lands on the spinner and bubbles to the row's click handler. For albums, which open by default, this navigates to the album page instead of doing nothing. EditorialHeroCard avoids this with `pointer-events-none`, but here the spinner must also not cover the button, or the click must be stopped. TrackTableRow and ArtistTopTracksRow have the same problem when the user set track clicks to open details.",
+   "principle": "Keep new UI consistent with equivalent existing views, including interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": 330,
+   "explanation": "The shared Button applies `disabled:pointer-events-none`, so while the item is busy a second tap on the touch play button passes through to the row and runs `handleMediaItemClick`. This button is only shown on rows whose click does not play, so the repeated tap opens the album or playlist page instead of doing nothing as the PR describes. Leave the button enabled and rely on the guard in `handlePlayBtnClick`, or stop the click in a wrapper.",
+   "principle": "Keep new UI consistent with equivalent existing views, including interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 60,
+   "explanation": "The repeat-press guard checks `isStarting`, but for a track in a playlist or album the item is only marked after `await readClickSetting(...)`, which is a server round trip for users who may read the core config. A quick double press passes the guard twice and sends two play requests, restarting the track, and no spinner shows during that wait. Mark the item as starting before the await; the new test only covers a track without a parent item.",
+   "principle": "Guard UI actions against missing or not-yet-ready state; the code should handle that state itself.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ArtworkSpinner.vue",
+   "line": null,
+   "explanation": "The PR adds visible loading states to cards, list rows, album tracks and play buttons, but the description has no screenshots or video of the result.",
+   "principle": "Include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  }
+ ],
+ "request_id": "frontend-3920-issue-8306998034",
+ "seconds": 77.68113373300001,
+ "credits": 90.06688
+}
