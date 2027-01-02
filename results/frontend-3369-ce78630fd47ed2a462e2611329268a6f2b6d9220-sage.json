@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce78630fd47ed2a462e2611329268a6f2b6d9220",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 290,
+   "explanation": "This PR also moves the existing folder picker, which the library folder rule uses too, from a single browse call to offset paging with a \"Load more\" button. That is a separate fix from adding selected sources, and the search box still filters only the pages loaded so far, so a folder on a later page isn't found by name; move it to its own PR.",
+   "principle": "Won't support replacing the in-memory filtering of browse listings with server-side paging in a drive-by PR; unrelated fixes belong in their own single-purpose PR.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/825#issuecomment-2601009609"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 173,
+   "explanation": "The PR adds the permission fallback, playlist URI parsing, per-playlist lookups and stale-request checks inline to an already long `watch(showDialog)` callback. Move the loading into named functions (for example, one that fetches the rules and one that resolves the source playlists' dynamic state) so the watcher only reacts to open and close.",
+   "principle": "Prefer keeping watchers thin: move big watcher bodies into named functions.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/960#discussion_r2034692210"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 123,
+   "explanation": "`INSUFFICIENT_PERMISSIONS_ERROR_CODE = 22` is added here and again in `PlaylistDetails.vue`, while `useSignInPolicy.ts` already defines the same constant. Export it from one shared place and import it, along with the repeated `ApiCommandError` and error code check.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing in several places.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistItemsSection.vue",
+   "line": 34,
+   "explanation": "In source mode the \"Sources\" label still shows the `Sparkles` icon, which stands for the Discover (seed) type. The type selector, the form header and the rules view all use `ListChecks` for selected sources, so this section should switch its icon with `sourceMode` as well.",
+   "principle": "New UI must stay consistent with equivalent existing views, including icons, rather than using one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  }
+ ],
+ "request_id": "frontend-3369-push-ce78630fd47e",
+ "seconds": 181.377905086,
+ "credits": 126.80022
+}
