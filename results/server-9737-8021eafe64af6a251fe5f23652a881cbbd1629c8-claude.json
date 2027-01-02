@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8021eafe64af6a251fe5f23652a881cbbd1629c8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 392,
+   "explanation": "The chapter request runs before the new try block, and neither `_fetch_chapters` nor `_call_api` catches the `KeyError` that the new test uses for an expired login. For a book without cached chapters, pressing play then raises a raw `KeyError` that the stream selection doesn't handle, instead of the documented `AudioError`; the test misses this because its chapter request succeeds.",
+   "fix": "Move the chapter lookup inside the try block, or let any failed chapter request fall back to no chapters, and add a test where the chapter request fails with the same error."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stream selection marks a mapping unavailable only on MediaNotFoundError. AudioError, RateLimited and RetriesExhausted are caught separately and raised again when no candidate resolves, so a failed license request no longer marks the book unavailable.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 485
+  },
+  {
+   "fact": "The provider turns only ValueError into MediaNotFoundError, so the new AudioError and the rate limit errors reach the stream selection unchanged.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 194
+  },
+  {
+   "fact": "The only other caller of get_stream is set_last_position, which now catches AudioError next to RetriesExhausted and RateLimited, so a failed license request doesn't disturb progress reporting.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 514
+  },
+  {
+   "fact": "When playback starts, the queue keeps an item available after an AudioError and marks it unavailable only on MediaNotFoundError, so the user can try again.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4309
+  }
+ ],
+ "unread": [],
+ "summary": "Failed license requests no longer mark a book as unavailable, and the release date no longer depends on the server's time zone. One minor point: an expired login can still raise a raw error from the chapter request that runs first.",
+ "request_id": "server-9737-issue-8309796228",
+ "seconds": 72.006691292,
+ "credits": 77.73052
+}
