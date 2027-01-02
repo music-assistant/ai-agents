@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The loop does claim rows in listing order, so a title-and-position match can take a row before a later entry names it by id. But that needs an edition with a same-titled other rendition at exactly the library row's position and the original moved further down. With the default album setting (all tracks) both entries still play, in the version's order, because the original is added as its own entry. Only the non-default library-tracks setting would drop it.",
+    "reason": "The order dependence is real: a title-and-position match can claim a row before a later entry names it by id. It needs an edition that puts another rendition with the same title exactly at the library row's position, ahead of the original that row is linked to. That is unlikely, as extra renditions normally follow the original. With the default all-tracks setting both entries are still listed and play from the requested version in its order; only the library-tracks-only setting would drop one.",
     "file": "music_assistant/controllers/music/media/album_tracks.py",
     "line": 122
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The parameter text names only tracks and albums, while a radio station played as itself is pinned too. It is a small gap in the documentation; the behaviour is right.",
+    "reason": "The pin_source docs name only tracks and albums, while _resolve_media_items also pins a radio station played as itself and a test covers that.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1025
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor. Other helpers in the same file do the same.",
     "file": "tests/controllers/player_queues/test_media_resolver_origin.py",
     "line": 764
    }
@@ -39,65 +39,61 @@
    {
     "requirement": "Server: a play command takes the version to play and keeps the queue items on it.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:1127 reads the requested copy and queue_loader.py:469 keeps it when the library track is reloaded; covered by tests/controllers/player_queues/test_played_copy.py:279"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:998 adds pin_source; music_assistant/controllers/player_queues/helpers.py:316 marks the queue item; tests/controllers/player_queues/test_played_copy.py:189 and :279 cover it"
    },
    {
-    "requirement": "That play uses exactly that version, on any player.",
+    "requirement": "That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now.",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/audio.py:5222 keeps the pin in every source mode; covered by tests/controllers/streams/test_upgrade_below_quality.py:608. Another copy only plays when the chosen one can not."
-   },
-   {
-    "requirement": "For an album every track plays from that version, and a track the version lacks plays as it does now.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:1439; covered by tests/controllers/player_queues/test_media_resolver_origin.py:780"
+    "evidence": "music_assistant/controllers/streams/audio.py:5222 keeps the pin in every source mode; tests/controllers/player_queues/test_media_resolver_origin.py:780 covers an album, including a track the version lacks"
    },
    {
     "requirement": "Every other play keeps the automatic choice.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:1127 only reads the copy with pin_source or for an audiobook, as before; covered by tests/controllers/player_queues/test_played_copy.py:170"
+    "evidence": "tests/controllers/player_queues/test_played_copy.py:170 and tests/controllers/streams/test_upgrade_below_quality.py:608"
    },
    {
-    "requirement": "Each row in Source details of a track or album gets a play button (Play this version) in place of the preview button.",
+    "requirement": "Frontend: each row in Source details gets a play button (Play this version) in place of the preview button.",
     "status": "not-applicable",
-    "evidence": "Frontend part; the PR description says it comes with music-assistant/frontend#3902."
+    "evidence": "The PR covers the server side; the description links music-assistant/frontend#3902 for the button"
    },
    {
-    "requirement": "The rows show the channels next to the quality.",
+    "requirement": "Frontend: the rows show the channels next to the quality.",
     "status": "not-applicable",
-    "evidence": "Frontend part of the backlog item, outside this server PR."
-   },
-   {
-    "requirement": "Frontend: the play button per row, channels in the quality label.",
-    "status": "not-applicable",
-    "evidence": "Frontend task, outside this server PR; the button is in music-assistant/frontend#3902."
+    "evidence": "Frontend work, outside this server PR"
    }
   ],
   "human_points": [
    {
-    "point": "Play the chosen album version in its own track order, with a test of the final order.",
+    "point": "Use the chosen version's disc and track numbers, so its tracks play in its own order, and test the final order.",
     "raised_by": [
-     "pullreview-6587842176",
-     "review-5120459449"
+     "review-5120459449",
+     "pullreview-6587842176"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587972683"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the library track's other copies in the queue as fallbacks when the chosen version can't play.",
+    "point": "Keep the library track's other copies in the queue as fallbacks when the chosen edition can't be played, and add a test.",
     "raised_by": [
-     "pullreview-6587972683",
-     "review-5120571805"
+     "review-5120571805",
+     "pullreview-6587972683"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6588023795"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the chosen edition's copy on the queue item when the library track is loaded again before playback, with a test through _load_item.",
+    "point": "Keep the chosen copy on the queue item when the library track is loaded again before playback, and test which copy streams.",
     "raised_by": [
-     "pullreview-6588023795",
-     "review-5120616650"
+     "review-5120616650",
+     "pullreview-6588023795"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6588080488"
+    ],
     "status": "addressed"
    }
   ],
@@ -107,23 +103,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for backlog#606. All three earlier issues are fixed.\n\nThe chosen album version now plays in its own track order, and the queue keeps the library's other copies as fallbacks. Reloading a library track before playback also preserves the chosen edition, with a test that checks which copy actually streams.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for backlog#606. All three earlier issues are fixed.\n\nAlbums play in the chosen edition's track order, and the queue keeps the library's other copies available if that edition can't play. Music Assistant also keeps the chosen copy when it reloads a library track before playback.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": false,
+   "author_says_untested": true,
    "device": "",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the server task of backlog#606: a play request can ask for one version of a track or album and the queue items stay on it. The play button and channel labels are frontend work.",
+    "covers": "Covers the server task of backlog#606: a play request can name the version of a track or album to play, and its queue items stay on that version. The play button and channel labels are frontend work.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the server part of the spec is met and all three earlier requested changes are fixed. Only minor points remain."
+  "summary": "No requested changes: the server part of the spec is met and the three earlier points are fixed. Three minor findings remain, none of which needs to hold up the PR."
  },
- "request_id": "server-9713-issue-8298875508",
- "seconds": 85.33467184900002,
- "credits": 66.38126
+ "request_id": "server-9713-issue-8299523277",
+ "seconds": 95.47797920000001,
+ "credits": 72.76804
 }
