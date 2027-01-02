@@ -6,73 +6,57 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The load of a start runs take_over_stream_slot in the same task, and the _handle_stop of the other queue is wrapped in _as_play_action, which adds that player to the running action and never removes it. A later stop, pause or pick on that other player then finds this action through _earlier_play_actions and marks it as given way, so _loading_start raises StartDropped and _play_index returns without an error. No test covers it.",
+    "reason": "take_over_stream_slot runs _handle_stop for the other player in the task of the loading start, and _as_play_action then adds that player to the running action for good. A later stop, pause or pick on that player marks the action as given way, so the loading track is dropped and play_media suppresses the error. This point was already raised on this same commit and is still open.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 3402
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The order is as described, but it needs an item that left the queue in the short time a track loads, before the client got the queue update. The user then sees an error and the queue stays on the item that was loading, so Play starts it.",
+    "reason": "The order is as described: the load is dropped before _play_index looks up the item ID. It needs a play of an item that left the queue in the short moment before the client got the queue update, while another track loads. The caller gets a clear error, the queue shows the dropped track and play starts it.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1662
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The loop only reads a type or parses a short uri per entry of what the client sent, which is far from holding the event loop for hundreds of milliseconds. _resolve_audio_source_request already scans the same list the same way on every request.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop only reads the type of entries the client already sent in one request, or parses their uri. It does not read a library or playlist listing, and that little work per entry does not hold the event loop long enough to matter in normal use. _resolve_audio_source_request already scans the same entries the same way.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4404
    },
    {
     "ids": [
-     "C3"
+     "B3",
+     "B4",
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
+    "reason": "The private helpers _step_in_turn, _make_way_for_request and _starts_playback have multi-line docstrings with parameter lists, which the review guidelines name as a minor style point.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 3124
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 3414
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 4390
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Next with no next track must leave the track that loads alone.",
+    "point": "Next with no next track must not cancel the track or play request that is loading.",
     "raised_by": [
      "review-5120120471"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587671832"
+    ],
     "status": "addressed"
    },
    {
@@ -80,15 +64,19 @@
     "raised_by": [
      "review-5120120475"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587671832"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Play after pausing a station or dynamic playlist that starts must not bring back the old track.",
+    "point": "Play after pausing a station or dynamic playlist that was starting must start what the user picked, not the old track.",
     "raised_by": [
      "review-5120307016"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
     "status": "addressed"
    },
    {
@@ -96,7 +84,9 @@
     "raised_by": [
      "review-5120307021"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
     "status": "addressed"
    },
    {
@@ -104,23 +94,29 @@
     "raised_by": [
      "review-5120307024"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The playlist lookup test must check that commands finish before the clock moves past the lookup.",
+    "point": "The playlist lookup test must check that the commands finish before the clock is advanced.",
     "raised_by": [
      "review-5120307028"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6587983279"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Next on the last track must not skip the first track of a playlist that is still looked up.",
+    "point": "Next on the last track must not skip the first track of a playlist that is still loading.",
     "raised_by": [
      "review-5120579943"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6588142650"
+    ],
     "status": "addressed"
    },
    {
@@ -128,7 +124,9 @@
     "raised_by": [
      "review-5120579950"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6588142650"
+    ],
     "status": "addressed"
    },
    {
@@ -136,23 +134,19 @@
     "raised_by": [
      "review-5120723825"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6588448328"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Adding a track with the default option must not cancel a pending Next or Previous.",
+    "point": "Adding a track with the default queue option must not cancel a pending Next or Previous.",
     "raised_by": [
      "review-5120723831"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Play on a group leader must not cancel a pick on a member that is still looked up.",
-    "raised_by": [
-     "review-5120981275"
+    "settled_by": [
+     "pullreview-6588448328"
     ],
-    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -161,9 +155,28 @@
      "review-5120981271"
     ],
     "settled_by": [
-     "review-5121006730"
+     "review-5121006730",
+     "review-5121022388"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Play on a group leader must not cancel a track picked on a group member.",
+    "raised_by": [
+     "review-5120981275"
+    ],
+    "settled_by": [
+     "pullreview-6588544677"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A command on a player whose stream was taken over must not cancel the track loading on the other player.",
+    "raised_by": [
+     "review-5121054903"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -172,15 +185,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The tests cover a wide range of commands while tracks load. One issue remains when two players share a streaming limit.\n\nBoth requests from the last review are settled and covered by tests. Music Assistant now handles live sources before looking up the default queue option, including when the request leaves that option out. Pressing Play on a group leader no longer cancels a track picked on a group member.\n\n**Requested changes**\n\n1. [PROBLEM] A command on one player can silently cancel a track loading on another player that took over its stream (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 3402,
-    "body": "[PROBLEM] When Kitchen takes over the only available stream from a paused Den, stopping Den leaves it tied to Kitchen's play request. If the user then presses Stop or Pause or picks a track on Den while Kitchen is still loading, Kitchen's track never plays and the user sees no error. Only include players where the request starts playback, or remove Den once it stops, and add a test that stops or starts playback on Den after Kitchen takes over the stream.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The tests cover a wide range of commands that interrupt a track or play request while it loads. The code hasn't changed since the last review, so the same request remains open and we have no new ones.\n\n**Requested changes**\n\n1. [PROBLEM] When Kitchen takes over the only available stream from a paused Den, pressing Stop or Pause or picking a track on Den while Kitchen is still loading cancels Kitchen's track without an error. In `music_assistant/controllers/player_queues/controller.py` at line 3402, tie the play request only to players where it starts playback, or remove Den from the request once it stops, and add a test for this sequence.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -193,9 +199,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: a command on a player whose stream slot was taken over can silently drop the track that loads on another player. The earlier requested changes are settled."
+  "summary": "One problem from the last review is still open: a command on a player whose stream slot was taken over can silently cancel the track loading on the other player. Nothing new needs to change."
  },
- "request_id": "server-9709-issue-8300406142",
- "seconds": 127.419779489,
- "credits": 110.39752
+ "request_id": "server-9709-issue-8300480417",
+ "seconds": 64.448608011,
+ "credits": 69.03476
 }
