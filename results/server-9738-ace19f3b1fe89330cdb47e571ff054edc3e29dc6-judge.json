@@ -1,0 +1,103 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ace19f3b1fe89330cdb47e571ff054edc3e29dc6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_fetch_last_positions` logs a failed batch and stops, and it also returns nothing for an episode without a position. `_add_progress` then stores the current time as the finish time and leaves `fully_played` unset. The first listing shows the episode as unplayed, so playing the podcast can pick it. Later listings skip the lookup and report it finished at the made-up time, which beats older progress in Music Assistant. It needs a failed or missing lookup and the played state corrects itself on the next listing, so it is a problem, not a critical.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1193
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`get_episode_resume_position` calls `get_podcast_episode` on every episode start. Its catalogue request doesn't pass `use_cache=True`, although `_call_api` stores that same response. The catalogue response holds no progress and the position is fetched separately, so caching it is safe. The repository's standards say not to re-fetch what the cache already holds.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 763
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback to the stored finish time is deliberate, and that time is kept long-term once the episode list has been loaded. The gap only shows when an episode is marked finished partway in the Audible app and then started directly, without its podcast being listed since. It then resumes at the real last position. An episode heard to the end is still recognised by its position.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1166
+   },
+   {
+    "ids": [
+     "A2",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop that builds the episodes already suspends in every round, and this last loop only hands over finished items. Both controller loops that read it also call `asyncio.sleep(0)` per episode, so it doesn't hold the event loop in practice.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 635
+   },
+   {
+    "ids": [
+     "A3",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method `_add_progress` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1150
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! The approach looks sound, with two changes needed before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] A missing playback position can make a finished episode appear unplayed and give it the wrong finish time (see the comment on `audible_helper.py` at line 1193).\n2. [PROBLEM] Starting an episode makes an unnecessary request to Audible for details we already have (see the comment on `audible_helper.py` at line 763).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1193,
+    "body": "[PROBLEM] If the position lookup fails or Audible returns no position, a finished episode appears unplayed in the first listing, so playing the podcast can start with that episode. Later listings use the time of the lookup as the finish time without checking again, which can override earlier progress in Music Assistant. Show the episode as played unless it was reset, leave the finish time unset when the lookup fails, and add a test for a failed lookup.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 763,
+    "body": "[PROBLEM] Every time someone starts an episode, we ask Audible for the same catalogue details even when they're already cached. Those details don't include listening progress, so [use the cache](https://github.com/music-assistant/server/pull/3640#discussion_r3072695809) here and keep fetching the latest playback position separately.",
+    "suggestion": "            f\"catalog/products/{episode_asin}\",\n            use_cache=True,"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: a failed or empty position lookup stores a made-up finish time and lists a finished episode as unplayed, and every episode start re-fetches catalogue details that are already cached. The PR links no backlog item, and no test on real hardware is needed."
+ },
+ "request_id": "server-9738-issue-8309798144",
+ "seconds": 80.32753120500001,
+ "credits": 68.51784
+}
