@@ -1,0 +1,93 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4589b688b82cdfd92094e25aca3720e5db36aa0d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 194,
+   "explanation": "Promotion moves the Basic player's socket from `control.sock` to `basic.sock`. Companion apps using the documented `/run/sendspin-cli/socket/control.sock` (README, Control socket section) lose control of the player, and `container-healthcheck`, which queries that path, fails.",
+   "fix": "Return `paths.basic.control_socket` for the legacy instance, as `state()` already does for the state directory."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 245,
+   "explanation": "Every unpaired player gets a token endpoint on 172.30.32.1, and the value rendered by the run script is erased. This turns local pairing back on for users who set `local_pairing: false`. On a host without that address, `common.sh` says the player refuses an address it cannot bind, so it would stay in Backoff after promotion.",
+   "fix": "Only add the endpoint when the Basic config contains `pairing-token-endpoint`, and reuse its address."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 94,
+   "explanation": "A config.yaml from an older installation still counts as Advanced Mode, but a missing players.yaml is skipped, so no instances load. `main.cpp` no longer starts the Basic player in that case, so after the update nothing plays, and promote returns 409.",
+   "fix": "When players.yaml doesn't exist, seed it with the Basic player as `promote()` does. An existing empty list can still mean that all players were deleted."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 146,
+   "explanation": "`resume_pending` is set from `auto_resume` alone, without checking whether the player was streaming when its device went away. Power-cycling a DAC on a paused or idle player, or booting before PulseAudio is ready, therefore sends `play` and can start music nobody asked for.",
+   "fix": "Record whether the player was streaming before stopping it for a missing device, and only resume in that case."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 228,
+   "explanation": "Only the legacy player inherits the Basic options, so new players and line-ins get no `server` value. With a fixed server configured, `decide_daemons` keeps the bundled Avahi down, so without a host D-Bus socket these instances neither dial out nor advertise, and Music Assistant never finds them.",
+   "fix": "Pass the configured `server` on to new instances, or start the bundled daemons in Advanced Mode."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/advanced.cpp",
+   "line": 338,
+   "explanation": "`text()` rejects an empty string, so a player that was given a specific device can't be switched back to the default output chosen in the Audio panel, although an empty `device` is the supported default state.",
+   "fix": "Accept an empty `device` as the default output. For the legacy player, also reset the `output` it inherits if that names a sink."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/instances.cpp",
+   "line": 186,
+   "explanation": "Reset with `archive: false` deletes only the advanced config folder. The state folders of the extra players and line-ins, including their identity and pairing data, stay in `state/players` and `state/sources` with nothing left that refers to them.",
+   "fix": "When not archiving, also remove the state folders of the non-legacy instances."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/instances.cpp",
+   "line": 87,
+   "explanation": "`buffer_seconds` is loaded and written to config.yaml, but nothing uses it, so changing it has no effect.",
+   "fix": "Leave it out until something uses it."
+  },
+  {
+   "severity": "minor",
+   "file": "local_audio/CHANGELOG.md",
+   "line": null,
+   "explanation": "The changelog and READMEs don't mention promotion and reset, extra players, line-ins or the new player API. They also don't say that the name and port options stop applying to a promoted player.",
+   "fix": "Add a changelog entry and a short Advanced Mode section."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Stopping the Basic player for a promotion doesn't end the manager: `finished()` returns for a child being removed before it reaches the ExitOnFailure branch.",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 217
+  },
+  {
+   "fact": "Moving the saved-settings call from the audio callback into `Advanced` loses nothing in Basic Mode, because `apply_saved_settings` returns early unless Advanced Mode is on.",
+   "file": "manager/src/audio_api.cpp",
+   "line": 94
+  },
+  {
+   "fact": "If the optional HTTP port is busy there is no `Advanced` object, and the Basic player is still started even when Advanced Mode is configured.",
+   "file": "manager/src/main.cpp",
+   "line": 35
+  }
+ ],
+ "unread": [],
+ "summary": "Five problems and four minor points. The main ones concern promotion and upgrades: the control socket moves, the local pairing setting is ignored, and an old Advanced Mode marker leaves no player running.",
+ "request_id": "local-audio-addon-82-issue-8294830478",
+ "seconds": 376.13420592499995,
+ "credits": 172.18294
+}
