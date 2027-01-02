@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3a5f21602e134f3a12fc73ac5fd38ec97644bcb4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 567,
+   "explanation": "A sync that changes the nesting changes the item ids of those series, but the cached recommendation shelves keep the old ids for up to an hour, and an expired copy is still served once. Opening or playing such a series from \"Continue series\", which is on by default, then fails with \"Collection not found\", both after switching the option and when new books change the nesting.",
+   "fix": "After a successful audiobook sync, call `self._schedule_recommendation_refresh()` if the series ancestors differ from those in `previous`, and add a test for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `series_ancestors` parameter of `parse_audiobook` is optional and defaults to no nesting, so callers that leave it out still get flat series.",
+   "file": "music_assistant/providers/audiobookshelf/parsers.py",
+   "line": 279
+  },
+  {
+   "fact": "The new `series_ancestors` field has an empty default, so library data cached by an older version still loads.",
+   "file": "music_assistant/providers/audiobookshelf/helpers.py",
+   "line": 43
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: recommendation shelves keep outdated series ids after a sync changes the nesting. The endless paging and the search per nested series from the previous review are both fixed.",
+ "request_id": "server-9720-issue-8307783359",
+ "seconds": 89.03746282200001,
+ "credits": 94.7057
+}
