@@ -7,45 +7,45 @@
    "severity": "critical",
    "file": "music_assistant/providers/audible/audible_helper.py",
    "line": 1125,
-   "explanation": "A started book gets a resume position but `fully_played` stays None, so `_set_playlog` stores NULL. `in_progress_items` filters on `p.fully_played = 0`, which never matches NULL, so books started in the Audible app don't show in In Progress, and a book already listed there disappears once a newer Audible position replaces its row.",
-   "fix": "Set `book.fully_played = False` next to `resume_position_ms`. Expect False instead of None in the library test, and assert that `in_progress_items` returns the book after a sync; the sync test's `bool(...)` currently hides the NULL."
+   "explanation": "A started book gets a resume position but `fully_played` stays None, so `_set_playlog` stores NULL, while `in_progress_items` only lists rows with `fully_played = 0`. Books started in Audible never show in In Progress, and a newer Audible position replaces an existing row's 0 with NULL, so a book already listed there disappears.",
+   "fix": "Set `book.fully_played = False` together with the resume position. Expect `False` in the library test and check `in_progress_items` after a sync, as `bool()` in the sync test hides the NULL."
   },
   {
-   "severity": "minor",
-   "file": "music_assistant/controllers/music/media/audiobooks.py",
-   "line": 713,
-   "explanation": "Audible progress now reaches this INSERT OR REPLACE during the library sync, and it leaves out `playback_speed`. A listener who set 1.5x in Music Assistant and then listens on in the Audible app gets the stored speed reset to 1.0 by the next sync.",
-   "fix": "Keep the existing row's `playback_speed` when replacing it, or update the row instead of replacing it."
-  },
-  {
-   "severity": "minor",
+   "severity": "problem",
    "file": "music_assistant/providers/audible/audible_helper.py",
-   "line": null,
-   "explanation": "The new private methods `_fetch_last_positions`, `_parse_last_positions` and `_set_progress` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
-   "fix": "Shorten each to a single-line docstring."
+   "line": 296,
+   "explanation": "`known_asins` holds every book with any stored progress, not only finished ones. If a book syncs at 10% and the listener then marks it as finished in Audible with the position still at 10%, `_set_progress` takes it for a second listen and the book stays in progress instead of being marked as played.",
+   "fix": "Only allow a second listen when the book was already finished before, for example by remembering the finished state seen at the last sync, and add a test for started, then marked as finished."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 289,
+   "explanation": "This loop yields every started or finished book without suspending itself, so it relies on each consumer to let other tasks run. The event loop section in `AGENTS.md` requires a suspend in every round, also in the async generator that builds the items.",
+   "fix": "Add `await asyncio.sleep(0)` at the start of each round."
   }
  ],
  "earlier": [],
  "blast_radius": [
   {
-   "fact": "The sync passes every Audible book through `resume_point_changed`, which ignores positions within the tolerance and otherwise only accepts a provider point that wins, so unchanged progress is not rewritten on each sync.",
-   "file": "music_assistant/controllers/music/media/base.py",
-   "line": 327
+   "fact": "The only code that passes positions to `set_last_position` is `on_played`, which returns early for position 0 when the item is playing or fully played, so accepting 0 there only sends a reset for an item marked as unplayed.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 208
   },
   {
-   "fact": "Queue reports under 5 seconds are not recorded unless the item played to its end, so a normal playback start or stop does not trigger the new reset at position 0.",
+   "fact": "The queue does not record plays under 5 seconds unless the item played to its end, so stopping a book right after it starts does not trigger the new reset.",
    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-   "line": 1513
+   "line": 1515
   },
   {
-   "fact": "The in-progress listing requires `fully_played = 0`, so the sync must store False rather than NULL for a started book.",
-   "file": "music_assistant/controllers/music/controller.py",
-   "line": 1455
+   "fact": "`_fetch_last_position` still returns a (position, timestamp) tuple or None, so the unpacking in `get_audible_resume_position` and the index in `get_last_position` keep working.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1042
   }
  ],
  "unread": [],
- "summary": "One critical point: books started in the Audible app are stored with an unset played state, so they don't show in In Progress. Two minor points cover the stored playback speed and docstring style.",
- "request_id": "server-8924-push-6b760fea81cc",
- "seconds": 150.12395768699997,
- "credits": 126.07636
+ "summary": "One critical point and two problems: books started in Audible don't show in In Progress, a partly heard book marked as finished can stay in progress, and one loop over the library doesn't suspend.",
+ "request_id": "server-8924-issue-8304052900",
+ "seconds": 120.95192162699999,
+ "credits": 108.28954
 }
