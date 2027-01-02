@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3ef35adbfde57bf7ff073b8907f238568654a69d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 772,
+   "explanation": "If Audible refuses the author lookup, for example with a 404 for an old author id, `_call_api` raises `ProviderUnavailableError` and `get_artist` fails although the artist is known. The artist metadata refresh only skips `MediaNotFoundError`, so it stops before saving `last_refresh`, and the missing-metadata scan can pick the same author again and repeat the request.",
+   "fix": "Treat a not-found answer for the picture and biography as no details and return the artist without them. Keep raising temporary errors."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1539,
+   "explanation": "The docstring of the private function `_parse_contributors` spans several lines and has a parameter list, while the team keeps private docstrings to one line.",
+   "fix": "Keep only the first sentence as a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed author and narrator helpers have no callers left in the repository; both browse folders now go through `_browse_artists`.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 136
+  },
+  {
+   "fact": "Books stored with plain author names show the linked artists after a sync, because linked artists take precedence over the stored names.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 869
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a refused author lookup makes the whole artist refresh fail, and one private docstring is longer than the team's style. The two points from the earlier review are fixed in the current code.",
+ "request_id": "server-9723-push-3ef35adbfde5",
+ "seconds": 135.53308255399998,
+ "credits": 121.0545
+}
