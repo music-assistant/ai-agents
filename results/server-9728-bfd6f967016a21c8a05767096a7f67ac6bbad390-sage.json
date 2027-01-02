@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bfd6f967016a21c8a05767096a7f67ac6bbad390",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5084,
+   "explanation": "The album takes the format of whichever file is parsed first (the result is then cached per album folder for 120 s), but `get_album_dir` also maps files one level down to the same album, so `Album/Stereo` and `Album/5.1`, or a stereo disc and a 5.1 disc, share one mapping. Such an album is labelled stereo or 5.1/hi-res depending on parse order, and a later change to a single file can flip it; choose the format deterministically across the album's files, or leave it unset when they differ.",
+   "principle": "Review for correctness and bugs: the stored album format should describe the album, not depend on which of its files was parsed first.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4121,
+   "explanation": "The new shared helper leaves two copies of the same logic: `_get_stream_details_for_podcast_episode` still builds an identical `AudioFormat` inline, and `cue.py` keeps its own `_audio_format_from_tags`, which omits `codec_type`. A CUE album now carries a codec type that its own tracks lack; use this helper in both places.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9728-issue-8305604138",
+ "seconds": 65.69790078000001,
+ "credits": 67.9613
+}
