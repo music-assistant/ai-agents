@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8c85a748d07bc15ad3f96612ebc54c16df15e12d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "web/src/components/audio/SinkCard.vue",
+   "line": 31,
+   "explanation": "The volume slider and test tone stay enabled for an unloaded sink, for example after its USB DAC is unplugged. The manager then answers 503 without a message, so the card says PulseAudio is unavailable although only this sink is missing.",
+   "fix": "Disable the volume slider and test tone while `sink.loaded` is false, or show that the sink isn't loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/wizard/PlayerBuilder.vue",
+   "line": 28,
+   "explanation": "Any 404, 405 or 409 is replaced with a generic message, even when `request` already extracted the manager's own `error` text. Once the players endpoint exists, a specific conflict reason would be hidden; `promote()` in `SetupWizard.vue` does the same.",
+   "fix": "Show the manager's error text when it sent one, and use the generic message only as a fallback."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/ui/Select.vue",
+   "line": null,
+   "explanation": "The rewritten Sound Cards page was the last place that imported this component, so it is now unused. The new forms use native selects with the `.field` class instead.",
+   "fix": "Remove `Select.vue`, or use it in the new forms."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Existing GET callers pass neither a body nor a method, so `request` still calls fetch without options for them, as before.",
+   "file": "web/src/lib/api.ts",
+   "line": 96
+  },
+  {
+   "fact": "The `open` model keeps its own local state when a parent doesn't bind it, so the Stats for Nerds dialog in `PlayersView.vue` still opens and closes by itself.",
+   "file": "web/src/components/ui/Dialog.vue",
+   "line": 6
+  },
+  {
+   "fact": "`wizardOpen` is only added to the returned manager object; every existing field is still returned, so current users of `useManager` are unaffected.",
+   "file": "web/src/composables/useManagerStream.ts",
+   "line": 82
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, and the six points from the previous review are fixed in the current code. Three minor points remain: controls on unloaded sinks, hidden manager error text and an unused component.",
+ "request_id": "local-audio-addon-81-issue-8294830212",
+ "seconds": 151.993045855,
+ "credits": 88.22098
+}
