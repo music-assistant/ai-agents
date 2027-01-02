@@ -1,0 +1,77 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "691e19f193ac058e7a5ae9f0e8d055294835a371",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 804,
+   "explanation": "Groups are sorted by their number of recently played or queued tracks. Once every album was heard within the song window (a week by default), that number is the album's length, so each refill picks the same shortest albums again and the longer ones stop playing.",
+   "fix": "Once no fresh group is left, order by least recently played, or sort by the share of blocked tracks and keep the random order for ties. Add a test where every group was played."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 804,
+   "explanation": "The sort key checks every track of every selected source in one go, and each check parses the title and builds song keys. With a large folder or long playlists, every queue refill can hold the event loop long enough to make playback stutter.",
+   "fix": "Count the blocked tracks per group in a loop with `await asyncio.sleep(0)` per track, then sort on those counts."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 131,
+   "explanation": "A non-dynamic playlist with ordered playback still shuffles its sources on every evaluation, and playback evaluates it again instead of using the displayed list. Starting from a chosen track then skips every album that moved ahead of it in the new order.",
+   "fix": "Keep the group order stable for non-dynamic playlists, for example with a shuffle seeded per playlist, or start playback from the displayed listing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 803,
+   "explanation": "This section still says a dynamic queue always plays with shuffle on, and the managed pool section (line 721) says every top-up is recency-gated and spaced by artist. Both are now wrong for a queue that plays only an ordered playlist.",
+   "fix": "Mention the ordered playlist exception in both sections, or refer to the invariant that describes it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1727,
+   "explanation": "`keeps_order` is not saved, so after a restart it is false until the next refill. Adding a source before then skips this branch: the queue mixes its sources while shuffle stays shown as off, and the user can't change it because a dynamic queue locks the toggle.",
+   "fix": "When the queue has more than one source, turn shuffle on whenever it is off, without depending on `keeps_order`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code replaced the base branch's comment about the batch size with a different one that gives a fixed figure of about 55 tracks. The move should not change existing comments.",
+   "fix": "Restore the comment from the base branch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`dynamic_playlist_keeps_order` returns False by default and only the smart playlist provider overrides it, so dynamic playlists of other providers keep the mixed, recency-gated refill.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 116
+  },
+  {
+   "fact": "`is_smart_shuffle_active` now follows the shuffle state on a dynamic queue. Entering dynamic mode still forces shuffle on first, so queues without an ordered playlist report the same as before.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1577
+  },
+  {
+   "fact": "The published track filter now also rejects queued tracks. Providers that call `filter_tracks` get the full list back when everything is rejected, so the stricter filter can't empty their batch.",
+   "file": "music_assistant/helpers/track_filter.py",
+   "line": 68
+  },
+  {
+   "fact": "The only import of the smart playlist package from elsewhere in the server is `SmartPlaylistProvider`, which the package still exports after the module split.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 129
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems and two minor points. The main ones are in ordered playback: refills can keep repeating the shortest albums, and the group sort can block the event loop on large selections.",
+ "request_id": "server-8261-push-691e19f193ac",
+ "seconds": 241.137105705,
+ "credits": 271.12066
+}
