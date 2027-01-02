@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "12c67aeb5ed7447d23a43c2c481fa5c63cab5fc9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1081,
+   "explanation": "When another play request omits its enqueue option, `_only_enqueues_by_default` can await a slow provider lookup before dropping the current load. The unwanted track can start during that lookup, and a stop issued meanwhile cannot cancel the new request because it has not registered its own loading start yet."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3956,
+   "explanation": "The cancellable scope starts after the asynchronous resume-position and playback-speed lookups. A stop or replacement arriving during either lookup still waits behind the playback lock and lets the unwanted audiobook or episode start; include those lookups in the cancellable preparation phase."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3962,
+   "explanation": "If `_load_start_item` skips an unavailable track and is loading its successor when interrupted, this restores the original unavailable item rather than the item actually loading. A subsequent Next can consequently start the very track the user tried to skip; retain the current attempt's index and position when dropping the load."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scenarios/test_loading_start.py",
+   "line": 210,
+   "explanation": "The lookup-interruption test advances past the entire simulated lookup before checking the result, so it does not establish that the interrupting command completes immediately. Assert completion before advancing time for requests whose playback option is already known."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/scenarios/test_loading_start.py",
+   "line": 39,
+   "explanation": "The private `_loading` helper has a multi-line docstring with parameter and return documentation; reduce it to a single line describing the fixture it prepares."
+  }
+ ],
+ "request_id": "server-9709-issue-8296317961",
+ "seconds": 30.93943989200001,
+ "credits": 48.15048
+}
