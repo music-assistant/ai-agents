@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a18172e05d7cbdde41155c5aa995f3975e6db17",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1611,
+   "explanation": "Play or resume can silently cancel an earlier pick that is still being looked up before it has the player lock, such as a pick without an option on a member of an idle group whose picks go to the group. Resume ends in `play_index`, which takes the place of every earlier start, so the old track plays and the pick is lost, although the README says play and resume wait for it.",
+   "fix": "Have `resume` start its item without dropping earlier starts, for example through `_handle_play_index`, and add a test that presses Play on an idle group during such a lookup."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3094,
+   "explanation": "`_step` drops a loading start even when the server steps by itself, unlike `play_index`, which checks `continues_playback()`. MusicCast calls `next` 3 seconds after a track ends (`providers/musiccast/player.py` line 1044), so a track the user picks in that time and that still loads is cancelled, and the one after it plays.",
+   "fix": "Don't drop a loading start in `_step` when `continues_playback()` is true, and have the MusicCast advance skip its `next` while a start is loading."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Playback that the server continues through `play_index` does not drop a start that still loads, because `drop_loading` is off inside `without_member_power_on`. The next-track calls in `playback_tracker.py` and `stream_end.py` all run inside it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1650
+  },
+  {
+   "fact": "A stop called by a command that already holds the player lock, such as a queue transfer, does not drop picks that wait behind it: outside a play action, a lock holder gets an empty list of earlier actions.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3362
+  },
+  {
+   "fact": "The pause timeout, the fake pause end and the external power off stop all check `_has_waiting_start`, which now also counts starts that load or wait for their turn, so none of them cancels a fresh pick.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 971
+  },
+  {
+   "fact": "Media that is only enqueued is never cancelled by a stop or a pick: `_drop_loading` leaves a start alone once `starts_playback` is False.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3337
+  },
+  {
+   "fact": "Moving `play_index` off the decorator keeps its lock and power-on behavior for provider callers, as `_handle_play_index` carries the same decorator.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4019
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: play or resume can silently cancel a pick that is still being looked up, and MusicCast's automatic next can cancel a track that still loads. The two points from the last review, on the pause timeout and on adding a track after Next, are fixed and have tests.",
+ "request_id": "server-9709-issue-8299639328",
+ "seconds": 354.965621476,
+ "credits": 201.5691
+}
