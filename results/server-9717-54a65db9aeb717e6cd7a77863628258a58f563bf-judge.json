@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not a regression. The check already ignored near-zero reports on every queue type once the local position passed five seconds. Before this PR the local position stayed at the start offset until the first five-second report, so the 4,000 ms to 500 ms seek on a track started from zero was ignored as well. Using the three-second threshold here is also the change requested in the previous review, and a new test covers the radio refill.",
+    "reason": "Not a regression. Before this PR the local position stayed at the track's start offset until the first five-second report, so going from 4,000 ms to 500 ms in a track played from the start was ignored as small drift. Near-zero reports beyond five seconds were already ignored for every queue type. The three-second threshold is also what the earlier review on this PR asked for, and it was accepted on this same head commit. What remains is a peer jump back to the first second while only three to five seconds in, which has little effect in normal use. Navigation to an item and seeks from Music Assistant don't go through this check.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 1634
    }
@@ -18,12 +18,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A radio queue rebuild three to five seconds into a track could be mistaken for a seek and restart it. Use the three-second threshold for ignoring rebuilds and add a test.",
+    "point": "A radio queue rebuild on another device three to five seconds into a track could restart it; use the three-second threshold and add a test.",
     "raised_by": [
      "pullreview-6589142267",
      "review-5121596799"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6589407571"
+    ],
     "status": "addressed"
    }
   ],
@@ -33,7 +35,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! This looks good. Music Assistant no longer mistakes normal playback between progress reports for a seek.\n\nThe issue we raised earlier is fixed too: rebuilding the radio queue on another device three to five seconds into a track no longer restarts it. The new test covers that case.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @luismanuel001! This looks good. Music Assistant now estimates playback position between progress reports without getting ahead of the audio supplied, so it no longer mistakes normal playback for a seek.\n\nThe earlier issue is fixed too: rebuilding the radio queue on another device three to five seconds into a track no longer restarts it. The new test covers that case.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed. The earlier point about radio queue rebuilds is fixed and covered by a test."
+  "summary": "No changes needed. The false seeks between progress reports are fixed, and the radio queue rebuild point raised earlier is fixed and tested."
  },
- "request_id": "server-9717-push-54a65db9aeb7",
- "seconds": 32.32928144800002,
- "credits": 36.3325
+ "request_id": "server-9717-refresh-54a65db9aeb7-2701021156",
+ "seconds": 31.17116937899999,
+ "credits": 33.43532
 }
