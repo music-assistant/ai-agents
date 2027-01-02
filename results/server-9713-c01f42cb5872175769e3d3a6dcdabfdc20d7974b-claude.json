@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c01f42cb5872175769e3d3a6dcdabfdc20d7974b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1439,
+   "explanation": "The chosen version's copy is added only to the queued library track, but `_load_item` (queue_loader.py lines 463-468) replaces that track with the stored library row before the stream is selected. When the row is linked to another edition on the same service, the pinned copy is gone, the pin matches nothing, and the other edition or another source plays instead of the requested version.",
+   "fix": "When `_load_item` swaps in the library row, carry over the pinned mapping of a `source_pinned` item if the row lacks it, without storing it. Add a test that resolves such an album track, runs it through `_load_item` and checks which copy streams."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without `pin_source`, only an audiobook gets a played copy, as before, so other existing play requests reach the resolver with no copy to pin.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1124
+  },
+  {
+   "fact": "`playback_listing` only takes the new path when a version is given; without one it still calls `_assemble` for a library album, so the automatic album play is unchanged.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 627
+  },
+  {
+   "fact": "The normal album listing keeps own entries only for tracks outside the library, so the new merging of copies onto a library track in `_album_items` only affects version plays.",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 83
+  },
+  {
+   "fact": "The shared policy helper does what the inline audiobook and episode code did: it drops the upgrade threshold and turns per-track ranking into best quality, so their pins behave as before.",
+   "file": "music_assistant/controllers/streams/stream_sources.py",
+   "line": 170
+  },
+  {
+   "fact": "`_library_row` still returns a row only when the ids or ISRCs name exactly one, and otherwise falls through to position and title, so moving that lookup to `_identified_rows` changes nothing for it.",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 477
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: a library track linked to another edition on the same service loses the requested copy when the queue loads it, so the wrong version can play. `API_SCHEMA_VERSION` stays at 151 while `play_media` gains a parameter; whether that needs a bump could not be checked, as the last release's number is not in the files.",
+ "request_id": "server-9713-issue-8298649291",
+ "seconds": 109.570890718,
+ "credits": 120.41376
+}
