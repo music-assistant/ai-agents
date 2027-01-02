@@ -1,0 +1,420 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "691e19f193ac058e7a5ae9f0e8d055294835a371",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The sort key is the absolute number of recently played or queued tracks. Once every group was heard within the song window, that number is the group's length, so each refill picks the same shortest groups and the longer ones starve. The existing test only covers the case where fresh groups are left.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 804
+   },
+   {
+    "ids": [
+     "A6",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The sort calls the recency filter for every track of every group without suspending. Each call parses the title and builds song keys, and this runs on every refill, so a large folder can hold the event loop.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 804
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Adding the same ordered playlist again leaves one distinct URI, so keeps_order stays on while blend() picks single tracks and interleaves them into the upcoming items. Albums are split while shuffle shows as off. It affects only the upcoming items at that moment, and later refills are ordered again, so it is not critical.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1727
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A refill recomputes keeps_order, but _fill_dynamic_tracks never updates shuffle_enabled or smart_shuffle_active. After an added finite source is used up, or the ordering rule is edited, the locked shuffle state contradicts how the queue plays. Playback itself goes on, so it is not critical.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 779
+   },
+   {
+    "ids": [
+     "B1",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "keeps_order is runtime-only while the shuffle state is kept across a restart. Adding a source before the next refill skips this branch, and no later refill turns shuffle back on, so the mixed queue stays shown as unshuffled with the toggle locked.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1727
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Ordered playlists can still be created with is_dynamic=False. Those are evaluated again on playback and the groups are shuffled each time, so starting from a displayed track can drop albums that moved ahead of it. The earlier request is only resolved for dynamic playlists.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 131
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README still says that a dynamic queue plays with shuffle on and that every top-up is recency-gated. Both are wrong for an ordered playlist, and AGENTS.md requires the README to be corrected in the same PR.",
+    "file": "music_assistant/controllers/player_queues/README.md",
+    "line": 803
+   },
+   {
+    "ids": [
+     "A1",
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Create and update check only playlists and folders, so an unsupported or inaccessible track or album can be saved. Evaluation still resolves sources as the user and skips the ones it can't use. It takes a source the user could not normally pick, so this is missing early validation rather than broken playback.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 982
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The cleanup does one library lookup per source, but only when a user explicitly runs it. Each lookup is awaited separately, so other queries can run in between. Batching would be tidier.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1157
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop does not suspend, but it only does an id lookup and an append per track, which takes a few milliseconds even for a very large folder. The expensive loops around it already yield.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 198
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines ask to keep to one line.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 794
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The PR does combine the module split with the feature. This was already raised as a suggestion in the first review and not repeated in the later ones. Splitting it after several review rounds would bring little.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "B6",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The move replaced the base branch's comment about the batch size with a different one that gives a fixed figure, without a need for it.",
+    "file": "music_assistant/providers/smart_playlist/evaluator.py",
+    "line": 676
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The set_shuffle docstring still says a dynamic queue is always shuffled, which is no longer true for an ordered playlist.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 691
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unavailable saved playlist breaks listing, editing and playing smart playlists.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463733"
+    ],
+    "settled_by": [
+     "review-4986383732",
+     "review-4986394465"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Deleted sources are put back on every save and block ordered playback.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463740"
+    ],
+    "settled_by": [
+     "review-4986383792",
+     "review-4986394531"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Generating a static playlist ignores the requested track count with ordered playback on.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463749"
+    ],
+    "settled_by": [
+     "review-4986383845",
+     "review-4986394606"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The source filter and dedupe loops never suspend.",
+    "raised_by": [
+     "pullreview-6400578250",
+     "review-4969463756"
+    ],
+    "settled_by": [
+     "review-4986383896",
+     "review-4986394692"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Consider moving the module split and test moves into their own PR.",
+    "raised_by": [
+     "pullreview-6400578250"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Grouping and sorting folder tracks holds the event loop.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961061"
+    ],
+    "settled_by": [
+     "review-5023996677",
+     "review-5024031685"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Removing an artist or album used in a filter breaks the smart playlist.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961055"
+    ],
+    "settled_by": [
+     "review-5023996705",
+     "review-5024032082"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A source playlist that becomes dynamic stops the whole ordered playlist.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961013"
+    ],
+    "settled_by": [
+     "review-5023996719",
+     "review-5024032453"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Collecting provider IDs for a large selection holds the event loop.",
+    "raised_by": [
+     "pullreview-6467299978",
+     "review-5022961068"
+    ],
+    "settled_by": [
+     "review-5023996735",
+     "review-5024032768"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Every queue refill fetches the selected streaming albums again instead of using the cache.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120525"
+    ],
+    "settled_by": [
+     "review-5024473661",
+     "review-5024707004"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A temporary failure at one music service stops the whole smart playlist.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120516"
+    ],
+    "settled_by": [
+     "review-5024473667",
+     "review-5024707241"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Source visibility is checked with a separate query per library track or album.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120541"
+    ],
+    "settled_by": [
+     "review-5024473714",
+     "review-5024707552"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ordered album-only playlists are marked dynamic while the queue rearranges their tracks on refill.",
+    "raised_by": [
+     "pullreview-6468714644",
+     "review-5024120496"
+    ],
+    "settled_by": [
+     "review-5121009821",
+     "review-5121024074"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A smart playlist that includes itself hangs when opened.",
+    "raised_by": [
+     "pullreview-6588569597",
+     "review-5121075102"
+    ],
+    "settled_by": [
+     "review-5121123243",
+     "review-5121132725"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Artist and album filters miss tracks from services that identify them by domain.",
+    "raised_by": [
+     "pullreview-6588569597",
+     "review-5121075105"
+    ],
+    "settled_by": [
+     "review-5121123357",
+     "review-5121132801"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cleanup misses an unfollowed streaming playlist, which keeps blocking ordered playback.",
+    "raised_by": [
+     "pullreview-6588781785",
+     "review-5121268028"
+    ],
+    "settled_by": [
+     "review-5122250469"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Starting playback from a chosen track reshuffles the sources and can skip albums shown after it.",
+    "raised_by": [
+     "pullreview-6588781785",
+     "review-5121268033"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Opening the smart playlist list runs a separate library query per source playlist.",
+    "raised_by": [
+     "pullreview-6588781785",
+     "review-5121268037"
+    ],
+    "settled_by": [
+     "review-5122250671"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The selected-source mode is in good shape, but ordered playback still needs work on album selection, shuffle settings and keeping playback responsive. Two requests from the last review are fixed: cleanup now removes unfollowed streaming playlists, and opening the smart playlist list now looks up source playlists in batches.\n\n**Requested changes**\n\n1. [PROBLEM] Once all selected albums have played recently, the queue keeps repeating the shortest ones and stops playing the longer ones (see the comment on `provider.py`).\n2. [PROBLEM] Checking every track in a large folder on each queue refill can make playback stutter (see the comment on `provider.py`).\n3. [PROBLEM] Adding the same ordered playlist again breaks up upcoming albums even though shuffle still shows as off (see the comment on `queue_loader.py`).\n4. [PROBLEM] A refill can switch between ordered and mixed playback without updating the locked shuffle setting (see the comment on `queue_loader.py`).\n5. [PROBLEM] After a restart, adding another source before the next refill can leave shuffle locked off while the queue mixes sources (see the comment on `queue_loader.py`).\n6. [PROBLEM] The fix for starting from a chosen track covers dynamic playlists, but non-dynamic ordered playlists still reshuffle their sources at playback and can skip albums shown after that track. In `source_evaluator.py` at line 131, keep the displayed source order when starting playback from that list.\n7. [PROBLEM] The player queues README still says dynamic queues always have shuffle on and every refill filters out recently played tracks. Update `music_assistant/controllers/player_queues/README.md` at lines 803 and 721 to explain the exceptions for ordered playback, in line with the [project standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 804,
+    "body": "[PROBLEM] Once every album has played within the recent-play window (a week by default), counting recently played tracks amounts to counting the tracks on each album. That makes the shortest albums win every refill while longer ones stop playing. When no tracks in a group are fresh, give priority to groups played longest ago, put groups still in the queue last, and add a test where every group has played recently.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 804,
+    "body": "[PROBLEM] On every refill, ranking the groups checks every track title without giving other tasks a chance to run, so a large folder can make playback stutter. Calculate the scores before sorting, using `await asyncio.sleep(0)` after each track to let other tasks run, then sort by those scores.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1727,
+    "body": "[PROBLEM] Adding the same ordered playlist again leaves the queue with just one distinct source, so shuffle stays off, but individual tracks get mixed into the upcoming albums. Append whole groups in this case or leave the upcoming tracks untouched.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1727,
+    "body": "[PROBLEM] After a restart, the queue remembers that shuffle was off but forgets that it was preserving source order. Adding another source before the next refill then leaves shuffle locked off even though the queue mixes the sources. Turn shuffle on whenever it's off and the queue has more than one distinct source, regardless of whether it remembers the previous order setting.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 779,
+    "body": "[PROBLEM] When an added album runs out or someone changes the ordering setting during playback, the refill above can switch how the queue plays without updating the shuffle controls. Users can't correct this because shuffle is locked on a dynamic queue. Update both shuffle and smart shuffle after the refill to match how the queue now plays.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Seven problems remain, mostly in how ordered playback picks albums and keeps the queue's shuffle state right; one of them is still open from the last review. The other two changes requested in that review are fixed."
+ },
+ "request_id": "server-8261-push-691e19f193ac",
+ "seconds": 162.51019826499999,
+ "credits": 134.41958
+}
