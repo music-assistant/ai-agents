@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6644612a4f7b5fb195991949f6834287d99a070a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/PlayerCard.test.ts",
+   "line": 884,
+   "explanation": "`playerCommandStop` isn't cleared between tests, and the earlier stop tests already call it with the same \"player\" id. This assertion, and the one for the grouped player at line 869, would still pass if the click sent no stop command.",
+   "fix": "Call `vi.clearAllMocks()` at the start of the `beforeEach` in this file."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`usePlayActionInProgress` still defaults to the active player, so the callers that pass no argument (MediaRowList, DetailHeroPlayButton, ArtistTopTracksRow and useMediaPlayState) behave as before.",
+   "file": "src/composables/usePlayActionInProgress.ts",
+   "line": 15
+  },
+  {
+   "fact": "`usePlayPauseCommand` no longer returns `isLoading`, and `showStop` now includes the playing check. Its only callers are PlayBtn, which is updated to match, and the space bar shortcut, which uses only `isDisabled` and `playPause`.",
+   "file": "src/composables/usePlayPauseShortcut.ts",
+   "line": 20
+  },
+  {
+   "fact": "`showStop` drives the disabled state, the command and the button's icon and label, so the main button sends Stop exactly when it shows Stop.",
+   "file": "src/composables/usePlayPauseCommand.ts",
+   "line": 70
+  }
+ ],
+ "unread": [],
+ "summary": "The main button, player cards and space bar all offer Stop while a track loads, and existing callers keep working. One minor point: the player card stop tests can pass on calls left over from earlier tests.",
+ "request_id": "frontend-3901-push-6644612a4f7b",
+ "seconds": 53.62022766000001,
+ "credits": 59.01512
+}
