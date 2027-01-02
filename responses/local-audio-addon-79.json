@@ -192,5 +192,117 @@
    "my review of this commit raised a critical or a problem that no maintainer waived"
   ],
   "backport_applies": null
+ },
+ {
+  "request_id": "local-audio-addon-79-refresh-f01e72d30cd9-2701012356",
+  "attempt": 1,
+  "time": "2027-01-02T00:00:06Z",
+  "talk_at": "2027-01-01T23:57:16Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "f01e72d30cd90c799b9c51f00807167a48d39b09",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "f01e72d30cd90c799b9c51f00807167a48d39b09",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] manager/src/audio_api.cpp:92: Already decided on this head. Restoration runs only while boot_mute_pending_ is true, which is cleared on the first available snapshot, so reconnects and later device changes never reload missing sinks.",
+   "[critical] manager/src/audio_api.h:27: Already decided on this head. The default path is inside the container, config.yaml maps only the app's config folder besides `audio: true`, and no caller passes another path, so the importer can't see the host's file.",
+   "[problem] manager/src/audio_api.cpp:369: Already decided on this head as a problem. comment() disables the selected remap without checking whether an unselected combine sink in default.pa uses it, but this only affects partial imports.",
+   "[problem] manager/src/custom_sinks.cpp:167: When saved identifiers match no live sink, resolve() keeps the old name and ready() accepts any live sink with that name. This can happen with two identical DACs without serial numbers when one is absent at boot, but it needs that specific setup.",
+   "[problem] manager/src/default_pa_parser.cpp:65: Already decided on this head. parse_module() ignores unknown arguments such as rate, format and adjust_time, and arguments() never writes them back.",
+   "[problem] manager/src/audio_api.cpp:279: Already decided on this head. Only volume and description are copied from the old definition, and the endpoint rejects a remix field.",
+   "[problem] manager/src/custom_sinks.cpp:175: Already decided on this head. Both slaves can resolve to the one remaining output of a card, validate() then throws, and the whole read fails for the device list and every sink request.",
+   "[problem] manager/src/audio_api.cpp:354: Already decided on this head. The volume route checks only 0 to 100 and saves the value, and load() applies the saved value without checking max_volume.",
+   "[problem] manager/src/custom_sinks.cpp:256: Already decided on this head. restore() skips a sink that isn't ready or fails to load without logging its name or the reason.",
+   "[problem] manager/src/default_pa_parser.cpp:41: Already decided on this head. contents() never checks that the file opened, so a missing or unreadable file looks like an empty one."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": false
+  },
+  "open_points": [
+   {
+    "point": "Restore missing sinks when PulseAudio reconnects and when devices change.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Make the host's default.pa accessible to the importer, or leave the import feature out.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Keep one combined sink with duplicate matches from making the whole saved configuration unreadable.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Cap custom sink volume at the saved maximum when setting it and when loading the sink.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Preserve the remix settings when editing an imported remap sink.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Log which saved sink failed to restore and why.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Return a clear error when default.pa is missing or can't be opened.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Keep a partial import from breaking a combined sink left in default.pa.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Preserve settings such as rate, format and adjust_time on import, or reject definitions that can't be reproduced.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
