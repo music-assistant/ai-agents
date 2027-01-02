@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e3499011ec283dfdbfa6e305bbf75173f380b7a2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/pulseaudio/run",
+   "line": 52,
+   "explanation": "The service never removes a stale /run/pulse/native before starting the daemon. After an unclean stop (power loss, docker kill) the old socket satisfies wait_for_socket at once in sendspin-cli/run, so the single `pactl info` can run before PulseAudio listens, and the resulting exit 1 halts the container; delete the unmounted stale socket before the player can wait on it (e.g. in the init oneshot).",
+   "principle": "/run lives in the container's writable layer and survives an unclean stop, so bundled daemons clear their leftover pid and socket files before starting, as the avahi service does.",
+   "citation_url": "https://github.com/music-assistant/local-audio-addon/blob/main/rootfs/etc/s6-overlay/s6-rc.d/avahi/run"
+  },
+  {
+   "severity": "problem",
+   "file": "local_audio/CHANGELOG.md",
+   "line": 3,
+   "explanation": "The changes are filed under `## Unreleased` and `version:` in local_audio/config.yaml stays at 0.4.3. scripts/release_notes.sh only collects `## X.Y.Z` sections, so these notes are left out of the GitHub Release unless someone renames the section later.",
+   "principle": "The version is bumped by the pull request that makes the change, not at release time: local_audio/config.yaml carries it and local_audio/CHANGELOG.md gains its version section as part of the work.",
+   "citation_url": "https://github.com/music-assistant/local-audio-addon/blob/main/README.md#cutting-a-release"
+  },
+  {
+   "severity": "problem",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/pulseaudio/run",
+   "line": 1,
+   "explanation": "The PR combines two independent features: token/session authentication for the standalone web UI, and a new bundled PulseAudio service with its own modes and image packages. Either could ship and be reverted without the other, so the PulseAudio part belongs in its own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 93,
+   "explanation": "Bundled mode sets SENDSPIN_OUTPUT to `pulse` itself, but warn_if_output_changed_meaning only skips the add-on. Every bundled start therefore logs that `pulse` changed meaning from ALSA's plugin PCM, to users who never wrote that value; skip the notice when the image chose the default.",
+   "principle": "The changed-meaning notice is for Compose users who set SENDSPIN_OUTPUT to `pulse` or `pipewire` themselves; an output the image picks on its own logs no such line.",
+   "citation_url": "https://github.com/music-assistant/local-audio-addon/blob/main/README.md#upgrading-from-019-or-earlier"
+  }
+ ],
+ "request_id": "local-audio-addon-87-issue-8298689950",
+ "seconds": 130.078458354,
+ "credits": 126.6732
+}
