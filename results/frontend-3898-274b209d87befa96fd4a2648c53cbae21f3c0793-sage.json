@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "274b209d87befa96fd4a2648c53cbae21f3c0793",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 306,
+   "explanation": "The soft edge trails the front and `to` is capped at the word's own width, so the last ~2.4 characters are still partly transparent until the word flips to \"solid\" in one frame. Words therefore snap at every word end (a 2-character word fades across its whole width, then pops), which contradicts the docstring's claims that the edge is \"centred on the front\" and hands over \"without a seam\".",
+   "principle": "Docstrings must accurately describe the current behavior to the caller; the code does not do what this one promises.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 677,
+   "explanation": "Every `lyrics-line--hidden` row has opacity 0 but still gets `blur(5px)`, and all rows carry `will-change: opacity, filter` even when the blur preference is off. That keeps filter layers for a whole song of invisible lines, which is costly on the older Cast and Android TV runtimes this view supports; limit the blur and `will-change` to visible rows.",
+   "principle": "Avoid needless background work for hidden or off-by-default content.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 668,
+   "explanation": "The distant-line blur and its preference are independent of the word sweep and also affect ordinary line-synced lyrics, yet they ship in the same XL PR as the sweep, held-syllable motion and right-to-left handling (which the description does not mention). Move the blur to its own PR so each change can be reviewed separately.",
+   "principle": "Keep PRs small and single-purpose, with one functional change per PR.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 100,
+   "explanation": "`NEUTRAL` only lists ASCII punctuation and two dashes, so a Hebrew or Arabic line starting with a curly quote, an ellipsis character or \u266a is classified as left-to-right. `dir=\"auto\"` still lays the text out right-to-left, so the highlight sweeps in the wrong direction; test for the first letter (`\\p{L}`) instead, as the comment about the first strong character describes.",
+   "principle": "Fix a problem at its root cause: detect the first strong character rather than keeping an incomplete list of neutral ones.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 130,
+   "explanation": "`_lineStart` is never used, although every caller passes it and the docstring says spans run \"from the line's start\". The test named \"uses the line's start as the lead-in of its first word\" actually asserts that the line start is ignored; drop the parameter and correct the docstring and test name.",
+   "principle": "Prefer the simplest solution that works and keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 78,
+   "explanation": "Removing this component's `findActiveWord` import leaves `findActiveWord` and its helper `isWordActiveAt` in `src/helpers/wordLyrics.ts` with no production callers, only a unit test. Remove both functions and the obsolete test along with the discrete highlight they served.",
+   "principle": "Keep code simple and maintainable; do not leave dead code behind.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 104,
+   "explanation": "The `contextLines` prop is never passed by the only consumer, so it always equals its default of 3 while making the far/hidden class logic harder to follow. Replace it with a named constant.",
+   "principle": "Avoid speculative flexibility for logic with only one real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 258,
+   "explanation": "The new `.lyric-word`, `.lyric-word-base` and `.lyric-letter` layout rules (inline-grid, grid-area, white-space, max-width, overflow-wrap) are static and can all be written as Tailwind utilities. Keep the scoped block for what utilities cannot express.",
+   "principle": "Style with Tailwind utility classes first; use a scoped style block only for what utilities cannot express.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 429,
+   "explanation": "The unexplained `0.05` appears to be half of `WORD_SWELL`, so changing that constant would silently break the limit that keeps swollen words out of their neighbours. Derive it from `WORD_SWELL` or give it a name.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 845,
+   "explanation": "The description says the setting will \"Blur and dim\" distant lines, but `lyrics_blur` only toggles the blur class; the dimming is unconditional and stays when it is turned off. Describe only the blur.",
+   "principle": "Settings text should describe what the setting actually does.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705116907"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useInterfaceSettings.ts",
+   "line": 255,
+   "explanation": "The PR adds two permanent account preferences, `lyrics_karaoke` and `lyrics_blur`, without giving a use case or user demand for switching either effect off. Consider shipping sensible defaults and adding toggles only if users ask for them.",
+   "principle": "Do not add settings without a demonstrated use case and real user demand.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705122613"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/LyricsViewer.test.ts",
+   "line": 254,
+   "explanation": "This edited assertion used to check that the word without an end time was lit, but `toContain(\"color:\")` also matches the `color: transparent` of a partly filled gradient. Assert the solid text colour and the absence of `linear-gradient` so the test still catches a word that never finishes filling; line 208 has the same weakness.",
+   "principle": "Tests for new behavior must cover the edge cases they claim to cover.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  }
+ ],
+ "request_id": "frontend-3898-push-274b209d87be",
+ "seconds": 130.910566372,
+ "credits": 87.99482
+}
