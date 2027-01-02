@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2ee2107737296dc7989b760eda5b3b57e25488c6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1842,
+   "explanation": "When a worker connects while a nightly scan runs, its scan is dropped and never rescheduled, but the running scan only covers the providers it started with. On a server that cannot run Smart Fades or Sonic Analysis itself, a nightly Loudness scan that started without a worker excludes both, so the worker gets no library tracks until the next night; start the worker scan once the running one ends.",
+   "principle": "A change must fully resolve its linked issue, which requires that the library scan starts when a worker connects.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/801"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 505,
+   "explanation": "The connect callback only fires when the worker was not connected before, so a provider that appears in a later hello triggers no scan. If Sonic Analysis or Smart Fades takes longer than the fixed 30 seconds to load (first model download, or a load retry), the worker scan has already fixed its provider list without it, and its tracks wait for the nightly scan; also fire when the set of providers the worker runs grows.",
+   "principle": "Stay event-driven: react to the actual state change (the worker now runs another provider) instead of relying on an arbitrary delay.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1915,
+   "explanation": "The worker lane is only created at the start of a round, and `gather` waits for every server lane to drain `scan.pending`. If a worker connects or reconnects mid-scan, its tracks move to `for_workers` but stay there until all server-only tracks (e.g. missing only Loudness or AcoustID) are done, so the worker can sit idle for hours or until the run budget ends; start the worker lane as soon as `for_workers` gets a track.",
+   "principle": "A change must fully resolve its linked issue, which requires that the library scan runs at the speed of the worker.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/801"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1980,
+   "explanation": "The scan reserves every link as soon as it opens and leaves none for playback, for up to the 4-hour run budget and now also in the daytime after a worker connects. On a server that cannot analyze itself, tracks played in that time are mostly declined, and streaming-service tracks can only be analyzed while they play; give playing tracks priority or keep a link free for them.",
+   "principle": "Playback comes first at every analysis speed; the background scan must give way to it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1845,
+   "explanation": "The new background task shows a hardcoded English name in the task list, without a `translation_key` and `translation_owner`, so it cannot be translated.",
+   "principle": "Route all user-facing labels through `strings.json` / a `translation_key`, never hardcode display text.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  }
+ ],
+ "request_id": "server-9704-issue-8295488578",
+ "seconds": 214.13888556,
+ "credits": 132.52336
+}
