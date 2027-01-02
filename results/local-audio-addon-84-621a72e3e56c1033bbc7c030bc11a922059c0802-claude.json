@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "621a72e3e56c1033bbc7c030bc11a922059c0802",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 361,
+   "explanation": "A saved 6 or 8 channel format is now passed on without checking the current sink. If a player's device is stored as a card key and the card changes to a stereo profile, the key still resolves, so the next launch pins a format the output can't advertise; the README says the player then refuses to start, leaving it in a restart loop.",
+   "fix": "At launch, check the saved formats against the current sink's catalog, and drop or cap those with too many channels."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/instances.cpp",
+   "line": 22,
+   "explanation": "Mono remap sinks get `:1` formats from `format_catalog`, which used to be rewritten to `:2` and are now pinned as mono. The files here don't show whether sendspin-cli 1.1.0 advertises mono on Pulse; if it doesn't, a mono player with a saved format won't start.",
+   "fix": "Confirm that 1.1.0 advertises mono for a mono Pulse sink, or keep rewriting 1 channel to 2."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/advanced.cpp",
+   "line": 421,
+   "explanation": "Changing a player's device clears its format but keeps the new `channel_map`, so a 5.1 or 7.1 map is still passed when the player moves to a stereo output. The API can't clear it, and the files here don't show how sendspin-cli handles the mismatch.",
+   "fix": "Reset `p.channel_map` together with `p.format` when the device changes."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/tests/http.cpp",
+   "line": 420,
+   "explanation": "`FakeControl` records every command except `status-kv`, so it now records `watch` too. The supervisor sends `watch` 100 ms after each launch, so on a slow CI machine the exact command list checked at line 455 can contain an extra `watch` and fail.",
+   "fix": "Don't record `watch` in `FakeControl`, as with `status-kv`."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": null,
+   "explanation": "`channel_map` and `signal_threshold` can only be set by editing `players.yaml` and `line-ins.yaml`, because the API rejects both keys. Neither the docs nor the changelog mention them, their allowed values or that a restart is needed.",
+   "fix": "Document both settings with an example, and add a changelog entry."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "New format choices are checked against the current sink's catalog, which limits remaps to two channels. Saved formats are not checked again at launch.",
+   "file": "manager/src/advanced.cpp",
+   "line": 449
+  },
+  {
+   "fact": "The status callback only reacts to pairing and connection state, so it doesn't need a regular tick and works with updates sent only on change.",
+   "file": "manager/src/advanced.cpp",
+   "line": 206
+  },
+  {
+   "fact": "The line-in PIN lookup makes its own status-kv request, so replacing supervisor polling with watch doesn't affect it.",
+   "file": "manager/src/advanced.cpp",
+   "line": 516
+  },
+  {
+   "fact": "Watch and status-kv completions are ignored once the pid changes or the player is stopping, so a late result can't overwrite a restarted player's status.",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 295
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: saved surround formats can stop a player from starting after its card switches to a stereo profile. Four minor points cover mono formats, a stale channel map, a timing-dependent test and missing documentation.",
+ "request_id": "local-audio-addon-84-push-621a72e3e56c",
+ "seconds": 152.928860885,
+ "credits": 101.60648
+}
