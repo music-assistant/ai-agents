@@ -1,0 +1,177 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d07b736e0ef9afae0763b5199bb30bd3123387d3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The update event carries the playlist as loaded for the user who edited it, and the websocket handler only clears the favorite state. Folder names of a private account can reach other users when the same playlist is also on a shared account. This is a narrow case, and no provider reports folders yet.",
+    "file": "music_assistant/controllers/webserver/websocket_client.py",
+    "line": 715
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The 60 second limit already applies to every play request with several items, and leaving the queue unchanged when it runs out is deliberate. Nothing shows that a normal folder reaches the limit.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1120
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Clients only check for a minimum version, so a skipped number does no harm. The rule one-api-schema-bump-per-release asks for one bump to cover the changes, not for consecutive numbers, and this PR makes one bump.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Before this PR, get_collection also parsed every member in one go before paging. The PR reports 19 ms for opening a series and 30 ms for listing 1000 collapsed playlists, well below the few hundred milliseconds that make playback stutter.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 4506
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Removing the first entry only shifts pointers in a short list of requested items. That cost is negligible next to resolving each entry, so it has no noticeable effect in normal use.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1123
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, while the team's review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 4302
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#706: The collection router and playback accept playlists.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:2774 and music_assistant/controllers/player_queues/queue_loader.py:1134"
+   },
+   {
+    "requirement": "backlog#706: Playing a playlist folder plays its playlists in order.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:1136; test_folder_plays_all_of_its_playlists in tests/controllers/player_queues/test_playlist_folder_playback.py"
+   },
+   {
+    "requirement": "backlog#706: An audiobook collection keeps playing the first unfinished book.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:1084"
+   },
+   {
+    "requirement": "backlog#706: The listing query groups folders by account and title, series by title.",
+    "status": "met",
+    "evidence": "test_folders_of_two_accounts_stay_apart and test_audiobook_folders_next_to_a_series in tests/controllers/music/test_folder_collections.py"
+   },
+   {
+    "requirement": "backlog#706: A sync replaces only its own account's collection entries.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/collections.py:80; test_sync_updates_only_the_folders_of_its_account in tests/controllers/music/test_folder_collections.py"
+   },
+   {
+    "requirement": "backlog#706: Check whether a sync rewrites the collections of unchanged items, or existing items need a refresh to pick up folders.",
+    "status": "met",
+    "evidence": "music_assistant/models/music_provider.py:2418 updates a playlist when only its folders changed; test_sync_updates_only_the_folders_of_its_account also checks that a second sync writes nothing"
+   },
+   {
+    "requirement": "backlog#709: Nested collections work for every media type with collections, audiobooks included.",
+    "status": "met",
+    "evidence": "The shared query is in music_assistant/controllers/music/media/base.py; test_audiobook_folders_next_to_a_series and test_folder_content cover audiobooks and playlists"
+   },
+   {
+    "requirement": "backlog#709: The listing query groups by the next path element: the top level by the first one, a collection's page by the one below it, with its direct items as plain items.",
+    "status": "met",
+    "evidence": "test_listing_shows_the_top_level_folders and test_folder_content in tests/controllers/music/test_folder_collections.py"
+   },
+   {
+    "requirement": "backlog#709: Counts, duration, played state and covers include the subfolders.",
+    "status": "met",
+    "evidence": "test_folder_content, test_audiobook_folders_next_to_a_series and test_item_in_several_subfolders_counts_once in tests/controllers/music/test_folder_collections.py"
+   },
+   {
+    "requirement": "backlog#709: get_collection returns subfolders and items.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/media/base.py:1019; test_folder_content in tests/controllers/music/test_folder_collections.py"
+   },
+   {
+    "requirement": "backlog#709: Frontend: subfolders on the collection page, breadcrumb.",
+    "status": "not-applicable",
+    "evidence": "Frontend work, linked in the description as music-assistant/frontend#3905"
+   },
+   {
+    "requirement": "backlog#709: Check query plans and timings on a large library.",
+    "status": "met",
+    "evidence": "The description gives timings with 3000 audiobooks and 1000 playlists, and _collection_entry_clause in music_assistant/controllers/music/media/base.py steers the query plan for the mappings lookup"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Editing a playlist's tracks must not erase its folders for an account the editor can't see.",
+    "raised_by": [
+     "review-5122390997"
+    ],
+    "settled_by": [
+     "pullreview-6590255615"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Searching by name must find a top-level folder that only contains subfolders.",
+    "raised_by": [
+     "review-5122390999"
+    ],
+    "settled_by": [
+     "pullreview-6590255615"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and meets the server requirements for both backlog#706 and backlog#709. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Server side of backlog#706 (playlist folders in the library, playback and sync) and backlog#709 (nested collections). The frontend part is in its own PR.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the server requirements of both backlog items are met, and only two minor points remain."
+ },
+ "request_id": "server-9718-push-d07b736e0ef9",
+ "seconds": 93.80862490800007,
+ "credits": 92.29218
+}
