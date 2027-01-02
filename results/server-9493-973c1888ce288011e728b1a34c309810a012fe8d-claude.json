@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "973c1888ce288011e728b1a34c309810a012fe8d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 330,
+   "explanation": "Older OpenSubsonic episodes still show as unplayed after this command: `parse_epsiode` sets the episode's provider to the domain `opensubsonic`, so the progress is stored under that, while `_set_resume_positions` looks it up by the provider's instance id. Marking a single episode already has the same problem, so this can be fixed in a separate PR.",
+   "fix": "Set `provider=instance_id` on the episode in `music_assistant/providers/opensubsonic/parsers.py:570`, and check whether progress already stored under `opensubsonic` has to be moved to the instance id."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Providers now raise a failed report when the item isn't playing. For podcast episodes, `_forward_play_report` gathers the reports with `return_exceptions=True` and logs the failures, so marking or stopping an episode doesn't fail.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4874
+  },
+  {
+   "fact": "Reports for all other items, such as audiobooks, run in their own task, so an error a provider now raises is logged there and doesn't reach playback or the caller.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4870
+  },
+  {
+   "fact": "`GPodderClient.update_progress` now takes a list of actions, and its only caller is the new `on_played_batch`, which passes one.",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 447
+  },
+  {
+   "fact": "The only caller of Audible's `set_last_position` passes `is_playing` explicitly, so the new parameter's default of True hides no failure.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 218
+  },
+  {
+   "fact": "The chapter map lookup now raises on a failed request, and its only caller catches that while the book plays and raises it otherwise.",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 4046
+  },
+  {
+   "fact": "`raise_errors` defaults to False in `get_album_with_tracks`, so the other callers still get None when a request fails.",
+   "file": "music_assistant/providers/yandex_music/api_client.py",
+   "line": 823
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: OpenSubsonic episodes marked as played still show as unplayed, which can be fixed in a separate PR. Both backlog items are covered, and I found no new problems.",
+ "request_id": "server-9493-push-973c1888ce28",
+ "seconds": 120.273751555,
+ "credits": 125.62774
+}
