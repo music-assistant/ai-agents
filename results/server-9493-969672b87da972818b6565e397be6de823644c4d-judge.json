@@ -1,0 +1,330 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "969672b87da972818b6565e397be6de823644c4d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True but small. Yandex Music ignores podcast episodes yet inherits the limit of 50, so marking more than 50 older ones gives a misleading task message. No report is lost. The unplayed refusal needs over 50 items in one request, and the maintainer says the app sends at most 25 episodes. The Yandex Music limit was restored on request in an earlier review to cap audiobook reports.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4698
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only bare ItemMappings are looked up, one after the other, and their number is what the caller selected, not the size of a catalogue. Marking older episodes passes full items, which return at once without a request. The single-item commands resolve references the same way. Only an API client sending a very large list of references would notice.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4641
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and settled by the maintainer as intended: a failed report to a provider is only logged, the same as when marking a single item. The single-item path for episodes still does exactly that.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4771
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: the maintainer measured about 1.3 ms for 5,000 episodes and the scan point was waived. The code is still the same simple scan.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 327
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: the maintainer measured 1 to 2 ms for 5,000 episodes and the point was waived.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4640
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each action is a small flat dataclass with a handful of fields, and the loop that builds the actions already yields per item. Nothing shows that serializing a realistic podcast would hold the event loop long enough to affect playback.",
+    "file": "music_assistant/providers/gpodder/client.py",
+    "line": 248
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _mark_items has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4628
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#698: `music/mark_items_played` marks several items as played in one call.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:2382; tests/controllers/music/test_playlog_reporting_instance.py, test_marked_items_reach_only_the_users_account"
+   },
+   {
+    "requirement": "backlog#698: `music/mark_items_unplayed` marks several items as unplayed in one call.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:2393; tests/controllers/music/test_podcast_episodes.py, test_more_unplayed_episodes_than_the_limit_are_refused"
+   },
+   {
+    "requirement": "backlog#698: `MusicProvider.on_played_batch` lets providers that sync progress report everything in one request.",
+    "status": "met",
+    "evidence": "on_played_batch in music_assistant/models/music_provider.py, overridden in music_assistant/providers/gpodder/__init__.py; tests/providers/gpodder/test_episode_progress.py, test_marked_episodes_go_out_in_one_request"
+   },
+   {
+    "requirement": "backlog#702: one command marks every episode of a podcast older than a given one as played, using #698.",
+    "status": "met",
+    "evidence": "mark_older_episodes_played in music_assistant/controllers/music/media/podcasts.py; tests/controllers/music/test_podcast_episodes.py, test_marking_older_episodes_played"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Cap or batch the reports, so marking older episodes does not send an unlimited number of requests.",
+    "raised_by": [
+     "review-5066607582"
+    ],
+    "settled_by": [
+     "review-5066868053",
+     "review-5066881751"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "gPodder and VRT MAX should pass service errors back so the batch stops and the task lists the failure.",
+    "raised_by": [
+     "review-5066607586"
+    ],
+    "settled_by": [
+     "review-5066868318",
+     "review-5066935513",
+     "review-5066950370"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Leave undated episodes alone when their place is unknown, and yield while scanning the episode list.",
+    "raised_by": [
+     "review-5066607588"
+    ],
+    "settled_by": [
+     "review-5066868402",
+     "review-5066882078"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A running background report can undo a later choice to mark an episode as unplayed.",
+    "raised_by": [
+     "review-5066607592"
+    ],
+    "settled_by": [
+     "review-5066705457",
+     "review-5066718974"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "gPodder and Pocket Casts treat a finished episode of unknown length as unplayed.",
+    "raised_by": [
+     "review-5066607599"
+    ],
+    "settled_by": [
+     "review-5066868123",
+     "review-5066881803"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Yield to the event loop while preparing each item for the play history.",
+    "raised_by": [
+     "review-5066607602"
+    ],
+    "settled_by": [
+     "review-5066705870",
+     "review-5066719074"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Use bulk database writes and deletes for large selections.",
+    "raised_by": [
+     "review-5066607607"
+    ],
+    "settled_by": [
+     "review-5066868482",
+     "review-5066882156"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Keep a service's whole response out of the log and the task's failure list.",
+    "raised_by": [
+     "review-5066607611"
+    ],
+    "settled_by": [
+     "review-5066868209",
+     "review-5066881895"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Plex, marking older episodes as played marks the entire podcast as played.",
+    "raised_by": [
+     "review-5117264019"
+    ],
+    "settled_by": [
+     "review-5117353645",
+     "pullreview-6585061223"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Undoing a single episode, or undoing before the background task runs, can still be overridden by the played report.",
+    "raised_by": [
+     "review-5117264024"
+    ],
+    "settled_by": [
+     "review-5117314273",
+     "review-5117324686"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep a limit on Yandex Music audiobook reports.",
+    "raised_by": [
+     "review-5117264028"
+    ],
+    "settled_by": [
+     "review-5117314332",
+     "review-5117324786"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "BBC Sounds and Storytel should pass service errors back to the batch.",
+    "raised_by": [
+     "review-5117264031"
+    ],
+    "settled_by": [
+     "review-5117314423",
+     "review-5117324870"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use a separate report lock for each provider instance.",
+    "raised_by": [
+     "review-5118015232"
+    ],
+    "settled_by": [
+     "review-5118068580",
+     "review-5118079829"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop the batch when Deezer rejects the account.",
+    "raised_by": [
+     "review-5118015247"
+    ],
+    "settled_by": [
+     "review-5118068665",
+     "review-5118079896"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Audible, BookOrbit and Yandex Music audiobooks should pass service errors back to the batch.",
+    "raised_by": [
+     "review-5118015259"
+    ],
+    "settled_by": [
+     "review-5118068795",
+     "review-5118079956"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Marking more items as unplayed than the provider limit lets the rest show up as played again.",
+    "raised_by": [
+     "review-5118325808"
+    ],
+    "settled_by": [
+     "review-5118413580",
+     "review-5118423740"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The eight-second check can keep Audiobookshelf from receiving an undo.",
+    "raised_by": [
+     "pullreview-6585739076"
+    ],
+    "settled_by": [
+     "issue-8289781357",
+     "issue-8289825075"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Older OpenSubsonic episodes still show as unplayed after being marked as played, because progress is saved under the wrong provider ID.",
+    "raised_by": [
+     "review-5118877284",
+     "pullreview-6586031485",
+     "pullreview-6589035081"
+    ],
+    "settled_by": [
+     "review-5121505359",
+     "issue-8302795241",
+     "review-5121513497"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and covers both backlog items (#698 and #702). We have no further changes to request, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the server side of both items: marking several items as played or unplayed in one call with batch reporting to providers (#698), and marking all older podcast episodes as played (#702).",
+    "draft": null
+   }
+  },
+  "summary": "Both backlog items are met and no critical issues or problems remain. Three minor points were kept out of the review; the other findings were already settled on the PR or did not hold up."
+ },
+ "request_id": "server-9493-push-969672b87da9",
+ "seconds": 75.97344770299998,
+ "credits": 87.44188
+}
