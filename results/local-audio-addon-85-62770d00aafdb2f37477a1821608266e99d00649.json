@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "62770d00aafdb2f37477a1821608266e99d00649",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 251,
+   "explanation": "Discovery is available in read-only standalone mode and before Advanced Mode starts. Unlike passive enumeration, this opens CH340 serial ports, changes their settings and transmits probe commands, so an unauthenticated standalone GET can interfere with attached devices."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/triggers/hardware.cpp",
+   "line": 348,
+   "explanation": "Discovery probes every CH340 adapter, including unrelated Home Assistant hardware such as Zigbee coordinators. The advisory flock does not protect devices opened by applications that do not take the same lock, so discovery can disrupt their communication by changing the baud rate, flushing input and sending relay commands."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/advanced.cpp",
+   "line": 257,
+   "explanation": "Playback state is reconciled only on successful status queries or explicit stop paths. ProcessSupervisor does not invoke on_status when a player crashes or polling fails, so a player that exits during playback and cannot restart can leave its amplifier powered indefinitely."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 121,
+   "explanation": "A single failed webhook discards the driver for the entire virtual board. This prevents all other channels from receiving subsequent commands, including shutdown commands, so an unrelated amplifier can remain on until someone manually reconnects the board."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/triggers/board.cpp",
+   "line": 26,
+   "explanation": "A single webhook can block for 3000 ms, exceeding the manager service's 2000 ms s6 timeout-kill. Shutdown runs these requests sequentially and joins the worker, so an unavailable webhook can cause the manager to be killed before the remaining relays receive their configured shutdown commands."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/triggers/hardware.cpp",
+   "line": 247,
+   "explanation": "GPIO acquisition unconditionally drives every line inactive, even when the user selects NoChange on startup. Reconnecting an active GPIO board can therefore switch off its amplifiers while the engine still reports their previous power state."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 99,
+   "explanation": "Saving changed delay settings does not update an already pending transition because the desired playback state has not changed. For example, changing a pending 3600-second off delay to zero leaves the amplifier on until the original deadline."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/triggers/engine.cpp",
+   "line": 310,
+   "explanation": "Replacing webhook URLs while a channel is powered swaps the driver without switching off the old endpoint or applying the current state to the new one. The old amplifier can remain on indefinitely, and the replacement will not receive an on command until playback cycles."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/views/TriggersView.vue",
+   "line": 15,
+   "explanation": "If triggers.yaml cannot be loaded, the manager leaves triggers_ready false and records a failed startup phase. The view treats that state as ongoing initialization forever, hiding the failure and providing no actionable error."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/lib/api.ts",
+   "line": 74,
+   "explanation": "The new trigger requests use the shared error handler, which describes every 503 as a PulseAudio outage. Failed relay writes and webhook requests therefore direct users to troubleshoot the audio service instead of the affected board."
+  }
+ ],
+ "request_id": "local-audio-addon-85-push-62770d00aafd",
+ "seconds": 40.261902045,
+ "credits": 90.22024
+}
