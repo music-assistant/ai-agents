@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2ee2107737296dc7989b760eda5b3b57e25488c6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1871,
+   "explanation": "A nightly scan that starts without a worker excludes remote-only providers from its candidate query. If a worker connects during that scan, the scan lock suppresses its own scan and the existing scan cannot offer those providers any tracks, leaving them unanalyzed until another connection or the next night."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1915,
+   "explanation": "When a worker connects during a server-only scan, tracks moved to `scan.for_workers` wait until every server lane finishes processing its queue. A large backlog of server-only tracks can consume the entire run budget while the connected worker sits idle; start the worker lane as soon as it receives work."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1980,
+   "explanation": "The reservation wait observes neither the scan deadline nor a pending nightly takeover. If all matching links are occupied by playback, the worker scan keeps the scan lock even after its own tracks finish, delaying nightly analysis until a link becomes available or the worker disappears."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2035,
+   "explanation": "With workers supporting different providers, the reserved link may support only one of the missing domains, yet every domain supported anywhere in the pool is marked worker-only. Because `take()` confines a session to one link, the remaining providers decline the track and are never retried during this scan; requeue the uncovered domains for a compatible worker."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 705,
+   "explanation": "The linked requirement explicitly calls for real-hardware measurements of time to a result, server memory and CPU with a small server and strong worker, but the PR supplies no measurements. Record those results alongside the performance rationale so the claimed speedup and server resource costs can be assessed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1945,
+   "explanation": "The new private scan helpers use multiline docstrings with parameter lists, contrary to the review guidelines. Keep their docstrings to a single line describing their purpose."
+  }
+ ],
+ "request_id": "server-9704-issue-8295488578",
+ "seconds": 28.659199348000016,
+ "credits": 273.77584
+}
