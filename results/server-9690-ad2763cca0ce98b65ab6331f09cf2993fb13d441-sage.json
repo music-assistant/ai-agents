@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ad2763cca0ce98b65ab6331f09cf2993fb13d441",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1236,
+   "explanation": "`ProgressGuard` holds only about 100 entries and evicts the oldest, so marking more than that (e.g. a long podcast's older episodes) drops the guard for the earlier items in this loop. When Audiobookshelf echoes the batch back in its user update, those items pass `guard_ok_abs` and are written to the playlog again one by one as if another client had changed them; let the guard hold the whole batch, e.g. by evicting on age instead of a fixed count.",
+   "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  }
+ ],
+ "request_id": "server-9690-push-ad2763cca0ce",
+ "seconds": 62.188917874,
+ "credits": 59.68982
+}
