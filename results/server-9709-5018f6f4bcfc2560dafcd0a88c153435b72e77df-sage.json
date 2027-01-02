@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5018f6f4bcfc2560dafcd0a88c153435b72e77df",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1643,
+   "explanation": "`resume()` (also reached from `play`) starts its item through the public `play_index`, so `drop_loading` is true and `_drop_waiting_starts` marks every earlier pick still being looked up outside the lock as `gave_way`. A pick by default on a synced member, or a mixed-type second pick, is then silently lost when the user presses play or resume, although the README and BUSY-23 say these commands leave a pending pick alone; have `resume` call the internal handler without dropping waiting starts, as `seek` does via `_play_index`.",
+   "principle": "Review for correctness and bugs: a play or resume picks nothing else, so it must not drop a pick the user made before it, as the controller's own README and scenarios document.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3424,
+   "explanation": "`_get_default_option` returns None when no entry of the request resolves, and `None not in ENQUEUE_ONLY_OPTIONS` is true, so a request without an option that can play nothing still powers the player on and can drop the track that is loading. The README added here says the player is only powered on \"once an item is found\"; handle None explicitly or correct the README.",
+   "principle": "A README that the change makes wrong or incomplete must be corrected in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9709-issue-8299056449",
+ "seconds": 237.11370833,
+ "credits": 159.50418
+}
