@@ -9,9 +9,9 @@
      "A1",
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "get_authors, get_narrators, get_audiobooks_by_author and get_audiobooks_by_narrator still call _fetch_library_items without use_cache, so each opened author or narrator pages the whole library again. The two book lookups send the same response groups as the cached browse pages. The project's standards ask not to re-fetch what the cache holds, and the new comment says all browse lookups share these pages.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same head commit and waived by a maintainer: the author and narrator lookups were left out on purpose because #9723 replaces them, and changing them here would only cause conflicts.",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 102
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comprehension only does an isinstance check on a list already in memory, which takes well under a few milliseconds even for thousands of books. It can't hold the event loop for the few hundred milliseconds the rule guards against. Audiobookshelf filters the same listing the same way.",
+    "reason": "This is only an isinstance check over a list already in memory, which takes well under a millisecond per thousand books. The event-loop standard targets loops that build or read an async listing and can hold the loop for hundreds of milliseconds. Suspending per item here would cost more than the filter.",
     "file": "music_assistant/providers/audible/__init__.py",
     "line": 417
    },
@@ -31,28 +31,33 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The filter over the in-memory list already existed, and the PR only adds a second cheap isinstance check to it. That has no noticeable effect on the event loop, and the expensive rebuild of a cached listing already runs in a thread.",
+    "reason": "The filter over the in-memory list already existed, and the PR only adds a second isinstance check to it. The costly rebuild of a cached listing already runs in a thread, so this cannot realistically hold the event loop.",
     "file": "music_assistant/controllers/music/listing_cache.py",
     "line": 260
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Use the shared cached library pages for the Authors and Narrators folders and their book lookups too, and name those folders in the README.",
+    "raised_by": [
+     "review-5122467746",
+     "pullreview-6590135864"
+    ],
+    "settled_by": [
+     "review-5122484242"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! The approach looks sound, with one change needed to make browsing consistently faster.\n\n**Requested changes**\n\n1. [PROBLEM] Browsing authors and narrators still fetches the entire library from Audible even when it's already cached (see the comment on `audible_helper.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/audible/audible_helper.py",
-    "line": 102,
-    "body": "[PROBLEM] Despite what the comment says, opening Authors or Narrators and then selecting a name fetches the whole library from Audible twice, even if the pages are already cached. Use `BROWSE_RESPONSE_GROUPS` with `use_cache=True` for both folder listings and both lookups that list books by author or narrator. Include Authors and Narrators in the provider README's description of which folders share the cache.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @fmunkes! This looks good. Browsing makes fewer requests to Audible without sacrificing fresh data during library sync.\n\nNo changes needed. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -65,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the author and narrator lookups skip the new page cache. The two event-loop findings don't hold up, as those loops only do a cheap check on items already in memory."
+  "summary": "No requested changes. The point about the author and narrator lookups was waived by a maintainer, and the event-loop concerns don't hold up in normal use."
  },
- "request_id": "server-9732-issue-8307264777",
- "seconds": 45.743195087000004,
- "credits": 45.26584
+ "request_id": "server-9732-push-caf640b49c6e",
+ "seconds": 39.834487868,
+ "credits": 44.65932
 }
