@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "308872c586d94b51073d046c631dd38f2a095ea3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/alexa/__init__.py",
+   "line": 519,
+   "explanation": "The checksum is now stored before the request, so when `/ma/push-url` fails or times out the track still counts as sent. A later update for the same track and stream is then skipped, and the Echo keeps showing \"Music Assistant\" until the next track.",
+   "fix": "Keep storing it first to avoid duplicate uploads, but reset `_last_meta_checksum` when the request raises, if it still holds this checksum."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/roku_media_assistant/player.py",
+   "line": 196,
+   "explanation": "The artist is now always None at the start of a continuous stream, so this fallback sends \"Flow Mode\" as the artist. A Roku shows \"Music Assistant\" by \"Flow Mode\" until the first poll that finds it playing sends the real track.",
+   "fix": "Send an empty artist in flow mode instead of \"Flow Mode\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Track info is only removed for a queue item on a non-virtual protocol that streams over HTTP and plays as flow, so radio, live sources, announcements, group streams and track by track playback keep their own.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1012
+  },
+  {
+   "fact": "Only the display fields and lengths are replaced. The uri, source, queue item and session ids that resolve_stream_url needs stay the same.",
+   "file": "music_assistant/helpers/player.py",
+   "line": 151
+  },
+  {
+   "fact": "A sync group passes the full item to its leader through _handle_play_media, so the leader's own playback method decides whether the track info is removed.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 644
+  },
+  {
+   "fact": "The DIDL metadata for DLNA, Sonos S1, WiiM and Raumfeld already has a branch for media without a duration, which radio uses too, so a missing length does not break it.",
+   "file": "music_assistant/helpers/upnp.py",
+   "line": 217
+  },
+  {
+   "fact": "Cast only sends the track when the flow URL it plays belongs to the queue's current session, so a late status of the old stream does not use up the reset checksum.",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 618
+  },
+  {
+   "fact": "plays_as_flow moved to helpers unchanged, and its only importer outside the streams controller, the Sendspin provider, now imports it from there.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 61
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a failed Alexa upload is not sent again for the same track, and a Roku briefly shows \"Flow Mode\" as the artist. No blocking problems found in the shared playback change.",
+ "request_id": "server-9702-issue-8295356941",
+ "seconds": 155.527807435,
+ "credits": 129.51726
+}
