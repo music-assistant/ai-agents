@@ -6,79 +6,79 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "read_only is the inverse of ingress_only, and the run script passes --ingress-only whenever a Supervisor token exists. The notice therefore only shows on Compose installs, which have no Ingress to open. The 403 text in api.ts and the Basic view notice are wrong there too.",
+    "reason": "Already raised on this head and still present. read_only is !ingress_only, and the run script passes --ingress-only whenever a Supervisor token exists, so only standalone installs are told to open Home Assistant Ingress, which they don't have.",
     "file": "web/src/AppShell.vue",
     "line": 54
    },
    {
     "ids": [
-     "A2",
-     "B4",
+     "A4",
+     "B2",
      "C5"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The manager-tests job configures CMake without LOCAL_AUDIO_WEB_DIR, so it embeds the placeholder, which has no script, and the JavaScript and favicon checks are skipped. The image smoke test only requests /api paths, so nothing in CI checks the real embedded page.",
+    "reason": "Already raised on this head and still present. The manager-tests job builds without the web bundle, so the script and favicon checks are skipped, and the image smoke test only requests /api paths.",
     "file": "manager/tests/http.cpp",
     "line": 245
    },
    {
     "ids": [
-     "A3",
-     "B1",
+     "A1",
+     "B3",
      "C4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The overlap check can fail as described, but only with a full 100-entry snapshot and a new line logged in the short gap before the HTTP history is read. The result is duplicate lines in the log view until it is reloaded; no logs are lost.",
+    "reason": "The overlap check can miss when the socket sends a full 100-entry snapshot and a line is logged before the HTTP history is read. That window is short, and the effect is limited to repeated lines in the log view; no stored logs are affected.",
     "file": "web/src/composables/useLogs.ts",
     "line": 6
    },
    {
     "ids": [
-     "B2",
+     "A2",
      "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The stored channel is not checked against the refreshed channel map, so the manager can answer 400. It needs a profile change made outside this page after a channel was picked, and choosing another channel or reloading fixes it.",
+    "reason": "The stored channel isn't checked against the refreshed channel map. It needs a channel choice followed by a profile change made outside this page while the view stays open; the test tone then fails with a 400 until another channel is picked.",
     "file": "web/src/views/SoundCardsView.vue",
     "line": 21
    },
    {
     "ids": [
-     "B3",
+     "A3",
      "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The generic key is written on load and is shared with other Ingress apps on the same origin. The effect is limited to a cosmetic preference in apps that use the same key, and nothing shows that Home Assistant itself uses it.",
+    "reason": "The generic theme key is written on mount and is shared by apps on the same Ingress origin. A namespaced key is better, but the effect is limited to a display preference, and no conflict with a specific app is shown.",
     "file": "web/src/composables/useTheme.ts",
     "line": 12
    },
    {
     "ids": [
-     "A4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The slider only previews a value and returns to the real volume on release. The page labels it as preview only and the description says this is intended, so a simpler read-only display is optional.",
+    "reason": "The slider snaps back on release and needs extra preview state. The page labels it as preview only and the description says this is intended, so simplifying it is optional.",
     "file": "web/src/views/PlayersView.vue",
     "line": 46
    },
    {
     "ids": [
-     "A5",
+     "B5",
      "C7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Dependabot only covers github-actions, and its comment calls that the one ecosystem it can follow here. The new npm project in web/ makes that outdated and gets no version update PRs.",
+    "reason": "Dependabot only covers github-actions, and its comment calls that the one ecosystem it can follow here, while this PR adds an npm project under web.",
     "file": ".github/dependabot.yml",
     "line": 1
    },
@@ -88,34 +88,40 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The WEB_HOST and WEB_PORT rows still describe only a read-only web API, and the PR changes neither README nor the changelog to mention the new pages.",
+    "reason": "The WEB_HOST and WEB_PORT rows still describe only a web API, and the changelog doesn't mention the new pages.",
     "file": "README.md",
     "line": 49
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The read-only messages send standalone users to Home Assistant Ingress, which their installs don't have.",
+    "raised_by": [
+     "pullreview-6586854874",
+     "review-5119613986"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "CI doesn't check that the real embedded web interface loads.",
+    "raised_by": [
+     "pullreview-6586854874",
+     "review-5119614013"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @chrisuthe! This is in good shape overall, with two changes needed before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The read-only messages direct standalone users to Home Assistant Ingress, which isn't available on their installs (see the comment on `web/src/AppShell.vue`).\n2. [PROBLEM] CI doesn't check that the embedded web interface loads (see the comment on `manager/tests/http.cpp`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "web/src/AppShell.vue",
-    "line": 54,
-    "body": "[PROBLEM] Only standalone Compose users see this notice, and they don't have Home Assistant Ingress to open. Explain that they can't make changes from this page instead. Please update the 403 message in `web/src/lib/api.ts:72` and the player configuration notice in `web/src/views/BasicModeView.vue:28` to match.",
-    "suggestion": "        <p v-else-if=\"status?.read_only\" class=\"notice\">Read-only access. Standalone installs can't be changed from this page.</p>"
-   },
-   {
-    "file": "manager/tests/http.cpp",
-    "line": 245,
-    "body": "[PROBLEM] The manager tests in CI use a placeholder page with no script, so they skip the JavaScript and favicon checks. The image smoke test only checks API requests, so CI could pass even if users opened a blank page. Run the manager tests with `LOCAL_AUDIO_WEB_DIR` pointing to the built web bundle, or have the image smoke test fetch the page and its script.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @chrisuthe! The web interface is in good shape overall. We have no new requests, but the two from our earlier review of this commit are still open.\n\n**Requested changes**\n\n1. [PROBLEM] The read-only messages tell standalone Compose users to open Home Assistant Ingress, which they don't have. Explain that they can't make changes from this page instead, in `web/src/AppShell.vue:54`, `web/src/lib/api.ts:72` and `web/src/views/BasicModeView.vue:28`.\n2. [PROBLEM] CI could pass even if users see a blank page: the manager tests use a placeholder that skips the script and favicon checks in `manager/tests/http.cpp:245`, and the image smoke test only checks the API. Run the manager tests with the built web interface or have the image smoke test fetch the page and its script.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -128,9 +134,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems: the read-only guidance is wrong for Compose installs, and CI never checks the real embedded web interface. No linked spec, and no test on real hardware is confirmed."
+  "summary": "No new requested changes. The two problems already raised on this commit, the read-only wording and the missing CI check of the embedded web interface, are still open."
  },
- "request_id": "local-audio-addon-80-push-8931508061a9",
- "seconds": 77.22459858500002,
- "credits": 66.16618
+ "request_id": "local-audio-addon-80-issue-8293985453",
+ "seconds": 70.064181641,
+ "credits": 50.8845
 }
