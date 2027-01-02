@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d361057748c23d43299907eeda5b1f45bd44b080",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/main.cpp",
+   "line": 35,
+   "explanation": "An existing Advanced mode marker without players.yaml now suppresses the Basic player, while InstanceStore::load returns an empty instance list. Upgrading an installation that previously used the marker for audio settings therefore leaves it with no playback."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/instances.cpp",
+   "line": 190,
+   "explanation": "Promotion uses paths.state() rather than the configured paths.basic.state_dir. Installations using --basic-state-dir will launch the promoted player with a different keypair and lose their existing pairing identity."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/instances.cpp",
+   "line": 244,
+   "explanation": "The renderer unconditionally enables a pairing-token endpoint for unpaired players, even when local pairing was explicitly disabled or the startup script determined that 172.30.32.1 is unavailable. Promotion consequently overrides the user's pairing configuration and can attempt to bind an unavailable address."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_pulse.cpp",
+   "line": 394,
+   "explanation": "Only sink additions and removals bypass the 1.5-second debounce. A line-in source unplugged and reconnected within that interval is already present when reconciliation runs, so it never enters WaitingForDevice and its capture process is not restarted."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/advanced.cpp",
+   "line": 178,
+   "explanation": "A pending automatic resume survives disabling auto_resume or explicitly stopping the player before it reconnects. The next connected status still sends play, even though the user has withdrawn the opt-in."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/advanced.cpp",
+   "line": 328,
+   "explanation": "The offset endpoint uses a validator that rejects every negative value, although the control protocol supports signed output delays, as demonstrated by the existing -20 ms supervision test. Players requiring a negative synchronization correction cannot be configured through this API."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 78,
+   "explanation": "No production caller registers HttpServer::on_trigger, so every start and stop datagram received by the manager is discarded. The new test exercises the datagram listener directly and does not establish that the running manager delivers stream notifications."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 87,
+   "explanation": "buffer_seconds is loaded and persisted but never applied to a managed player's configuration. Changing this setting has no effect because render never translates it into the CLI's buffer-ms option."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 339,
+   "explanation": "Sending the current device again clears the player's saved format preferences even when the device has not changed. A full player update that includes the unchanged device but omits format silently loses the ordered preferences."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 185,
+   "explanation": "Reset only moves or removes the advanced configuration directory, leaving all nonlegacy player and source state directories under /data/state. Even archive=false retains their pairing identities and credentials, which become orphaned once the instance lists are deleted."
+  }
+ ],
+ "request_id": "local-audio-addon-82-push-d361057748c2",
+ "seconds": 41.95772109800001,
+ "credits": 97.6472
+}
