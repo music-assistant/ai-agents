@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A failed module list query is dropped without a log and the snapshot still counts as available, so on PipeWire the manager's own sinks show as not loaded and reload or delete returns 409. It needs this query to fail right after the card, sink and source queries succeeded, and it fails safe because no sink is unloaded. Logging the failure would be an optional improvement.",
+    "reason": "A failed or incomplete module query clears the list without logging, and the snapshot is still marked available. On PipeWire, the manager's own sinks then show as not loaded, and reload and delete return 409. It needs this one query to fail right after the card, sink and source queries succeeded. It fails safe because nothing is wrongly unloaded, and a later successful snapshot corrects it. Native PulseAudio sinks match on their driver first and are unaffected.",
     "file": "manager/src/audio_pulse.cpp",
     "line": 147
    }
@@ -23,12 +23,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @chrisuthe! This looks good. Both fixes are covered by tests, and the PipeWire change leaves native PulseAudio behavior intact. A maintainer will take it from here.",
+  "review": "Thanks @chrisuthe! This looks good. Tests cover both fixes, and the PipeWire change preserves existing PulseAudio behavior. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Linux host with a sound card and PipeWire",
+   "device": "Linux host with PipeWire and a sound card",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the sink ownership and autostart fixes hold up against the code and are covered by tests. A test on real hardware is not confirmed yet."
+  "summary": "No changes are needed: both fixes hold up against the code and are covered by tests. One minor point about a silently dropped module query failure is left out of the review, and no test on real hardware is confirmed yet."
  },
- "request_id": "local-audio-addon-88-issue-8299352558",
- "seconds": 27.485295068,
- "credits": 31.63364
+ "request_id": "local-audio-addon-88-push-b8786b24c8e0",
+ "seconds": 24.348036925999992,
+ "credits": 28.5564
 }
