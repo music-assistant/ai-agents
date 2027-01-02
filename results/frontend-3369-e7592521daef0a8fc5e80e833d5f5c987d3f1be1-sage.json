@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e7592521daef0a8fc5e80e833d5f5c987d3f1be1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 285,
+   "explanation": "The edit dialog now treats a permission error from `get_rules` as an expected state (all sources hidden) and suppresses its toast, but this page-load call to the same command does not. Opening or refreshing such a playlist therefore shows a raw server error toast even though the `catch` handles the failure; pass the new `suppressGlobalError` argument at least for that expected case.",
+   "principle": "Prior project decision: background loads whose failure is expected and handled by the caller suppress the global error toast.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2690#discussion_r4183997328"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 81,
+   "explanation": "When the first 500 entries of a folder contain no subfolders but more pages exist, this branch shows \"This folder has no subfolders.\" directly above the \"Load more\" button. The message is wrong in exactly the case the paging was added for, so skip the empty state or use different text while `folderHasMore` is true.",
+   "principle": "UI must handle empty or missing state correctly; a partially loaded listing should not be presented as an empty one.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 211,
+   "explanation": "The dialog parses source URIs with its own inline regex, while `useSmartPlaylistRulesForm.ts` (line 456) separately parses the same two URI formats with `split`. If the two drift apart, a playlist gets no dynamic state and is labelled \"Unavailable\", so move the parsing into one tested helper in `src/helpers/`.",
+   "principle": "Put pure functions in `src/helpers/`, one file per concern, each with a colocated test, instead of duplicating the logic.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesView.vue",
+   "line": 5,
+   "explanation": "The third mode turns the icon and the label below it into nested ternaries in the template. `SmartPlaylistRulesForm.vue` in this same PR already solves this with `modeIcon` and `modeLabel` computed properties, so do the same here.",
+   "principle": "Move complex template expressions to computed properties.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3369-push-e7592521daef",
+ "seconds": 141.83991653599998,
+ "credits": 113.80006
+}
