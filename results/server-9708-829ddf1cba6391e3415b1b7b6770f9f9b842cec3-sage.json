@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "829ddf1cba6391e3415b1b7b6770f9f9b842cec3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 99,
+   "explanation": "`(jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {})` is written out four times in `parse_album` and twice more in `parse_artist`, including inside blocks where the membership check already proved the key exists. Assign `provider_ids = jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` once per parser and use it for both the check and the lookup.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/jellyfin/fixtures/albums/album_artist_no_album_artists.json",
+   "line": 75,
+   "explanation": "This fixture keeps `AlbumArtists` as an empty list, so it never exercises the missing-key case that raised `KeyError` when `AlbumArtist` was present, and no other new album fixture does either. Remove the `AlbumArtists` key here (or add a case without it) so the crash guard in `parse_album` has regression coverage.",
+   "principle": "Tests must be added or updated under `tests/` for the behavior a change introduces or fixes.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9708-push-829ddf1cba63",
+ "seconds": 30.104972053999987,
+ "credits": 57.71076
+}
