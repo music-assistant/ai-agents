@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "196d76edf2ad3168dfe944596838165f2c312159",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/usePlayActionInProgress.ts",
+   "line": 15,
+   "explanation": "Both remaining callers, `usePlayPauseCommand.ts` and `PlayerCard.vue`, pass their own player. The default to the active player is now used only by this composable's own tests.",
+   "fix": "Make `getPlayer` a required argument, drop the default and the `store` import, and pass a player in the tests."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The spinner ignores pointer events, so a press on the artwork reaches the play button under it.",
+   "file": "src/components/ArtworkSpinner.vue",
+   "line": 5
+  },
+  {
+   "fact": "While its item is busy, the row play button stays enabled and stops the click from reaching the row, but does not emit it. This covers MediaRowList, TrackTableRow and ArtistTopTracksRow.",
+   "file": "src/components/RowPlayButton.vue",
+   "line": 73
+  },
+  {
+   "fact": "The list row's own play handler returns early while the item is busy, and its touch button is no longer disabled, so a second tap neither plays nor opens the item.",
+   "file": "src/components/ListviewItem.vue",
+   "line": 644
+  },
+  {
+   "fact": "Callers without their own busy check, such as EditorialHeroCard and the statistics play buttons, are covered because the shared handler ignores a single item that is already starting on the active player.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 60
+  },
+  {
+   "fact": "Starting marks are cleared in a finally block, so a failed play request does not leave an item locked.",
+   "file": "src/helpers/play_media.ts",
+   "line": 72
+  },
+  {
+   "fact": "The remaining users of useMediaPlayState read only `connected`, so removing playActionInProgress from its result is safe.",
+   "file": "src/composables/useMediaPlayState.ts",
+   "line": 9
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: repeat presses on a loading item are now ignored with both mouse and touch, and other items stay playable. One optional cleanup remains.",
+ "request_id": "frontend-3920-issue-8307495250",
+ "seconds": 107.05777059399999,
+ "credits": 113.44376
+}
