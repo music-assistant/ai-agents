@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "973c1888ce288011e728b1a34c309810a012fe8d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4641,
+   "explanation": "`_mark_items` resolves every `ItemMapping` with its own `get_item` call, which for a podcast episode goes to the provider's `get_podcast_episode`. This happens before the limit check, and `mark_items_played` has no limit check, so a client sending a few hundred mappings can trigger that many lookups despite the 50-report cap; bound the number of mappings to resolve or look them up in a batch.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4692,
+   "explanation": "The limit check counts every item on a provider that overrides `on_played`, even for media types whose `on_played` sends nothing. Marking 51 Tidal, OpenSubsonic or iHeartRadio tracks as unplayed is therefore refused with \"takes up to 50 items at once\" although no request would be made; only count items the provider actually reports, for example by media type.",
+   "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  }
+ ],
+ "request_id": "server-9493-push-973c1888ce28",
+ "seconds": 201.805251711,
+ "credits": 146.40292
+}
