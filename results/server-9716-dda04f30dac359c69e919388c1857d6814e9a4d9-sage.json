@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dda04f30dac359c69e919388c1857d6814e9a4d9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/opensubsonic/parsers.py",
+   "line": 570,
+   "explanation": "Saved player queues persist full episodes and restore them unchanged, so an episode queued before the upgrade keeps `opensubsonic://...` while freshly listed episodes now use the instance id. `get_next_podcast_episode` compares URIs, so autoplay stops after such an episode, and its progress is still written under the domain where the episode listing no longer finds it; convert restored queue items too, or normalize them on restore.",
+   "principle": "A change that alters data existing installs already hold (a stored provider item id, or where a value lives) must ship a migration covering that data instead of silently orphaning it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/parsers.py",
+   "line": 570,
+   "explanation": "`get_podcast_episode` and `_podcast_recommendations` cache parsed episodes for 3 hours, and their cache checksums are unchanged, so after the upgrade they can still return episodes with the old domain provider. Playing one writes new progress under `opensubsonic` after the one-off migration has run, so that progress stays orphaned; bump or add a `cache_checksum` on these methods.",
+   "principle": "A change to the stored identity of items must cover the data existing installs already hold, so old-format values do not leave orphaned rows.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+  }
+ ],
+ "request_id": "server-9716-issue-8303073759",
+ "seconds": 103.31808100100001,
+ "credits": 127.46638
+}
