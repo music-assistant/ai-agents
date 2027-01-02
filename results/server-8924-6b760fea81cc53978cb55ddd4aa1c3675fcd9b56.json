@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6b760fea81cc53978cb55ddd4aa1c3675fcd9b56",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 290,
+   "explanation": "A book marked finished in Audible without a last-heard annotation is never marked played in Music Assistant. Handle the explicit `is_finished` flag even when Audible returns no position, while respecting stored resets."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1096,
+   "explanation": "Once a book has been marked unplayed in Music Assistant, this condition rejects every subsequent zero position for ten years, even one timestamped after a new listening session. A later reset in the Audible app will therefore leave stale progress in Music Assistant; distinguish the original reset from newer resets."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 289,
+   "explanation": "The new loop over all previously heard books has no suspending await. Add `await asyncio.sleep(0)` per iteration so a large library cannot monopolize the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1049,
+   "explanation": "Every single-book resume lookup now loads the entire provider's ten-year reset history. Use `mass.cache.get` for the requested ASIN and reserve `get_all` for library sync."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1055,
+   "explanation": "The new private methods `_fetch_last_positions`, `_parse_last_positions` and `_set_progress` have multiline docstrings with parameter lists. Reduce them to one-line descriptions in keeping with the review guidelines."
+  }
+ ],
+ "request_id": "server-8924-push-6b760fea81cc",
+ "seconds": 22.228883071000013,
+ "credits": 54.89804
+}
