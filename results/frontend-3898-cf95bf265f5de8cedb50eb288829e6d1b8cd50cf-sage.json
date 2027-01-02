@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cf95bf265f5de8cedb50eb288829e6d1b8cd50cf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 910,
+   "explanation": "Making each word an `inline-grid` turns it into an atomic inline box, which bidi ordering treats as neutral. With no `dir` set, Hebrew and Arabic word-timed lines are laid out left to right with their words in reversed order, and the fixed `90deg` gradient also fills each word from the wrong side; the plain inline spans used before kept the correct order.",
+   "principle": "Check new or significantly changed UI for broken layouts before pushing.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 15,
+   "explanation": "The blur is also applied to podcast transcripts, which this component treats as prose to read rather than sing-along lyrics. By default every row except the active one is now blurred, and with transcript sync turned off the active row stays frozen, so the text being spoken can be blurred or hidden; exclude `isTranscript` from the blur class.",
+   "principle": "Match the interaction patterns of equivalent existing views; transcripts are already exempted from sing-along styling here.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 63,
+   "explanation": "The template now reads per-frame reveal and motion arrays, so each clock tick on a word-timed line re-renders the whole viewer, including the vnodes of every inactive line. The replaced code deliberately exposed only numeric indices to avoid this; move the active line into its own child component so only that line updates per frame.",
+   "principle": "Avoid needless background work, such as rebuilding hidden or off-screen content on every tick.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2147#issuecomment-5004643808"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 539,
+   "explanation": "This adds roughly 190 lines of word and letter rendering, style builders and CSS to a component that was already well over the size limit, bringing it to about 980 lines. The karaoke line is self-contained and should be a focused sub-component.",
+   "principle": "Keep components under 300 to 400 lines and split them into focused sub-components when they grow.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 909,
+   "explanation": "The new `.lyric-word`, `.lyric-word-base`, `.lyric-word-highlight` and `.lyric-letter` rules are mostly static declarations (inline-grid, whitespace, max-width, pointer-events, user-select) that Tailwind utilities can express, and the word span used utilities before this change.",
+   "principle": "Style with Tailwind utility classes first; a scoped style block is only for what utilities cannot express.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 148,
+   "explanation": "This PR removes the only production use of `findActiveWord`, leaving it and its helper `isWordActiveAt` referenced only within this file and its tests. Remove both along with their tests.",
+   "principle": "Prefer the simplest solution that works and keep code human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 410,
+   "explanation": "`swellRoom` divides by an unexplained `0.05`, although the file's other tuning values are named constants. Give it a named constant that states what it represents.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3898-push-cf95bf265f5d",
+ "seconds": 133.67404645099998,
+ "credits": 93.07388
+}
