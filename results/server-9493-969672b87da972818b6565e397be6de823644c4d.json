@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "969672b87da972818b6565e397be6de823644c4d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4641,
+   "explanation": "Resolving every ItemMapping individually can issue an unbounded number of provider requests before the reporting limit is checked. Bound remote resolution or use a bulk lookup so marking a large selection cannot walk the service's catalogue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4771,
+   "explanation": "Foreground batch commands swallow provider failures because report_current_task_failure does nothing outside a task. In particular, marking episodes unplayed can return success after deleting local progress even though the provider still lists them as played; propagate the failure to the caller."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 327,
+   "explanation": "The position lookup and older-episode comprehension scan an unlimited episode listing without yielding to the event loop. Use cooperative iteration with asyncio.sleep(0) per episode as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4640,
+   "explanation": "The resolution comprehension does not suspend when given full media items because _resolve_playlog_item returns immediately, which is precisely the path used for all older episodes. Yield explicitly on each iteration to avoid monopolizing the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/client.py",
+   "line": 251,
+   "explanation": "Serializing every episode action with to_dict() in one synchronous comprehension can block playback for a large podcast, particularly because gPodder has no batch limit. Build the payload cooperatively or move serialization off the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4628,
+   "explanation": "The new private _mark_items method has a multiline docstring with a parameter list; keep private-method docstrings to one line."
+  }
+ ],
+ "request_id": "server-9493-push-969672b87da9",
+ "seconds": 27.539847424,
+ "credits": 50.3754
+}
