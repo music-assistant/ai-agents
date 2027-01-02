@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "23a8294b008a6e2ef2e045314ff80713a0ab9903",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The declared types do stop one level down, but nothing goes wrong at run time: flattenCollection recurses through any depth by checking media_type, and the listing and hero handle nested collections as collections. No caller treats a nested collection as a playlist or audiobook, so this is only a typing nicety.",
+    "file": "src/helpers/collection.ts",
+    "line": 11
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The cast is there, but it only works around the local fixture's Audiobook-only return type. The test still runs the nested shape through the real code and checks the result, so it hides no regression.",
+    "file": "tests/composables/useCollectionMetadata.test.ts",
+    "line": 122
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The breadcrumb primitives exist and ToolbarHeadingTrail.vue uses them, while the hero builds its own list. The hand-built trail works and is accessible, so reusing them is an optional consistency improvement.",
+    "file": "src/components/collection/CollectionHero.vue",
+    "line": 14
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#708: The Playlists view collapses into folders.",
+    "status": "met",
+    "evidence": "src/views/LibraryPlaylists.vue:24 offers the filter and line 82 passes it to the server"
+   },
+   {
+    "requirement": "backlog#708: The collection page works for playlists.",
+    "status": "met",
+    "evidence": "src/composables/useCollectionDetails.ts:23; covered by 'loads the subfolders and playlists of a playlist folder' in tests/composables/useCollectionDetails.test.ts"
+   },
+   {
+    "requirement": "backlog#708: Folders show their provider icon so two folders of the same name can be told apart.",
+    "status": "met",
+    "evidence": "src/components/ListviewItem.vue:296 and src/components/discover/EditorialMediaCard.vue; covered by tests/components/ListviewItem.test.ts and tests/components/discover/EditorialMediaCard.test.ts"
+   },
+   {
+    "requirement": "backlog#709: Nested collections work for every media type with collections, audiobooks included, not only playlists.",
+    "status": "met",
+    "evidence": "The frontend loads both audiobook and playlist collections in src/composables/useCollectionDetails.ts:21; the parent links are tested for both in tests/components/collection/CollectionHero.test.ts"
+   },
+   {
+    "requirement": "backlog#709: The listing query groups by the next path element, and counts, duration, played state and covers include the subfolders.",
+    "status": "not-applicable",
+    "evidence": "Server work, outside this frontend PR; the description links music-assistant/server#9718"
+   },
+   {
+    "requirement": "backlog#709: get_collection returns subfolders and items.",
+    "status": "not-applicable",
+    "evidence": "Server work, outside this frontend PR; the client side accepts both in src/plugins/api/index.ts:1221"
+   },
+   {
+    "requirement": "backlog#709: Frontend: subfolders on the collection page, breadcrumb.",
+    "status": "met",
+    "evidence": "src/components/collection/CollectionHero.vue:13 and src/composables/useCollectionDetails.ts:40; covered by tests/components/collection/CollectionHero.test.ts"
+   },
+   {
+    "requirement": "backlog#709: Check query plans and timings on a large library.",
+    "status": "not-applicable",
+    "evidence": "Server database work, outside this frontend PR"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Show the provider icon for playlist folders on narrow screens too.",
+    "raised_by": [
+     "review-5122385025"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add links to the parent series for nested audiobook series.",
+    "raised_by": [
+     "review-5122385030"
+    ],
+    "settled_by": [
+     "review-5122418707"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and meets the frontend requirements for both backlog items. Playlist folders now show their provider icon on narrow screens too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the frontend for playlist folders (backlog#708) and the frontend part of nested collections (backlog#709): subfolders on the collection page and the breadcrumb. The server work is separate.",
+    "draft": null
+   }
+  },
+  "summary": "The frontend parts of both backlog items are met and no changes are requested. Only optional, minor points remain."
+ },
+ "request_id": "frontend-3905-push-23a8294b008a",
+ "seconds": 53.694267808000006,
+ "credits": 56.9718
+}
