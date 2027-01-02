@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d60322048aa912d8417473371c52b0cbb18ffeb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 901,
+   "explanation": "Radios/tracks already stored with trailing whitespace keep the raw `item_id` in config, but `parse_item` now returns the stripped one, so the exact-match lookup in `_apply_stored_details` misses and the next sync loses the user's custom name and image. `library_remove` and `on_item_updated` miss the stored entry too, so a removed station comes back on the next sync; add an idempotent step in `controllers/config/migrations.py` that strips (and dedupes) the stored builtin URLs.",
+   "principle": "A change that alters data existing installs already hold, such as a stored provider item id, MUST ship a migration instead of silently switching and orphaning the old rows or keys.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/builtin/test_parse_item_media_type.py",
+   "line": 67,
+   "explanation": "The new test only covers `parse_item`; nothing checks that `add_radio` and `add_track` store the stripped URL in config. Removing either of those `strip()` calls would leave the tests green while the stored id no longer matches the parsed item, so add a case for each that asserts the stored `item_id`.",
+   "principle": "Tests MUST be added or updated under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9715-push-2d60322048aa",
+ "seconds": 28.200145578000004,
+ "credits": 50.45488
+}
