@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "691e19f193ac058e7a5ae9f0e8d055294835a371",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1727,
+   "explanation": "`keeps_order` is runtime-only and resets to False on a restart, while `shuffle_enabled=False` is restored from the cache. If a source is added to a restored ordered queue before its next refill, this branch is skipped, so the now mixed dynamic queue keeps shuffle and smart shuffle off and `set_shuffle` refuses to turn them on; derive this from the queue's state (dynamic, shuffle off, more than one source) or restore the flag.",
+   "principle": "Review for correctness and bugs: behaviour must match the documented design, here the README's 'Adding another source ends that and turns shuffle back on'.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 779,
+   "explanation": "A refill can change `keeps_order`, for example when a finite source mixed with an ordered playlist is used up or the playlist's ordering rule is edited during playback, but only `_enter_dynamic_mode` and `_blend_into_tail` update the shuffle state. The queue then appends ordered batches while still reporting shuffle and smart shuffle as on (or the reverse), and the user cannot correct it because the toggle is locked; sync both flags after the fill.",
+   "principle": "Review for correctness and bugs: behaviour must match the documented design, here the README's statement that shuffle stays off while the only source keeps its own order.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 804,
+   "explanation": "Groups are ranked by the absolute number of recently played or queued tracks, so a fully played single track (1) ranks ahead of a 20-track album with 2 recent tracks, and once everything has been played the small groups are always picked before the albums. With a mix of tracks and albums this repeats the same singles while albums are starved; rank by the share of rejected tracks or by how long ago the group was played.",
+   "principle": "Review for correctness and bugs: the selection should do what the feature promises, here selected albums playing in random order with unplayed music preferred.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": null,
+   "explanation": "The PR combines splitting the 1,700-line provider into modules and its tests into several files with a new source mode, new API commands, rollback and locking logic, and player queue changes, for over 13,000 changed lines. The removed TODO planned this split as a separate PR; moving it out first would make the behaviour changes reviewable.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes and refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 982,
+   "explanation": "Create and update only check playlist sources here, so an unsupported source such as `library://artist/1` is saved and only skipped with a warning at playback, leaving a playlist that always fails if it is the only source. `clean_missing_sources` already rejects these types; do the same check here so every write path shares it.",
+   "principle": "Never silently swallow errors or anomalous data; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code replaced the existing comment ('at most 5 base tracks plus what those 5 seeds' similar lists offer') with a different claim of '~55 tracks (5 base + ~50 similar)', although the seed logic did not change. This looks like an older version brought back by the move; keep the base branch's wording.",
+   "principle": "Respect existing comments from authors; do not remove or rewrite them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 691,
+   "explanation": "The `set_shuffle` docstring still says a queue in dynamic mode is always shuffled, which this PR makes untrue for a queue playing an ordered playlist. Update it to say that a dynamic queue's shuffle state is fixed and cannot be changed.",
+   "principle": "Docstrings should tell the caller what the method does and describe current behaviour.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8261-push-691e19f193ac",
+ "seconds": 165.980863904,
+ "credits": 249.3265
+}
