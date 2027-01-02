@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4302724e409ccbcc5de17f47b55641e4334fadbe",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 60,
+   "explanation": "The duplicate-click guard runs before awaiting readClickSetting for album and playlist tracks, but the item is not marked as starting until that lookup finishes. Two presses during an uncached settings request therefore both pass the guard and issue playback commands, restarting the track despite the promised duplicate protection."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 60,
+   "explanation": "The guard explicitly skips arrays, so repeatedly pressing Play on a seasonal wrap mix sends the same playback request again while it is pending. useSeasonalWrapMix passes its tracks as an array, and playMedia already marks those tracks as starting."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/track-table/TrackTableRow.vue",
+   "line": 80,
+   "explanation": "The artwork spinner sits above the disabled play overlay and receives pointer events, so another click on the same play area bubbles to the row's onClick handler. With the track click action set to open details, this navigates away instead of ignoring the repeated press; the same issue affects MediaRowList and ArtistTopTracksRow."
+  }
+ ],
+ "request_id": "frontend-3920-issue-8306998034",
+ "seconds": 19.321497722999993,
+ "credits": 40.51652
+}
