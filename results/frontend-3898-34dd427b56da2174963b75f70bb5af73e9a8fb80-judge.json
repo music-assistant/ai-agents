@@ -12,75 +12,95 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The front is scaled across the whole line, while the span guard keeps a word unlit until its start. For \"Hello world\" the second word goes from nothing to a gradient reaching about 50% of its width at its start, and a last one-letter word after nine characters is about 96% filled at once. The sweep still jumps at word boundaries, but the lyrics stay readable and follow the timings, so this is a problem rather than a critical.",
+    "reason": "Already raised on this head and still present. The front is scaled past the word timings while the span guard hides each word until its start. For \"Hello \" + \"world\", the second word jumps from unlit to a gradient reaching about 50% of its width at its start. This is a visible flaw in the sweep, but the lyrics stay readable and in time, so it stays a problem rather than a critical.",
     "file": "src/helpers/lyricsKaraoke.ts",
     "line": 293
    },
    {
     "ids": [
-     "A2",
-     "B3"
+     "B2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Synced lyrics are centered by .synced-content, but this rule right-aligns every right-to-left line, including plain LRC lines. Those lines were centered before this PR.",
+    "reason": "Already raised on this head and still present. The class is set on every right-to-left line, with or without word timings, and its text-align: right overrides the centering inherited from .synced-content.",
     "file": "src/components/lyrics/LyricsLine.vue",
     "line": 252
    },
    {
     "ids": [
-     "A3",
-     "B2"
+     "B3",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The first word's span starts at the line's start, and both the fill and the motion use that span. When a line starts before its first word, the word fills early and can glow and swell as if held. The old highlight waited for the word's own start, and a new test locks in the early start.",
+    "reason": "Already raised on this head and still present. The first span starts at the line start, and both the fill and wordMotions use that span, so a late first word fills early and is treated as a long-held note. The karaokeSpans test expects this lead-in.",
     "file": "src/helpers/lyricsKaraoke.ts",
     "line": 134
    },
    {
     "ids": [
-     "A4",
-     "B4"
+     "A2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The neutral list leaves out characters such as \u266a, curly quotes and \u2026, so a right-to-left line starting with one is treated as left-to-right for the sweep while dir=\"auto\" lays it out from the right. This affects only a few lines.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Podcast transcripts reach the viewer as LRC lines without word timings, so they return before the slice. For songs this runs over a small number of lines when the lyrics change, not on every frame, so the cost is negligible.",
     "file": "src/helpers/lyricsKaraoke.ts",
-    "line": 100
+    "line": 529
    },
    {
     "ids": [
-     "A5",
-     "B5"
+     "A3"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A search of src and tests finds no use of findActiveWord outside its own tests, and isWordActiveAt is only called by findActiveWord.",
-    "file": "src/helpers/wordLyrics.ts",
-    "line": 148
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The animation-frame clock runs for all synced lyrics whatever wordMode is, and the precise clock still times line changes when the sweep is off. The curves are a cached computed built once per lyrics change, and the per-frame reveal and motion work is already skipped when karaoke is disabled.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 405
    },
    {
     "ids": [
-     "A6",
+     "A4",
      "B6",
-     "C4"
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The viewer is the only caller and never passes contextLines, so it is always 3.",
+    "reason": "The viewer is the only caller and never passes contextLines, so it is always 3. A named constant would be simpler.",
     "file": "src/components/lyrics/LyricsLine.vue",
     "line": 104
    },
    {
     "ids": [
-     "A7"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The only blur assertion checks that the class is absent when the preference is off. The default for songs and the transcript exclusion are untested.",
-    "file": "tests/components/LyricsViewer.test.ts",
-    "line": 384
+    "reason": "The module header repeats details that the helper docstrings already explain and could be one or two lines.",
+    "file": "src/helpers/lyricsKaraoke.ts",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "NEUTRAL omits characters such as \u266a, \u2026 and curly quotes, so a Hebrew or Arabic line starting with one returns false. The browser still lays it out right-to-left through dir=\"auto\", but the gradient runs left to right. This only affects lines with such a leading character.",
+    "file": "src/helpers/lyricsKaraoke.ts",
+    "line": 100
+   },
+   {
+    "ids": [
+     "B5",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The viewer was the only production caller of findActiveWord. It is now used only by its tests, and isWordActiveAt only by findActiveWord.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 148
    },
    {
     "ids": [
@@ -88,97 +108,101 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several rules in the new scoped block are plain layout that Tailwind utilities can express, and the project's standard is Tailwind first. It has no effect on behavior.",
-    "file": "src/components/lyrics/LyricsLine.vue",
-    "line": 255
+    "reason": "The only blur assertion covers the preference being off. Neither the default for songs nor the transcript exclusion is tested.",
+    "file": "tests/components/LyricsViewer.test.ts",
+    "line": 367
    },
    {
     "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The slice is a cheap array copy that runs once when the lyrics load, not on every frame, and the search stops at the first non-break line. Even a transcript with thousands of lines would not show a noticeable delay.",
-    "file": "src/helpers/lyricsKaraoke.ts",
-    "line": 529
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The curves are still built when the sweep is off, but only once per set of lyrics. The clock claim doesn't hold: the frame loop runs for all synced lyrics, and wordMode only selects which clock it reads.",
-    "file": "src/components/LyricsViewer.vue",
-    "line": 405
-   },
-   {
-    "ids": [
-     "C5"
+     "C7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The module comment partly repeats the docstrings of revealFront and wordReveals and could be shorter.",
-    "file": "src/helpers/lyricsKaraoke.ts",
-    "line": 1
+    "reason": "Several static rules in the new scoped style block can be expressed as Tailwind utilities, which the project's frontend guidelines prefer. It has no functional effect.",
+    "file": "src/components/lyrics/LyricsLine.vue",
+    "line": 255
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Hebrew and Arabic lyrics with word timings appear in reverse order and sweep the wrong way.",
+    "point": "Show right-to-left lyrics with word timings in the correct order and sweep them from right to left.",
     "raised_by": [
-     "pullreview-6586996861",
      "review-5119737642"
     ],
     "settled_by": [
-     "review-5122589859"
+     "review-5122589859",
+     "review-5122608117"
     ],
     "status": "addressed"
    },
    {
-    "point": "The soft edge lights up the next word during a pause, before it is sung.",
+    "point": "Keep the next word unlit during a pause between words.",
     "raised_by": [
-     "pullreview-6586996861",
      "review-5119737647"
     ],
     "settled_by": [
-     "review-5122589976"
+     "review-5122589976",
+     "review-5122608309"
     ],
     "status": "addressed"
    },
    {
-    "point": "A last word without an end time keeps animating through a long instrumental break.",
+    "point": "Cap the estimated end of the last word so it does not animate through an instrumental break.",
     "raised_by": [
-     "pullreview-6586996861",
      "review-5119737650"
     ],
     "settled_by": [
-     "review-5122590059"
+     "review-5122590059",
+     "review-5122608399"
     ],
     "status": "addressed"
    },
    {
-    "point": "Animating one line renders the whole lyrics sheet again on every frame.",
+    "point": "Move the animated line into its own component so the whole lyrics sheet does not render on every frame.",
     "raised_by": [
-     "pullreview-6586996861",
      "review-5119737654"
     ],
     "settled_by": [
-     "review-5122590137"
+     "review-5122590137",
+     "review-5122608593"
     ],
     "status": "addressed"
    },
    {
-    "point": "The default blur makes podcast transcripts harder to read.",
+    "point": "Exclude podcast transcripts from the blur.",
     "raised_by": [
-     "pullreview-6586996861",
      "review-5119737658"
     ],
     "settled_by": [
-     "review-5122590285"
+     "review-5122590285",
+     "review-5122608723"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Make the soft edge travel across each word from its start to its end, so later words do not appear partly filled, and test the moment a later word starts.",
+    "raised_by": [
+     "review-5122617584"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep right-to-left synced lyrics centered and right-align only right-to-left transcript lines.",
+    "raised_by": [
+     "review-5122617588"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Start the first word's animation at its own start time and update the karaokeSpans test.",
+    "raised_by": [
+     "review-5122617590"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -187,27 +211,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @Schnurzel700! All five earlier requests are fixed: right-to-left word order and sweep direction are correct, the highlight waits through pauses, animations stop before long breaks, only the active line updates on each frame, and podcast transcripts stay sharp. Three timing and alignment issues still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] The highlight still jumps between words because later words appear partly filled as soon as they start (see the comment on `lyricsKaraoke.ts`).\n2. [PROBLEM] Hebrew and Arabic synced lyrics now sit against the right edge instead of staying centered (see the comment on `LyricsLine.vue`).\n3. [PROBLEM] The first word can light up before it's sung and animate as if the singer were holding it (see the comment on `lyricsKaraoke.ts`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/helpers/lyricsKaraoke.ts",
-    "line": 293,
-    "body": "[PROBLEM] In \u201cHello world\u201d, \u201cworld\u201d stays unlit through the pause, but the highlight reaches halfway across it the instant it starts. Make the soft edge travel across each word from 0% at that word's start to 100% at its end. Add a test that checks the highlight at the exact moment a later word starts.",
-    "suggestion": null
-   },
-   {
-    "file": "src/components/lyrics/LyricsLine.vue",
-    "line": 252,
-    "body": "[PROBLEM] This shifts Hebrew and Arabic lyrics to the right edge, even on lines with no individual word timings. Keep synced lyrics centered regardless of reading direction, and apply right alignment only to right-to-left transcript lines.",
-    "suggestion": null
-   },
-   {
-    "file": "src/helpers/lyricsKaraoke.ts",
-    "line": 134,
-    "body": "[PROBLEM] If a line appears at 8 seconds but its first word is sung from 10 to 10.5 seconds, the word starts filling two seconds early and grows and glows as though it were held for 2.5 seconds. Start the animation at the first word's own start time and update the `karaokeSpans` test that currently expects it to start with the line.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @Schnurzel700! All five original requests are fixed: right-to-left word order and sweep direction are correct, the next word stays unlit during pauses, the last word stops animating before long breaks, only the active line updates on each frame, and podcast transcripts stay sharp. The three issues raised on this commit are still open, with no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] Later words appear partly highlighted the instant they start, so the sweep still jumps between words. In `src/helpers/lyricsKaraoke.ts:293`, make the soft edge travel from the beginning of each word to its end over that word's duration, and add a test for the exact moment a later word starts.\n2. [PROBLEM] Hebrew and Arabic synced lyrics sit against the right edge, even without individual word timings. In `src/components/lyrics/LyricsLine.vue:252`, keep synced lyrics centered and right-align only right-to-left transcript lines.\n3. [PROBLEM] When a line appears before its first word is sung, that word starts filling early and can grow and glow as if the singer were holding it. In `src/helpers/lyricsKaraoke.ts:134`, start the animation at the first word's own start time and update the `karaokeSpans` test to expect that timing.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -220,9 +225,9 @@
     "draft": null
    }
   },
-  "summary": "Three problems remain: the sweep jumps at word boundaries, right-to-left lyrics lose their centering, and the first word can animate before it is sung. The five earlier requested changes are fixed."
+  "summary": "Three problems already raised on this commit are still open: the highlight jumps at word starts, right-to-left lyrics are no longer centered, and a late first word animates too early. The five requests from the first review are fixed, and there are no new requested changes."
  },
- "request_id": "frontend-3898-push-34dd427b56da",
- "seconds": 96.84593999600003,
- "credits": 70.12142
+ "request_id": "frontend-3898-refresh-34dd427b56da-2701021340",
+ "seconds": 67.51464413699999,
+ "credits": 64.02112
 }
