@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "328dc8c54b9dba7199d797c3e6a80ca36ceb736d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": 330,
+   "explanation": "On touch screens, `:disabled=\"busy\"` gives the play button `pointer-events: none` (from the shared Button classes), so a second tap lands on the row and runs `onClick`. This button only shows when tapping the row does not play the item, so a double tap on an album's play button starts it and then opens the album page, while the PR says a repeated press does nothing.",
+   "fix": "Drop `:disabled` here and use `aria-disabled`, since `handlePlayBtnClick` already ignores an item that is starting. For an item that is still resolving, return early in `onPlayClick`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/details/MediaRowList.vue",
+   "line": 38,
+   "explanation": "The spinner (`z-[3]`, no `pointer-events-none`) covers the hover play button, so a second click hits the spinner and bubbles to the row's `onItemClick`. For albums under \"Appears on\" or \"Other versions\", which open on click by default, a double click on play starts the album and then leaves the page. `TrackTableRow.vue` and `ArtistTopTracksRow.vue` do the same when clicking a track is set to open it.",
+   "fix": "Put `pointer-events-none` on the root of `ArtworkSpinner.vue`, as `EditorialHeroCard.vue` already does for its own, so the disabled play button takes the click."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/play_media.ts",
+   "line": 67,
+   "explanation": "An item stays marked until its own request returns, even after another item is picked. If the server does not answer a replaced request right away, pressing A, then B, then A again ignores the last press and both items show a spinner; this depends on the server and can't be settled from this repository.",
+   "fix": "Confirm that the server answers a replaced request at once, or clear the player's older marks when a new play request starts."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ArtworkSpinner.vue",
+   "line": null,
+   "explanation": "The PR changes the UI in many places, but its description has no before and after screenshots or video, which the repository's standards ask for in every UI change.",
+   "fix": "Add screenshots or a short video of the spinner on a cover, a list row, an album track and the large play button, including at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No component in `src/` still passes or reads the removed `disablePlayButton` prop; the cards and rows now take their state from `useStartingItems`.",
+   "file": "src/components/discover/EditorialMediaCard.vue",
+   "line": 232
+  },
+  {
+   "fact": "The three components that call `useMediaPlayState` only read `connected`, so dropping `playActionInProgress` from its result is safe.",
+   "file": "src/composables/useMediaPlayState.ts",
+   "line": 9
+  },
+  {
+   "fact": "The play/pause command still uses `usePlayActionInProgress`, so its own loading state does not change.",
+   "file": "src/composables/usePlayPauseCommand.ts",
+   "line": 66
+  },
+  {
+   "fact": "`playMediaFrom` sends the same parent uri, `start_item` and sort options as the calls it replaces; only the item marked as starting differs.",
+   "file": "src/helpers/play_media.ts",
+   "line": 47
+  },
+  {
+   "fact": "Next still depends on `canNext`, so without the loading lock it stays off when there is nothing to move to. Previous does the same with `canPrevious`.",
+   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/NextBtn.vue",
+   "line": 6
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: a repeated press on an item that is starting can open its page instead of doing nothing, on touch list rows and on rows with a hover play button. Two minor points cover replaced play requests and missing screenshots.",
+ "request_id": "frontend-3920-issue-8306998034",
+ "seconds": 120.23185143200001,
+ "credits": 107.71638
+}
