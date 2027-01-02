@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d1f49a11863ed105560f4ec705f9d7b8a9e33322",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4641,
+   "explanation": "Every ItemMapping is resolved individually through get_item before any provider limit is checked. A large selection of uncached provider items can therefore trigger an unbounded number of service requests in one command, defeating the reporting cap."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4640,
+   "explanation": "Resolving full media items returns without suspending, so this comprehension can process an entire podcast without yielding to the event loop. Use a cooperative loop with await asyncio.sleep(0) per item."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4659,
+   "explanation": "The batch still executes a separate upsert or delete for every item and user; deferred_commit only batches the commits. Use batched database operations to avoid thousands of individual statements on the shared library connection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 328,
+   "explanation": "The reference lookup and older-episode filter scan an unlimited episode listing without yielding. Make both scans cooperative as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1130,
+   "explanation": "Only unplayed reports bypass the progress guard, so marking an episode unplayed and immediately marking it played again silently drops the second update on Audiobookshelf. The same issue affects audiobooks; explicit manual marks in either direction need to bypass the guard while still suppressing inbound echoes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/pocketcasts/__init__.py",
+   "line": 474,
+   "explanation": "Removing the positive-duration check makes every fully_played report for an unknown-length episode satisfy the completion threshold, including ordinary skip or stop reports. This can incorrectly archive the episode and remove it from Up Next; distinguish explicit manual marks from playback reports."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4628,
+   "explanation": "The new private _mark_items method has a multiline docstring with a parameter list, contrary to the review guidelines. Reduce it and the new _check_play_report_limits docstring to one-line summaries."
+  }
+ ],
+ "request_id": "server-9493-push-d1f49a11863e",
+ "seconds": 32.320418917,
+ "credits": 55.87368
+}
