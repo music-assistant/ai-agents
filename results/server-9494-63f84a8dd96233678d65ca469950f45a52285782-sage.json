@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "63f84a8dd96233678d65ca469950f45a52285782",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 366,
+   "explanation": "The next-in-collection query only reads progress rows with `p.provider = 'library'`, but `mark_item_played` stores progress under the identity the caller referenced, so a library audiobook can have its row under a provider id (covered by `test_mark_played_keeps_the_provider_identity_of_a_library_backed_audiobook`). A book finished under its provider id then never starts its series, and one in progress under its provider id does not hold back the next book; resolve these rows to the library item through provider_mappings, as `_PLAYLOG_ENTRY_JOIN` does for the in-progress part of the same query, and add a test for it.",
+   "principle": "Resolve library identity correctly: a provider item must be resolved to its library equivalent through its provider mapping.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9494-push-63f84a8dd962",
+ "seconds": 96.66787283699999,
+ "credits": 108.90298
+}
