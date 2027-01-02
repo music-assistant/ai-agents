@@ -36,28 +36,6 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
   </details>
 
 - [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 19 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
-- [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 16 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
-
-  <details><summary>The held draft</summary>
-
-  Thanks for trying the Bob Seger channel. It helps to know that several tracks played in a row without a problem. SiriusXM has three kinds of Bob Seger content: an artist station, an Xtra channel and a live channel. Each reaches the player differently, so we need to know which one you played.
-
-  Could you tell us where you started it?
-  - In search results, was it listed under **Playlists** or under **Radio**? Live channels appear as radio. Artist stations and Xtra channels appear as playlists.
-  - If you started it from the **Xtra Channels** section while browsing SiriusXM, it was an Xtra channel.
-
-  Only artist-station tracks skip the stream proxy that Xtra tracks go through. If you played an artist station, that points toward the proxy, though it doesn't prove it. If you played an Xtra channel, then not every Xtra channel fails, and that also narrows the cause.
-
-  **Before the revision:**
-
-  Thanks for testing the Bob Seger station, that helps a lot. Artist-station tracks and Xtra tracks are queued by the same code, which fetches a batch, then fetches the next one. The difference is how they're played: an artist-station track is a plain file the player fetches straight from SiriusXM, while an Xtra track goes through a small stream proxy inside Music Assistant. Artist stations play track after track, so batch fetching alone doesn't seem to be what breaks playback. The Xtra proxy path is now the main suspect.
-
-  Your log fits that pattern. Right after a new station starts, the first Xtra track plays. Once the next batch has been fetched, later tracks return 404. On your second Prog Rock attempt, even Toccata, which had just played, returned 404 straight away. That proxy lives in the SiriusXM library rather than in the server code we can check here, so we can't confirm the cause from here. A maintainer will look into it and decide how to handle it. You don't need to do anything else for now.
-
-  **Why it was held:** The revision asks the right clarifying question but asserts that SiriusXM offers Bob Seger as an artist station, an Xtra channel and a live channel. Nothing in the files establishes that all three exist, and the search and browsing instructions are not verified for the installed version.
-
-  </details>
-
 - [support#7495 DLNA playback stutters after 2.11 update. Restoring from backup to 2.10.16 fixes it](https://github.com/music-assistant/support/issues/7495) · held, LIKELY_CAUSE · 15 days · DLNA stutters on 2.11 (rolled back to 2.10.16). Named the 2.11.0 default change to lossless uncompressed and the track-by-track change. Suggested testing Continuous stream and asked for the player model.
 
   <details><summary>The held draft</summary>
@@ -88,7 +66,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7650 (Chromecast) LG webOS Cast fails to create the WebRTC data channel for Party and Now Playing](https://github.com/music-assistant/support/issues/7650) · FTBC_CONFIRMED · 9 days · Reporter confirmed the 2.12.0b2 connection fix on LG and isolated a remaining artwork problem to service worker interception. Maintainer has taken over; no reply posted.
 - [support#7671 AirPlay soundbar (JBL Bar 800) drops out of sync group every hour on DHCP renewal](https://github.com/music-assistant/support/issues/7671) · CONFIRMED_FROM_CODE · 8 days · The renewal debug excerpt confirms AirPlay teardown immediately before rediscovery. Explained the silent mDNS timeout and its remaining uncertainty; ready for maintainer review.
 - [support#7681 Sonos speakers losing connection](https://github.com/music-assistant/support/issues/7681) · NOTHING_TO_SAY · 7 days · The reporter answered the maintainer's network topology question, confirming two routers. The maintainer is handling the investigation.
-- [support#7687 Track-based Endless Mix stops after seed song with Apple Music](https://github.com/music-assistant/support/issues/7687) · FIXED_BY_OPEN_PR · 6 days · Reporter isolated the recommendation diversity difference between Apple Music and Spotify. Open music-assistant/server#9460 addresses sparse mixes separately from merged playback fix #9456. Maintainer retains the conversation.
+- [support#7687 Track-based Endless Mix stops after seed song with Apple Music](https://github.com/music-assistant/support/issues/7687) · FIXED_BY_OPEN_PR · 7 days · Reporter isolated the recommendation diversity difference between Apple Music and Spotify. Open music-assistant/server#9460 addresses sparse mixes separately from merged playback fix #9456. Maintainer retains the conversation.
 - [support#7693 Web player stutters with Opus over HTTPS (Chrome); FLAC over plain HTTP is smooth](https://github.com/music-assistant/support/issues/7693) · FTBC_CONFIRMED · 6 days · Reporter verified Sendspin/sendspin-js#295 resolved Opus stuttering in a custom frontend build, with zero underruns versus 759 at baseline. Maintainer takeover remains active.
 - [support#7704 Smart Playlist with “Only favorites” shows tracks but Update metadata leaves the cover blank](https://github.com/music-assistant/support/issues/7704) · NEEDS_DECISION · 6 days · Reporter confirmed that removing only the favourites filter restores artwork. Acknowledged the comparison and left the decision about whose favourites determine shared covers with the maintainers.
 - [support#7714 StreamTheWorld radio stations fail to start due to 5-second socket read timeout](https://github.com/music-assistant/support/issues/7714) · CONFIRMED_FROM_CODE · 5 days · Confirmed StreamTheWorld startup failures caused by the five-second radio probe read timeout. Reporter verified that 15 seconds restores playback; timeout handling needs maintainer attention.
