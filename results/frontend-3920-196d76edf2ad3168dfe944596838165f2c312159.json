@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "196d76edf2ad3168dfe944596838165f2c312159",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 60,
+   "explanation": "The duplicate-click guard runs before awaiting readClickSetting for album and playlist tracks. Two quick presses while that lookup is pending both pass the guard and subsequently send playback commands, restarting the track instead of ignoring the second press."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 60,
+   "explanation": "The guard explicitly excludes arrays, so repeatedly pressing Play on the seasonal wrap mix still submits the same playback request while it is starting. Track the pending selection as a unit to suppress repeated presses without blocking different selections."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/play_media.ts",
+   "line": 28,
+   "explanation": "A multi-item playback request marks every supplied track as starting, including tracks that will only play later in the queue. This shows misleading spinners and prevents users from immediately choosing another track from that selection while the first loads."
+  }
+ ],
+ "request_id": "frontend-3920-issue-8307495250",
+ "seconds": 20.013791779,
+ "credits": 41.41128
+}
