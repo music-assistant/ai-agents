@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The ordering gap exists, but only for the first read of the play setting after connecting, reconnecting or saving core settings; after that the value is cached. The user would have to press a track and then a different item within that one short round trip. The same wait existed before this PR, and nothing blocked other buttons during it then either.",
-    "file": "src/helpers/media_item_actions.ts",
-    "line": 73
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The play setting is cached per connection, so the wait is one short round trip on the first read after connecting or saving core settings. Someone would have to start a different item within that moment. Two tracks in the same list wait on the same read and are sent in order. The deferred send was already there before this PR.",
+    "file": "src/plugins/api/index.ts",
+    "line": 3665
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The guard does skip arrays, so repeated presses on Play Mix send the request again. That button was never blocked during a load before this PR, so nothing got worse, and it is the only caller that passes several items. The documented behaviour is about a single item.",
-    "file": "src/helpers/media_item_actions.ts",
-    "line": 61
+    "reason": "The guard does skip arrays, and Play Mix passes one. But that button had no repeat-press guard before this PR either, so this is not a regression. It affects one button in the seasonal wrap, and a repeat press only requests the same mix again.",
+    "file": "src/composables/useSeasonalWrapMix.ts",
+    "line": 58
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Every item of a multi-item request is marked as starting, so the play button of one of those tracks does nothing until the request ends. This is temporary, tested on purpose, and no worse than before, when play buttons in lists were off during any load. Items outside the selection, Next and the play menu still work.",
+    "reason": "All tracks in a multi-item request are marked as starting, so a press on one of them is ignored until the request ends. This is deliberate and tested, and only matters when someone plays several items together and then picks one of those same items while they load. Most play buttons were off during any load before, and items outside the selection stay playable.",
     "file": "src/helpers/play_media.ts",
     "line": 26
    }
@@ -38,9 +38,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Clicking Play again with a mouse while an item loads should not open its page.",
+    "point": "Clicking Play again with a mouse while an item loads must not open its page.",
     "raised_by": [
-     "pullreview-6590126395",
      "review-5122458823"
     ],
     "settled_by": [
@@ -49,9 +48,8 @@
     "status": "addressed"
    },
    {
-    "point": "Tapping Play again in a list on a touch screen while the item loads should not open its page.",
+    "point": "Tapping Play again in a list on a touch screen while the item loads must not open its page.",
     "raised_by": [
-     "pullreview-6590126395",
      "review-5122458830"
     ],
     "settled_by": [
@@ -71,12 +69,13 @@
     "status": "addressed"
    },
    {
-    "point": "Two quick presses on an album or playlist track should send only one play request while the play setting is being read, with a test for it.",
+    "point": "Two quick presses on an album or playlist track must send only one play request while the play setting is being read, with a test.",
     "raised_by": [
-     "pullreview-6590537746",
      "review-5122817182"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6590599466"
+    ],
     "status": "addressed"
    }
   ],
@@ -86,7 +85,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The spinner makes it clear which item is loading, while the other Play buttons, Next and Previous stay available.\n\nAll earlier requests are addressed. Pressing Play twice quickly on an album or playlist track now sends just one play request, even while Music Assistant is still reading the play setting. A test covers that case. Repeat clicks and taps on a loading item no longer open its page, and the description includes before-and-after screenshots.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It's clear which item is loading, and the other Play buttons, Next and Previous stay available.\n\nAll earlier requests are addressed. Clicking or tapping Play again while an item loads no longer opens its page. Two quick presses on an album or playlist track now send just one play request, even while Music Assistant reads the play setting, and a test covers that case. The description also includes the before-and-after screenshots.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -100,9 +99,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining findings are minor, and all earlier requested changes are fixed."
+  "summary": "No requested changes: two findings are minor and one was rejected. All earlier requested changes are fixed."
  },
- "request_id": "frontend-3920-issue-8309229153",
- "seconds": 74.63280600499999,
- "credits": 69.48838
+ "request_id": "frontend-3920-push-004f38dbd2af",
+ "seconds": 61.97614414300001,
+ "credits": 58.92784
 }
