@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e6b89d02a97d1d70b445e503268d8d8bcf8c3f26",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Audibleprovider.get_audiobook is the only caller of the helper's get_audiobook, so no other code relied on the removed use_cache parameter.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 102
+  },
+  {
+   "fact": "A forced refresh calls the provider inside cache.handle_refresh, so the non-persistent book entry is skipped and the details are requested again.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1628
+  },
+  {
+   "fact": "The cached path still calls _enrich_audiobook, which requests the listening position every time, so caching the details doesn't make the position stale.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 332
+  },
+  {
+   "fact": "The library sync takes the series from the current listing even when it uses cached book details, so the cache can't hide a changed series.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 928
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Book details are cached for one hour, a manual refresh bypasses that cache, and the listening position is still requested each time.",
+ "request_id": "server-9734-issue-8307927739",
+ "seconds": 39.280435746999984,
+ "credits": 56.67198
+}
