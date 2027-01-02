@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The test runs on its own function-scoped event loop: no wider loop scope is configured in pyproject.toml, and neither the test nor the autouse fixtures in tests/conftest.py start async tasks. The pump is therefore the only other task there. Cancelling every task is also the point of the test, because it reproduces what a stopping loop does.",
+    "reason": "The test uses no async fixtures, the autouse fixtures in tests/conftest.py are all synchronous, and the stub streams object starts no tasks. The only other task on the test's loop is therefore the mix's own pump. Cancelling every task is also the point of the test: it reproduces what a stopping loop does.",
     "file": "tests/controllers/streams/smart_fades/test_teardown_integration.py",
     "line": 217
    }
@@ -23,12 +23,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The mixer no longer hangs if a stop request gets lost during crossfade cleanup, and the new tests cover both closing the mix and shutting down the server.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The crossfade mixer can now stop even when nothing is reading the audio anymore, and the new tests cover both closing the mix and shutting down the server.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": false,
-   "device": "network speaker",
+   "author_says_untested": true,
+   "device": "speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "The fix stops a cancelled crossfade mix from hanging on a queue nobody reads, and the new tests cover it. No changes are needed; a test on a real player is not confirmed yet."
+  "summary": "No changes needed: the mixer fix is sound and covered by tests. It has only been run on virtual players so far, not on a real speaker."
  },
- "request_id": "server-9727-issue-8305516214",
- "seconds": 33.110227022000004,
- "credits": 30.80638
+ "request_id": "server-9727-push-5486d7228f1c",
+ "seconds": 34.71899219199999,
+ "credits": 34.87254
 }
