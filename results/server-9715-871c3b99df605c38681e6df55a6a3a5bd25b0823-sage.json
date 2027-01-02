@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "871c3b99df605c38681e6df55a6a3a5bd25b0823",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3166,
+   "explanation": "The step rewrites the ids in stored_radios/stored_tracks, but the library's provider_mappings rows keep the padded id until a later sync re-matches them by name. Until then, removing a station calls library_remove with the padded id, which no longer matches the trimmed config entry, so the station comes back on the next sync; renames are lost the same way in on_item_updated. Migrate the mapping rows too, or compare trimmed ids there.",
+   "principle": "A migration that renames, merges or collapses an identifier must carry along whatever still points at the old id.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6026#discussion_r3865027795"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 438,
+   "explanation": "library_add also writes to stored_radios/stored_tracks but still stores item.item_id untrimmed, for example when importing an older playlist or radio export whose #EXTPROV id has trailing whitespace. parse_item now returns the trimmed id, so _apply_stored_details no longer finds that entry and its custom name and image are lost; trim the id here as well.",
+   "principle": "Fix a problem at its root cause and in the correct owning location, so every path that writes the value is covered.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2344,
+   "explanation": "parse_m3u already strips every path line, so a path read from disk no longer ends with an id that has trailing whitespace, and this endswith branch does not match in the case the PR targets. The unit test only reaches it by building a PlaylistItem by hand; trim just the mapping id and test it through parse_m3u.",
+   "principle": "Prefer the simplest solution that works and keep the code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1008,
+   "explanation": "The PR description only mentions trimming in add_radio, add_track and parse_item plus one unit test. It leaves out this settings migration, which rewrites and merges stored user entries, as well as the playlist file rewrite and the get_stream_details change.",
+   "principle": "The PR description must be short and specific about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9715-push-871c3b99df60",
+ "seconds": 90.29466460500004,
+ "credits": 88.1648
+}
