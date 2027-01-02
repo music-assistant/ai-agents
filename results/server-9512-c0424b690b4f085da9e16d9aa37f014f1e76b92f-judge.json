@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A manual refresh in which every source responds writes the sources' values over the stored ones, and release_date is one of those track fields. A stored date that no music source supplies any more can therefore be replaced by the MusicBrainz date, so \"never replaces an existing date\" in the description is too strong. Background refreshes only fill gaps, and a date from a music source in the same refresh still wins, so only the wording is off.",
+    "reason": "On a forced refresh where every source responds, `_apply_fresh_values` writes the first fresh value over the stored one, and `release_date` is one of the track fields. A stored date that no music source supplies any more can therefore be replaced by the MusicBrainz date. This is how forced refreshes work for every field, so only the description's \"never replaces an existing date\" is inaccurate.",
     "file": "music_assistant/controllers/metadata/enrichment.py",
     "line": 535
    }
@@ -18,15 +18,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Fill in the missing release date during the track metadata refresh, so streaming tracks that already have an ISRC get one too, and test that path.",
+    "point": "Run the lookup in the track metadata refresh, so tracks that already have an ISRC also get a missing release date, and test it there.",
     "raised_by": [
      "pullreview-6522867209",
      "review-5067685062",
      "review-5067755811"
     ],
     "settled_by": [
-     "review-5067742697",
-     "pullreview-6523742154"
+     "review-5067742697"
     ],
     "status": "addressed"
    },
@@ -43,7 +42,7 @@
     "status": "addressed"
    },
    {
-    "point": "Mention the saved release year in the AcoustID README, or move the lookup out of set_identifiers().",
+    "point": "Mention the saved release year in the AcoustID README, or move the lookup out of `set_identifiers()`.",
     "raised_by": [
      "pullreview-6522867209"
     ],
@@ -53,7 +52,7 @@
     "status": "addressed"
    },
    {
-    "point": "Don't contact MusicBrainz for a missing date when online metadata is turned off.",
+    "point": "Only contact MusicBrainz for a missing date when online metadata is enabled.",
     "raised_by": [
      "pullreview-6523158124",
      "review-5067944330"
@@ -65,7 +64,7 @@
     "status": "addressed"
    },
    {
-    "point": "Retry sooner than 90 days after a temporary MusicBrainz outage.",
+    "point": "Retry sooner than 90 days after a temporary MusicBrainz failure.",
     "raised_by": [
      "pullreview-6523158124",
      "review-5067944336"
@@ -77,7 +76,7 @@
     "status": "addressed"
    },
    {
-    "point": "Don't let the unpredictable order of several ISRCs decide which release year is saved.",
+    "point": "Do not let the unpredictable order of several ISRCs decide which release year is saved.",
     "raised_by": [
      "pullreview-6523158124",
      "review-5067944340"
@@ -89,7 +88,7 @@
     "status": "addressed"
    },
    {
-    "point": "Update the PR description to say the date is filled in during the track metadata refresh.",
+    "point": "Update the PR description to say the lookup runs during the track metadata refresh.",
     "raised_by": [
      "pullreview-6523158124"
     ],
@@ -99,7 +98,7 @@
     "status": "addressed"
    },
    {
-    "point": "Bypass the MusicBrainz cache on a manual refresh, so a recently added date is found.",
+    "point": "Bypass the MusicBrainz cache on a manual refresh.",
     "raised_by": [
      "pullreview-6523444332",
      "review-5068201997"
@@ -111,15 +110,16 @@
     "status": "addressed"
    },
    {
-    "point": "Smart playlist year filters use only the album's year and ignore the track's release date; a maintainer still has to decide whether track-year filtering can stay in #8133.",
+    "point": "Make smart playlists filter by the track's release year, or name the PR that does this in the description. The description now names #8133.",
     "raised_by": [
      "pullreview-6523444332",
-     "review-5068201993",
-     "review-5068258501",
-     "pullreview-6523742154"
+     "review-5068201993"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "review-5068247521",
+     "review-5068258501"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -128,7 +128,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! The code looks good, and we have no further changes to request. Reusing the MusicBrainz recording already fetched for genres avoids extra requests and, as with albums, only a full release date is saved.\n\nThe simpler approach still addresses our earlier requests. The lookup runs during track metadata refresh, respects the online metadata setting and no longer depends on the order of the track's ISRCs. Temporary failures are logged at debug level and retried sooner, and manual refreshes bypass the cache.\n\nA maintainer will take it from here and decide whether filtering smart playlists by track release year can stay in [#8133](https://github.com/music-assistant/server/pull/8133). The existing filters use the album year.",
+  "review": "Thanks @dmoo500! This looks good. Reusing the MusicBrainz recording already fetched for genres lets Music Assistant fill in a missing release date without making another request.\n\nWe have no changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -142,9 +142,9 @@
     "draft": null
    }
   },
-  "summary": "The code looks good, with no changes requested; the only finding is a minor inaccuracy in the PR description. A maintainer still has to decide whether track-year filtering for smart playlists can stay in #8133."
+  "summary": "No changes are needed; the only finding is a minor inaccuracy in the PR description about manual refreshes. The author's question about storing January 1st for year-only dates is still waiting for a maintainer's answer."
  },
- "request_id": "server-9512-push-c0424b690b4f",
- "seconds": 56.03220880399999,
- "credits": 48.60036
+ "request_id": "server-9512-refresh-c0424b690b4f-2701020707",
+ "seconds": 39.965956047999995,
+ "credits": 43.90572
 }
