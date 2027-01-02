@@ -1,0 +1,83 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "41717b3a01083fbfd221f141b224253f858cff96",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment is now eight lines and says the timeout only applies after playback stops, while the timer already starts when the route is registered (line 275). Most of that wording was there before this PR, and behaviour isn't affected.",
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 32
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A failed refresh of an expired stream should follow the queue's usual playback error handling.",
+    "raised_by": [
+     "pullreview-6586072189",
+     "review-5118913849"
+    ],
+    "settled_by": [
+     "review-5119026545",
+     "review-5119037778",
+     "issue-8295148490"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Seeking past the buffered audio could still open an expired URL; use the requested position for the buffer check.",
+    "raised_by": [
+     "pullreview-6586072189",
+     "review-5118913856"
+    ],
+    "settled_by": [
+     "review-5119026865",
+     "review-5119037867",
+     "issue-8295148490"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Refreshing an expired stream could drop the track's stored loudness measurement. The refresh code is no longer part of this PR.",
+    "raised_by": [
+     "pullreview-6586340220",
+     "review-5119155806"
+    ],
+    "settled_by": [
+     "issue-8295148490"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @mmalina! We've reviewed the full PR now that it's limited to Tidal, and it looks good. The next track's local URL stays available for longer than Music Assistant reuses its stream details, and the new test covers this even for a short track.\n\nThe earlier requests about failed refreshes, seeking past buffered audio and preserving loudness measurements no longer apply because this PR leaves `audio.py` unchanged. The check for expired streams when playback starts will come in a separate PR.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The Tidal route now outlives the default reuse window of its stream details, with a test. There are no requested changes, and the earlier points on the shared stream code no longer apply."
+ },
+ "request_id": "server-9696-push-41717b3a0108",
+ "seconds": 30.877933409999997,
+ "credits": 29.58914
+}
