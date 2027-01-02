@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d75b5f0db17d8e790f9e0eee056c287e992a2e0a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 158,
+   "explanation": "The docstring of the private helper `_filter_by_year` spans several lines and has a parameter list, while the review guidelines ask for one line on private functions. The names and types already explain the parameters.",
+   "fix": "Use one line: \"\"\"Filter tracks by release year, keeping tracks whose year is unknown.\"\"\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The rules path without seeds calls the new year filter at the same point as the old inline check, and tracks with no known year are still kept.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 865
+  },
+  {
+   "fact": "The seed path uses the same helper, so both paths apply the Year rule in the same way.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 945
+  },
+  {
+   "fact": "For local files, a track's release date prefers the original release tags over the edition's date, so a tagged remaster or compilation track is matched by its original year.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 72
+  },
+  {
+   "fact": "Slim track listings also load the track's release date, so the rule doesn't depend on full track details.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2471
+  }
+ ],
+ "unread": [],
+ "summary": "The existing Year rule now uses the track's own release date and falls back to the album year, as the maintainer asked, in both the library and seed paths. One minor docstring point.",
+ "request_id": "server-8133-push-d75b5f0db17d",
+ "seconds": 50.89609359000001,
+ "credits": 65.795
+}
