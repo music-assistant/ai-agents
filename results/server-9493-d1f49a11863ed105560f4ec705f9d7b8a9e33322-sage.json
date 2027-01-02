@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d1f49a11863ed105560f4ec705f9d7b8a9e33322",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4692,
+   "explanation": "The limit counts every item on any provider that overrides `on_played`, even for media types that provider ignores. Marking 51 Tidal tracks as unplayed is refused with \"takes up to 50 items at once\" although Tidal sends no request for it, and the same goes for tracks on Plex or OpenSubsonic; count only the items the provider would actually report.",
+   "principle": "Do not hardcode a limit a real user can exceed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4641,
+   "explanation": "Each `ItemMapping` passed to `music/mark_items_played` or `music/mark_items_unplayed` is resolved with its own `get_item` call, which for podcast episodes goes to the provider. This runs before any limit check and has no cap, so one user action can cost a number of requests that grows with the selection, which `play_report_limit` is meant to prevent.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch the calls or reuse data already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1313,
+   "explanation": "The default batch sends up to 50 `on_played` calls back to back and relies on each provider to throttle them. VRT MAX's `post_resume_point` posts without its throttler, and its resume targets are cached for a day, so marking the same episodes again sends up to 50 unthrottled writes; route that request through the throttler.",
+   "principle": "Never call a music service's API without throttling.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2388,
+   "explanation": "`mark_items_played` reports in the foreground, where `report_current_task_failure` does nothing because there is no background task. When more than 50 items are marked or a provider fails, the command still returns success and the unreported items only show up in the server log; run it as a background task like the older-episodes command, or tell the caller.",
+   "principle": "Never silently swallow errors; let them propagate or surface them to the caller.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-9493-push-d1f49a11863e",
+ "seconds": 231.42268170299997,
+ "credits": 170.37404
+}
