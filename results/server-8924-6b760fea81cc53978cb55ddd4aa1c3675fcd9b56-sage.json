@@ -6,21 +6,21 @@
   {
    "severity": "problem",
    "file": "music_assistant/providers/audible/audible_helper.py",
-   "line": 296,
-   "explanation": "`may_be_relisten` is true for any book Music Assistant holds progress for, including one that is only in progress. If a book syncs at 10% and the user then marks it as finished in the Audible app, it is treated as a second listen and stays \"In progress\", which contradicts the PR's claim that books finished on Audible are marked as played; separate a first finish from a re-listen, for example by remembering that the book was already seen as finished.",
-   "principle": "Reviews must flag correctness bugs: a change has to deliver the behavior it describes.",
-   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+   "line": 1119,
+   "explanation": "`may_be_relisten` is true for any book with a playlog row, even one Music Assistant has only as in progress. If a book was synced at 10 minutes and the user then marks it as finished in the Audible app, it is treated as a second listen and never becomes played; only treat it as a relisten when the stored progress was already fully played (or the book was reset), and add a test for started, synced, then marked finished.",
+   "principle": "Fix a problem at its root cause: the presence of any stored progress does not show that a book was finished before, so the finished state Audible reports is dropped for books already in progress.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
   },
   {
    "severity": "minor",
    "file": "music_assistant/providers/audible/audible_helper.py",
-   "line": 1003,
-   "explanation": "The new branch that parses numeric and digit-string epoch timestamps, including the seconds versus milliseconds guess, has no test: the added tests only use ISO strings or None. These timestamps decide whose progress wins, so add a small parametrized test, or drop the branch if Audible does not send epoch values.",
-   "principle": "New functionality must come with added or updated tests under `tests/`.",
-   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+   "line": 1108,
+   "explanation": "The new private helper `_set_progress` has a multi-line docstring with a full parameter list, as do `_fetch_last_positions` and `_parse_last_positions`. A one-line summary is enough for these internal methods.",
+   "principle": "Keep docstrings short and caller-facing; private-method docstrings should be a single line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
   }
  ],
- "request_id": "server-8924-push-6b760fea81cc",
- "seconds": 109.76873942299997,
- "credits": 106.8278
+ "request_id": "server-8924-issue-8304052900",
+ "seconds": 119.398012142,
+ "credits": 116.17734
 }
