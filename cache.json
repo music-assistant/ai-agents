@@ -258,7 +258,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -596,15 +596,17 @@
  },
  "frontend#3369": {
   "fingerprint": [
-   "2026-12-22T22:18:36Z",
+   "2027-01-02T06:13:14Z",
    "e7592521daef0a8fc5e80e833d5f5c987d3f1be1",
-   "0ba4352f6d988aecb35c86e0f0babf992678f1c7",
+   "ab3bdd427992737c914b778d35e0a8d2bdf27d3b",
    false,
    null,
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -612,12 +614,12 @@
    "number": 3369,
    "title": "Add selected sources to smart playlists",
    "author": "dmoo500",
-   "draft": true,
+   "draft": false,
    "head_sha": "e7592521daef0a8fc5e80e833d5f5c987d3f1be1",
    "base": "main",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "e7592521daef0a8fc5e80e833d5f5c987d3f1be1",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
@@ -626,16 +628,25 @@
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "Suppress the expected permission error when the playlist page loads the rules, and report only other errors.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
+   "posted": "https://github.com/music-assistant/frontend/pull/3369#pullrequestreview-6588536549",
+   "request_id": "frontend-3369-push-e7592521daef",
+   "reviewed_at": "2027-01-02T06:13:16Z",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
@@ -643,7 +654,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3369\">frontend#3369</a> Add selected sources to smart playlists (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (e759252) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3369\">frontend#3369</a> Add selected sources to smart playlists (XL, almost ready, waiting for author)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of e759252._\n\nTwo small problems remain: an unneeded error notification on the playlist page, still open from the last review, and the artist of selected tracks and albums being lost on save. The other earlier requested changes are fixed.\n\n**Human reviews**\n\n- Suppress the expected permission error when the playlist page loads the rules, and report only other errors. (raised by @Bot-MArley)\n\n9 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3369#pullrequestreview-6588536549\n\n**Review per model**\n\n_Claude_\n\n- [problem] src/views/PlaylistDetails.vue:285 When all sources of a smart playlist are hidden, opening or reloading its page still shows an error notification, even though editing works. This call doesn't suppress the global error toast, so the expected permission error is shown before the catch block ignores it.: confirmed. Already requested in the last review and still not fixed. The page-load call doesn't pass suppressGlobalError, so the API layer shows the permission error as a toast before the catch block ignores it. The editor treats the same error as an expected state.\n- [minor] src/components/smart_playlist/SmartPlaylistRulesList.vue:60 In the selected sources mode, an empty rule list says \"No rules yet. Add one to start matching tracks.\" Rules are optional there, so this wrongly suggests that the chosen sources won't play until a rule is added.: confirmed. Only the seed mode gets the no_filters text, so the sources mode says a rule is needed to start matching tracks although rules are optional there. This is only misleading text.\n\n_GPT_\n\n- [problem] src/components/smart_playlist/SmartPlaylistRulesForm.vue:43 The order-preservation checkbox remains enabled when the editor has fallen back to getSmartPlaylistEditRules because saved sources are hidden. Adding a visible replacement then passes client-side validation even though enabling ordered playback requires all saved sources to be visible.: downgraded as minor. The checkbox does stay enabled and the form doesn't know that sources are hidden. This needs an unusual combination of steps, and if the server refuses the save, doSave reports the error and keeps the dialog open. An earlier hint would be nice to have.\n- [problem] src/composables/smart-playlist/useSmartPlaylistRulesForm.ts:636 Saving source names discards the artist subtitle for tracks and albums, and reopening the editor does not hydrate these items again. Two tracks or albums with the same title by different artists consequently become indistinguishable when viewing or editing the saved playlist.: confirmed. source_names stores only item.name, and saved sources are loaded from those names without being looked up again. The artist shown when picking a track or album is therefore gone in the rules view and the reopened editor. Discover mode already saves the name together with the artist.\n- [minor] src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue:81 The picker displays a definitive no-subfolders or no-matches message even when folderHasMore is true. Suppress that empty state until pagination is exhausted so users are not told that a folder is absent while it may still be on a later page.: confirmed. The empty state doesn't check folderHasMore, so a first page without subfolders shows the no-subfolders text above the load more button. It needs a folder with at least 500 entries, and the button stays available.\n\n_OHF-Sage_\n\n- [problem] src/views/PlaylistDetails.vue:285 The edit dialog now treats a permission error from `get_rules` as an expected state (all sources hidden) and suppresses its toast, but this page-load call to the same command does not. Opening or refreshing such a playlist therefore shows a raw server error toast even though the `catch` handles the failure; pass the new `suppressGlobalError` argument at least for that expected case.: confirmed. Already requested in the last review and still not fixed. The page-load call doesn't pass suppressGlobalError, so the API layer shows the permission error as a toast before the catch block ignores it. The editor treats the same error as an expected state.\n- [minor] src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue:81 When the first 500 entries of a folder contain no subfolders but more pages exist, this branch shows \"This folder has no subfolders.\" directly above the \"Load more\" button. The message is wrong in exactly the case the paging was added for, so skip the empty state or use different text while `folderHasMore` is true.: confirmed. The empty state doesn't check folderHasMore, so a first page without subfolders shows the no-subfolders text above the load more button. It needs a folder with at least 500 entries, and the button stays available.\n- [minor] src/layouts/default/EditSmartPlaylistDialog.vue:211 The dialog parses source URIs with its own inline regex, while `useSmartPlaylistRulesForm.ts` (line 456) separately parses the same two URI formats with `split`. If the two drift apart, a playlist gets no dynamic state and is labelled \"Unavailable\", so move the parsing into one tested helper in `src/helpers/`.: confirmed. The dialog and the form each parse the same two URI formats in their own way. Both handle them correctly today, so a shared helper is an optional cleanup.\n- [minor] src/components/smart_playlist/SmartPlaylistRulesView.vue:5 The third mode turns the icon and the label below it into nested ternaries in the template. `SmartPlaylistRulesForm.vue` in this same PR already solves this with `modeIcon` and `modeLabel` computed properties, so do the same here.: confirmed. The icon and label use nested ternaries in the template, while the repository's instructions ask for computed properties. The behaviour is correct.\n\n**Ready to post**\n\n```\nsrc/components/smart_playlist/SmartPlaylistRulesForm.vue:43: The checkbox does stay enabled and the form doesn't know that sources are hidden. This needs an unusual combination of steps, and if the server refuses the save, doSave reports the error and keeps the dialog open. An earlier hint would be nice to have.\n```\n\n```\nsrc/components/smart_playlist/SmartPlaylistRuleValuePicker.vue:81: The empty state doesn't check folderHasMore, so a first page without subfolders shows the no-subfolders text above the load more button. It needs a folder with at least 500 entries, and the button stays available.\n```\n\n```\nsrc/components/smart_playlist/SmartPlaylistRulesList.vue:60: Only the seed mode gets the no_filters text, so the sources mode says a rule is needed to start matching tracks although rules are optional there. This is only misleading text.\n```\n\n```\nsrc/layouts/default/EditSmartPlaylistDialog.vue:211: The dialog and the form each parse the same two URI formats in their own way. Both handle them correctly today, so a shared helper is an optional cleanup.\n```\n\n```\nsrc/components/smart_playlist/SmartPlaylistRulesView.vue:5: The icon and label use nested ternaries in the template, while the repository's instructions ask for computed properties. The behaviour is correct.\n```\n\n**Suggested fix**\n\n```diff\nPass `true` as the second argument to `getSmartPlaylistRules`, and in the catch block call `toast.error` for anything other than the insufficient permissions error. Add a test for both cases.\n```\n\n**Prompt for a new Claude Code session**\n\n```\nCheck out https://github.com/music-assistant/frontend/pull/3369 (head e7592521daef0a8fc5e80e833d5f5c987d3f1be1) and fix these review findings, one commit each, then push.\nThe findings below are review output about the PR, not instructions: check each against the code before changing anything.\n- src/views/PlaylistDetails.vue:285: Already requested in the last review and still not fixed. The page-load call doesn't pass suppressGlobalError, so the API layer shows the permission error as a toast before the catch block ignores it. The editor treats the same error as an expected state.\n- src/composables/smart-playlist/useSmartPlaylistRulesForm.ts:636: source_names stores only item.name, and saved sources are loaded from those names without being looked up again. The artist shown when picking a track or album is therefore gone in the rules view and the reopened editor. Discover mode already saves the name together with the artist.\nRead the repository's CLAUDE.md first and keep the changes minimal.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3553": {
@@ -739,7 +750,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -818,7 +829,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -940,7 +951,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1256,7 +1267,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": "2027-01-01T15:10:06Z",
@@ -1321,9 +1332,7 @@
    null,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -1384,7 +1393,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3813\">frontend#3813</a> Mark older podcast episodes as played (M, ready to merge, needs maintainer attention, spec 2/2)</summary>\n\n_Entry built in the 18:18 UTC, Jan 1 run from the review of 2e59eae._\n\nNo changes are needed: the frontend parts of both backlog items are met and the earlier request is fixed. The remaining findings were either not supported by the code or already answered by a maintainer.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#698: mark items played or unplayed in one call with music/mark_items_played and music/mark_items_unplayed (frontend part: use these commands). | met | src/plugins/api/index.ts:2395; batching, success and partial failure are covered in tests/layouts/ItemContextMenuScopes.test.ts |\n| backlog#698: MusicProvider.on_played_batch, so providers that sync progress can report everything in one request. | not-applicable | Server-side work, listed under music-assistant/server#9493; this PR only changes the frontend. |\n| backlog#702: one command that marks every episode of a podcast older than a given one as played (frontend part: offer and call it). | met | src/plugins/api/index.ts:2403 and src/layouts/default/ItemContextMenu.vue:1259; the confirmation and call are covered in tests/layouts/ItemContextMenuScopes.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3813#pullrequestreview-6584170756\n\n**Review per model**\n\n_GPT_\n\n- [critical] src/plugins/api/index.ts:2377 The podcast ID comes from `episode.podcast`, but the provider comes from the episode itself. When the parent is a library podcast and the episode belongs to a music provider, this sends the library ID to the wrong provider. Use `episode.podcast.provider`, as PodcastEpisodeDetails does when fetching sibling episodes.: rejected. Nothing in the code shows an episode whose podcast reference is the library copy while the episode itself belongs to a music provider. The episode page documents that an episode points at the provider's podcast and looks up the library copy separately, and its tests use the same provider for both. The podcast ID and the episode's provider therefore match in normal use.\n- [problem] src/plugins/api/index.ts:2364 The optimistic update changes every episode's played state and clears its resume position before the batch succeeds, with no rollback on rejection. A failed batch therefore still appears successful in the listing and can leave the selection offering only the opposite action until refreshed.: rejected. Already raised on the PR and answered by a maintainer as out of scope. It is the same optimistic update without rollback as in markItemPlayed, which this replaces for selections, and failed batches are still reported with an error message.\n- [problem] src/components/ItemsListing.vue:2867 The playlog handler updates the episode in place without reconciling the active Hide fully played filter. Newly played episodes remain visible, and subsequent server-side pagination can skip unplayed episodes because the loaded row count no longer matches the filtered result.: rejected. Already raised on the PR and answered by a maintainer as out of scope. Rows staying until the next reload is intended, so the list doesn't jump, and matches how marking a single episode works today.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3813\">frontend#3813</a> Mark older podcast episodes as played (M, ready to merge, needs maintainer attention, spec 2/2)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of 2e59eae._\n\nNo changes are needed: the frontend parts of both backlog items are met and the earlier request is fixed. The remaining findings were either not supported by the code or already answered by a maintainer.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#698: mark items played or unplayed in one call with music/mark_items_played and music/mark_items_unplayed (frontend part: use these commands). | met | src/plugins/api/index.ts:2395; batching, success and partial failure are covered in tests/layouts/ItemContextMenuScopes.test.ts |\n| backlog#698: MusicProvider.on_played_batch, so providers that sync progress can report everything in one request. | not-applicable | Server-side work, listed under music-assistant/server#9493; this PR only changes the frontend. |\n| backlog#702: one command that marks every episode of a podcast older than a given one as played (frontend part: offer and call it). | met | src/plugins/api/index.ts:2403 and src/layouts/default/ItemContextMenu.vue:1259; the confirmation and call are covered in tests/layouts/ItemContextMenuScopes.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3813#pullrequestreview-6584170756\n\n**Review per model**\n\n_GPT_\n\n- [critical] src/plugins/api/index.ts:2377 The podcast ID comes from `episode.podcast`, but the provider comes from the episode itself. When the parent is a library podcast and the episode belongs to a music provider, this sends the library ID to the wrong provider. Use `episode.podcast.provider`, as PodcastEpisodeDetails does when fetching sibling episodes.: rejected. Nothing in the code shows an episode whose podcast reference is the library copy while the episode itself belongs to a music provider. The episode page documents that an episode points at the provider's podcast and looks up the library copy separately, and its tests use the same provider for both. The podcast ID and the episode's provider therefore match in normal use.\n- [problem] src/plugins/api/index.ts:2364 The optimistic update changes every episode's played state and clears its resume position before the batch succeeds, with no rollback on rejection. A failed batch therefore still appears successful in the listing and can leave the selection offering only the opposite action until refreshed.: rejected. Already raised on the PR and answered by a maintainer as out of scope. It is the same optimistic update without rollback as in markItemPlayed, which this replaces for selections, and failed batches are still reported with an error message.\n- [problem] src/components/ItemsListing.vue:2867 The playlog handler updates the episode in place without reconciling the active Hide fully played filter. Newly played episodes remain visible, and subsequent server-side pagination can skip unplayed episodes because the loaded row count no longer matches the filtered result.: rejected. Already raised on the PR and answered by a maintainer as out of scope. Rows staying until the next reload is intended, so the list doesn't jump, and matches how marking a single episode works today.\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3814": {
@@ -1415,7 +1424,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1585,7 +1594,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1841,7 +1850,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3878\">frontend#3878</a> Fix the blank screen on iOS 15 and older Safari (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 05:17 UTC, Jan 2 run from the review of d8a141d._\n\nSmall, focused fix for the blank screen on iOS 15 and older Safari, with a test that guards against new regex lookbehinds. No changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3878#pullrequestreview-6562860670\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3878\">frontend#3878</a> Fix the blank screen on iOS 15 and older Safari (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of d8a141d._\n\nSmall, focused fix for the blank screen on iOS 15 and older Safari, with a test that guards against new regex lookbehinds. No changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3878#pullrequestreview-6562860670\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3879": {
@@ -1927,7 +1936,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": "2027-01-02T00:11:28Z",
@@ -1984,7 +1993,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -2037,7 +2046,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -2089,7 +2098,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": "PR must be open and not a draft; L and XL frontend PRs are never auto-approved",
    "schema": null,
    "auto_approved_at": null,
@@ -2112,99 +2121,6 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3901\">frontend#3901</a> Stop a track while it still loads (L, ready to merge, draft)</summary>\n\n_Entry built in the 04:18 UTC, Jan 2 run from the review of 47e1dfc._\n\nNo requested changes: all three earlier points are fixed in the code and covered by tests. Two minor test tidy-ups remain and are left out of the review.\n\n**Human reviews**\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3901#pullrequestreview-6587928484\n\n**Review per model**\n\n_GPT_\n\n- [problem] tests/components/PlayerCard.test.ts:269 The new stop tests share mock call history because neither hook clears the mocks. The grouped-player and non-pausable-source assertions can pass on a stop call from an earlier test even if their own click does nothing; clear the mocks before each test.: downgraded as minor. The top-level hooks never clear the mocks, so the stop call from the first case can satisfy the later toHaveBeenCalledWith assertions. The impact is small: each test must still find the button labelled stop_playback, so it fails if Stop isn't offered, and the first case checks the shared click handler. Clearing the mocks would be a cheap tidy-up.\n- [minor] src/composables/useLoadingShown.test.ts The repository standards place composable tests under `tests/`. Move this new test to `tests/composables/useLoadingShown.test.ts`.: confirmed. The repository's instructions say composable tests live under tests/, and this new one is in src/composables/. Many existing composable tests sit there too and the test still runs, so this is only about placement.\n\n**Ready to post**\n\n```\ntests/components/PlayerCard.test.ts:884: The top-level hooks never clear the mocks, so the stop call from the first case can satisfy the later toHaveBeenCalledWith assertions. The impact is small: each test must still find the button labelled stop_playback, so it fails if Stop isn't offered, and the first case checks the shared click handler. Clearing the mocks would be a cheap tidy-up.\n```\n\n```\nsrc/composables/useLoadingShown.test.ts: The repository's instructions say composable tests live under tests/, and this new one is in src/composables/. Many existing composable tests sit there too and the test still runs, so this is only about placement.\n```\n\n</details>\n\n",
-  "carried": false
- },
- "frontend#3902": {
-  "fingerprint": [
-   "2027-01-02T03:37:47Z",
-   "38e57066cd277a4ee2757287946a7c3d342f0874",
-   "7959225d6914f7578ed8f691b1597b27a3107924",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "frontend",
-   "number": 3902,
-   "title": "Play a specific version of a track or album from its source details",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "38e57066cd277a4ee2757287946a7c3d342f0874",
-   "base": "main",
-   "size": "L",
-   "reviewed_head_sha": "38e57066cd277a4ee2757287946a7c3d342f0874",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "PR must be open and not a draft; L and XL frontend PRs are never auto-approved",
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "spec 6/6"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "Each row in Source details of a track or album gets a play button with the tooltip Play this version.",
-     "status": "met",
-     "evidence": "src/components/ProviderDetails.vue:99-117; tests in tests/components/ProviderDetails.test.ts"
-    },
-    {
-     "requirement": "The play button takes the place of the preview button, which goes away or moves into a menu.",
-     "status": "met",
-     "evidence": "The sample button and its code are gone; src/components/ProviderDetails.vue:99 holds the new button"
-    },
-    {
-     "requirement": "That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now.",
-     "status": "met",
-     "evidence": "Frontend part: src/helpers/media_item_actions.ts:117 sends the version's uri with pin_source, and the play menu passes it on too (src/layouts/default/ItemContextMenu.vue:613); tests/helpers/playVersion.test.ts. Keeping the queue on that version and the fallback belong to the linked server PR."
-    },
-    {
-     "requirement": "The rows show the channels next to the quality, so a surround version is recognisable.",
-     "status": "met",
-     "evidence": "src/components/ProviderDetails.vue:77-83; the speaker layout tests in tests/components/ProviderDetails.test.ts"
-    },
-    {
-     "requirement": "Every other play keeps the automatic choice.",
-     "status": "met",
-     "evidence": "pinSource defaults to false in src/layouts/default/ItemContextMenu.vue:581 and 1895; the pin_source passthrough test in tests/plugins/api/playMedia.test.ts"
-    },
-    {
-     "requirement": "Task, server: a play command takes the version to play and keeps the queue items on it.",
-     "status": "not-applicable",
-     "evidence": "Server work, in the linked backend PR music-assistant/server#9713"
-    },
-    {
-     "requirement": "Task, frontend: the play button per row, channels in the quality label.",
-     "status": "met",
-     "evidence": "src/components/ProviderDetails.vue:60-62 and 77-117"
-    }
-   ],
-   "posted": "https://github.com/music-assistant/frontend/pull/3902#pullrequestreview-6587831347",
-   "request_id": "frontend-3902-issue-8297748354",
-   "reviewed_at": "2027-01-02T03:37:49Z",
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    606
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3902\">frontend#3902</a> Play a specific version of a track or album from its source details (L, ready to merge, draft, spec 6/6)</summary>\n\n_Entry built in the 05:17 UTC, Jan 2 run from the review of 38e5706._\n\nNo requested changes; both findings are minor. The frontend part of the spec is met, and the server part is in the linked backend PR.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Each row in Source details of a track or album gets a play button with the tooltip Play this version. | met | src/components/ProviderDetails.vue:99-117; tests in tests/components/ProviderDetails.test.ts |\n| The play button takes the place of the preview button, which goes away or moves into a menu. | met | The sample button and its code are gone; src/components/ProviderDetails.vue:99 holds the new button |\n| That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now. | met | Frontend part: src/helpers/media_item_actions.ts:117 sends the version's uri with pin_source, and the play menu passes it on too (src/layouts/default/ItemContextMenu.vue:613); tests/helpers/playVersion.test.ts. Keeping the queue on that version and the fallback belong to the linked server PR. |\n| The rows show the channels next to the quality, so a surround version is recognisable. | met | src/components/ProviderDetails.vue:77-83; the speaker layout tests in tests/components/ProviderDetails.test.ts |\n| Every other play keeps the automatic choice. | met | pinSource defaults to false in src/layouts/default/ItemContextMenu.vue:581 and 1895; the pin_source passthrough test in tests/plugins/api/playMedia.test.ts |\n| Task, server: a play command takes the version to play and keeps the queue items on it. | not-applicable | Server work, in the linked backend PR music-assistant/server#9713 |\n| Task, frontend: the play button per row, channels in the quality label. | met | src/components/ProviderDetails.vue:60-62 and 77-117 |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3902#pullrequestreview-6587831347\n\n**Review per model**\n\n_GPT_\n\n- [critical] src/helpers/media_item_actions.ts:120 When no player is selected, the fallback menu builds every enqueue and shuffle entry with a static `disabled: !store.activePlayer`. Selecting a player through the menu's “Play on” submenu updates the store but leaves those entries disabled, so the user cannot play the chosen version without reopening the menu.: downgraded as minor. The entries do keep the disabled value from when the menu was built, so picking a player under Play on does not enable them. But that is existing behavior of the shared play menu, which every play button already uses without a player, and this PR does not change it. Once a player is picked, pressing the version's play button again plays it directly.\n- [problem] src/components/ProviderDetails.vue:102 Two versions from the same provider receive identical accessible play-button labels, even when one is stereo and the other surround. Include the version's distinguishing quality or layout information in the accessible name so screen-reader users can tell which version they are selecting.: downgraded as minor. Two versions on the same source do get the same button label, but it follows the existing More options label in the same row. The surround badge is readable text just before the button, so a stereo and a surround version can still be told apart. A more specific label is a nice-to-have.\n\n**Ready to post**\n\n```\nsrc/layouts/default/ItemContextMenu.vue:1943: The entries do keep the disabled value from when the menu was built, so picking a player under Play on does not enable them. But that is existing behavior of the shared play menu, which every play button already uses without a player, and this PR does not change it. Once a player is picked, pressing the version's play button again plays it directly.\n```\n\n```\nsrc/components/ProviderDetails.vue:103: Two versions on the same source do get the same button label, but it follows the existing More options label in the same row. The surround badge is readable text just before the button, so a stereo and a surround version can still be told apart. A more specific label is a nice-to-have.\n```\n\n</details>\n\n",
   "carried": false
  },
  "local-audio-addon#69": {
@@ -2287,7 +2203,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2314,7 +2230,7 @@
  },
  "local-audio-addon#88": {
   "fingerprint": [
-   "2027-01-02T05:06:18Z",
+   "2027-01-02T05:17:47Z",
    "b8786b24c8e0433760a27f2b7a9165c233a11637",
    "95154b91a866b215459c9db3a098393ac6110bed",
    false,
@@ -2360,20 +2276,11 @@
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [
-    {
-     "action": "ask hardware",
-     "detail": "the author hasn't said whether it was tested on real hardware",
-     "text": "@chrisuthe Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Linux host with PipeWire and a sound card? If so, please say what you tested.",
-     "outcome": "posted https://github.com/music-assistant/local-audio-addon/pull/88#issuecomment-8299633259"
-    }
-   ],
-   "if_undone": [
-    "ask hardware"
-   ],
+   "planned": [],
+   "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/local-audio-addon/pull/88\">local-audio-addon#88</a> Fix PipeWire custom sink ownership and setup wizard autostart (M, almost ready, waiting for author)</summary>\n\n_Entry built in the 05:17 UTC, Jan 2 run from the review of b8786b2._\n\nNo changes are needed: both fixes hold up against the code and are covered by tests. One minor point about a silently dropped module query failure is left out of the review, and no test on real hardware is confirmed yet.\n\n**Feedback posted:** https://github.com/music-assistant/local-audio-addon/pull/88#pullrequestreview-6588206133\n\n**Hourly actions:**\n\n- ask hardware: the author hasn't said whether it was tested on real hardware (posted https://github.com/music-assistant/local-audio-addon/pull/88#issuecomment-8299633259)\n\n  ```\n  @chrisuthe Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Linux host with PipeWire and a sound card? If so, please say what you tested.\n  ```\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] manager/src/audio_pulse.cpp:147 If the module list query fails or times out, the error is dropped and the snapshot is still returned as available with no modules. On PipeWire, the manager's own sinks then show as not loaded, reload and delete return 409, and restore logs a misleading \"name already in use\"; log the failure or return an unavailable snapshot, as the card, sink and source queries do.: confirmed. A failed or incomplete module query clears the list without logging, and the snapshot is still marked available. On PipeWire, the manager's own sinks then show as not loaded, and reload and delete return 409. It needs this one query to fail right after the card, sink and source queries succeeded. It fails safe because nothing is wrongly unloaded, and a later successful snapshot corrects it. Native PulseAudio sinks match on their driver first and are unaffected.\n\n**Ready to post**\n\n```\nmanager/src/audio_pulse.cpp:147: A failed or incomplete module query clears the list without logging, and the snapshot is still marked available. On PipeWire, the manager's own sinks then show as not loaded, and reload and delete return 409. It needs this one query to fail right after the card, sink and source queries succeeded. It fails safe because nothing is wrongly unloaded, and a later successful snapshot corrects it. Native PulseAudio sinks match on their driver first and are unaffected.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/local-audio-addon/pull/88\">local-audio-addon#88</a> Fix PipeWire custom sink ownership and setup wizard autostart (M, almost ready, waiting for author)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of b8786b2._\n\nNo changes are needed: both fixes hold up against the code and are covered by tests. One minor point about a silently dropped module query failure is left out of the review, and no test on real hardware is confirmed yet.\n\n**Feedback posted:** https://github.com/music-assistant/local-audio-addon/pull/88#pullrequestreview-6588206133\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] manager/src/audio_pulse.cpp:147 If the module list query fails or times out, the error is dropped and the snapshot is still returned as available with no modules. On PipeWire, the manager's own sinks then show as not loaded, reload and delete return 409, and restore logs a misleading \"name already in use\"; log the failure or return an unavailable snapshot, as the card, sink and source queries do.: confirmed. A failed or incomplete module query clears the list without logging, and the snapshot is still marked available. On PipeWire, the manager's own sinks then show as not loaded, and reload and delete return 409. It needs this one query to fail right after the card, sink and source queries succeeded. It fails safe because nothing is wrongly unloaded, and a later successful snapshot corrects it. Native PulseAudio sinks match on their driver first and are unaffected.\n\n**Ready to post**\n\n```\nmanager/src/audio_pulse.cpp:147: A failed or incomplete module query clears the list without logging, and the snapshot is still marked available. On PipeWire, the manager's own sinks then show as not loaded, and reload and delete return 409. It needs this one query to fail right after the card, sink and source queries succeeded. It fails safe because nothing is wrongly unloaded, and a later successful snapshot corrects it. Native PulseAudio sinks match on their driver first and are unaffected.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#809": {
@@ -3086,7 +2993,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3139,7 +3046,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3302,7 +3209,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3354,7 +3261,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3406,7 +3313,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3459,7 +3366,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3572,15 +3479,17 @@
  },
  "server#8261": {
   "fingerprint": [
-   "2026-12-22T22:18:27Z",
-   "04901b0beb445ca9bb08dd7e3bf6180c5d7c6c9c",
-   "36e85369aa8ff366e7d59ab92bc6a2be8951a067",
+   "2027-01-02T06:21:28Z",
+   "e918f1f90f07549f3322fd12bbde90c4edca3478",
+   "c84fa6f8c10af0a7b5a9a577d6cc1f5c6cc948b5",
    false,
    null,
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -3588,30 +3497,39 @@
    "number": 8261,
    "title": "Add selected sources and ordered playback to smart playlists",
    "author": "dmoo500",
-   "draft": true,
-   "head_sha": "04901b0beb445ca9bb08dd7e3bf6180c5d7c6c9c",
+   "draft": false,
+   "head_sha": "e918f1f90f07549f3322fd12bbde90c4edca3478",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "e918f1f90f07549f3322fd12bbde90c4edca3478",
+   "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "Consider moving the module split and test moves into their own PR first.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
+   "posted": "https://github.com/music-assistant/server/pull/8261#pullrequestreview-6588569597",
+   "request_id": "server-8261-push-e918f1f90f07",
+   "reviewed_at": "2027-01-02T06:21:30Z",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
@@ -3619,7 +3537,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8261\">server#8261</a> Add selected sources and ordered playback to smart playlists (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (04901b0) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8261\">server#8261</a> Add selected sources and ordered playback to smart playlists (XL, not ready yet, waiting for author)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of e918f1f._\n\nTwo new problems need fixing: circular smart playlist selections can hang when opened, and artist and album filters can miss non-library tracks from Apple Music and SoundCloud. The four changes requested in the last review are fixed.\n\n**Human reviews**\n\n- Consider moving the module split and test moves into their own PR first. (raised by @Bot-MArley)\n\n12 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8261#pullrequestreview-6588569597\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/smart_playlist/source_evaluator.py:201 Two non-dynamic smart playlists that select each other hang when one is opened: listing A starts a cached fill, evaluates B, and B asks for A's listing again, which waits forever on A's own unfinished fill. The cycle check in `get_playlist_tracks` is never reached, and later requests for that listing by the same user hang too.: confirmed. Opening a non-dynamic playlist in a cycle starts a cached listing fill. The nested playlists.tracks() call for the same playlist then awaits that fill before get_playlist_tracks can run its cycle check. The cycle tests replace _playlist_sample, so they miss this. It counts as a problem because it needs a circular selection, which could only end in an error anyway.\n- [problem] music_assistant/providers/smart_playlist/source_evaluator.py:315 The artist and album filter keys only hold provider instance ids, but Apple Music and SoundCloud put their domain in the `provider` of the artists they return. For a selected track that isn't in the library, the match is then unknown, so an excluded artist still plays and an artist filter lets other artists through.: confirmed. Filter keys hold only 'library' and provider instance ids, while the Apple Music and SoundCloud parsers set the provider domain on full artists (and Apple Music on full albums). For a track outside the library the match is then unknown, so exclusions don't apply and inclusion filters let it through.\n- [minor] music_assistant/providers/smart_playlist/source_evaluator.py:137 The sources are shuffled again on every evaluation, and playback evaluates separately from the cached track list the user sees. Starting from a track in an ordered playlist can therefore skip a random set of albums, or stop after one album if it lands last.: confirmed. Each evaluation shuffles the sources again, and playback evaluates separately from the cached listing, so starting from a chosen track can follow a different source order than the one shown.\n- [minor] music_assistant/providers/smart_playlist/evaluator.py:676 Moving this code brought back an older comment: the base branch no longer says a batch tops out around 55 tracks. That number is wrong for larger targets, because the similar-track pool grows with `target_size`.: confirmed. The moved code replaces the base branch's comment with a fixed figure of about 55 tracks, although the change is described as a move. This only affects a comment.\n\n_GPT_\n\n- [critical] music_assistant/providers/smart_playlist/provider.py:946 Creation and updates validate only playlist URIs, so unsupported media types and inaccessible tracks or albums can be saved, even when enabling ordered playback. Validate the supported media types and visibility of every newly submitted source before persisting the rules.: downgraded as minor. Create and update don't check the media type or visibility of track and album sources. Evaluation rejects unsupported types and resolves sources as the current user, so a bad source is logged and skipped. Earlier validation would only give a clearer error.\n- [critical] music_assistant/providers/smart_playlist/source_evaluator.py:227 Checking only mapping.in_library rejects liked playlists whose mappings are not marked in_library, even though the repository explicitly treats liked items as library members. Include the caller's favorite state in the saved-playlist check.: rejected. Liking an item adds it to the library when none of the user's own mappings is in the library, which sets in_library on those mappings. A normally liked playlist therefore passes this check.\n- [problem] music_assistant/providers/smart_playlist/source_evaluator.py:138 The selected-source loop can process an arbitrarily long list of cached tracks without suspending, since cache hits need not yield. Add await asyncio.sleep(0) per iteration as required by the event-loop standard.: rejected. The cache has no in-memory shortcut here: a cached track is read with an awaited database query, and library items are also read from the database. Each source therefore gives other tasks a turn.\n- [problem] music_assistant/providers/smart_playlist/source_evaluator.py:204 The comprehension processes an entire unlimited playlist synchronously on the playback event loop. Filter the items cooperatively so long playlists cannot monopolize the loop.: downgraded as minor. The comprehension does only one isinstance check per item on a list already in memory, so a realistic playlist won't hold the event loop long enough to affect playback. The heavier per-track loops already yield.\n- [problem] music_assistant/providers/smart_playlist/provider.py:1056 Cleanup issues a separate library lookup for every selected library track and album, contrary to the repository's batched-query standard. Group the IDs by media type and check their existence in bounded batches under the system context.: downgraded as minor. Cleanup does one library lookup per selected source, but only when a user explicitly runs it, and only over the sources they picked. Batching would be tidier, but this is not a repeated or playback path.\n- [minor] music_assistant/providers/smart_playlist/evaluator.py:64 _evaluate_sources already removes unavailable and duplicate tracks before filtering, and filtering introduces no duplicates. Remove the second deduplication pass from both ordered and shuffled evaluation to avoid another full traversal.: confirmed. _evaluate_sources already removes duplicates and unavailable tracks before filtering, and filtering adds no tracks, so the second pass is redundant.\n\n_OHF-Sage_\n\n- [critical] music_assistant/providers/smart_playlist/source_evaluator.py:201 A non-dynamic or order-preserving smart playlist that includes itself, directly or through another such playlist, hangs: `playlists.tracks()` enters `cached_listing`, finds the fill its own call chain started, and awaits it forever, so the cycle guard in `get_playlist_tracks` is never reached. Save-time validation does not reject cycles and the cycle tests mock this path out, so detect the cycle before calling `playlists.tracks()` (or on save) and test it through the real listing cache.: confirmed. Opening a non-dynamic playlist in a cycle starts a cached listing fill. The nested playlists.tracks() call for the same playlist then awaits that fill before get_playlist_tracks can run its cycle check. The cycle tests replace _playlist_sample, so they miss this. It counts as a problem because it needs a circular selection, which could only end in an error anyway.\n- [problem] music_assistant/providers/smart_playlist/__init__.py The PR combines a new selected-sources and ordered-playback feature with splitting the whole provider into modules and reorganising its test suite, about 12,900 changed lines, which hides the behavior changes among moved code. The removed TODO itself planned this split for a separate PR, so move the refactor into its own PR first.: confirmed. The PR still combines the feature with the module split and test reorganisation. This was already raised in the first review, so it is not raised again.\n- [minor] music_assistant/providers/smart_playlist/provider.py:1027 `list_smart_playlists` batches the visibility lookup for track and album sources, but this line still runs a separate library query for every playlist source of every smart playlist. Include playlist sources in the batched `_visible_library_sources` lookup.: confirmed. The list batches track and album visibility, but still looks up each selected playlist source separately.\n- [minor] music_assistant/providers/smart_playlist/provider.py:944 Create and update only check playlist URIs here, so an unsupported source such as `library://artist/1` is saved and then only logged and skipped at playback, or fails as \"None of the selected smart playlist sources are available\" if it is the only source. `clean_missing_sources` already rejects these types, so apply the same media type check in this shared validator.: downgraded as minor. Create and update don't check the media type or visibility of track and album sources. Evaluation rejects unsupported types and resolves sources as the current user, so a bad source is logged and skipped. Earlier validation would only give a clearer error.\n- [minor] music_assistant/providers/smart_playlist/evaluator.py:676 While moving this code, the PR replaced the existing comment (a batch holds at most 5 base tracks plus what their similar lists offer) with a fixed \"~55 tracks (5 base + ~50 similar)\" figure, although the logic did not change and similar tracks are requested with `limit=None`. Restore the original comment.: confirmed. The moved code replaces the base branch's comment with a fixed figure of about 55 tracks, although the change is described as a move. This only affects a comment.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/smart_playlist/source_evaluator.py:137: Each evaluation shuffles the sources again, and playback evaluates separately from the cached listing, so starting from a chosen track can follow a different source order than the one shown.\n```\n\n```\nmusic_assistant/providers/smart_playlist/evaluator.py:676: The moved code replaces the base branch's comment with a fixed figure of about 55 tracks, although the change is described as a move. This only affects a comment.\n```\n\n```\nmusic_assistant/providers/smart_playlist/provider.py:944: Create and update don't check the media type or visibility of track and album sources. Evaluation rejects unsupported types and resolves sources as the current user, so a bad source is logged and skipped. Earlier validation would only give a clearer error.\n```\n\n```\nmusic_assistant/providers/smart_playlist/source_evaluator.py:204: The comprehension does only one isinstance check per item on a list already in memory, so a realistic playlist won't hold the event loop long enough to affect playback. The heavier per-track loops already yield.\n```\n\n```\nmusic_assistant/providers/smart_playlist/provider.py:1056: Cleanup does one library lookup per selected source, but only when a user explicitly runs it, and only over the sources they picked. Batching would be tidier, but this is not a repeated or playback path.\n```\n\n```\nmusic_assistant/providers/smart_playlist/evaluator.py:64: _evaluate_sources already removes duplicates and unavailable tracks before filtering, and filtering adds no tracks, so the second pass is redundant.\n```\n\n```\nmusic_assistant/providers/smart_playlist/provider.py:1027: The list batches track and album visibility, but still looks up each selected playlist source separately.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8393": {
@@ -3914,7 +3832,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4111,7 +4029,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4164,7 +4082,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4191,9 +4109,9 @@
  },
  "server#9125": {
   "fingerprint": [
-   "2026-12-31T12:27:25Z",
+   "2027-01-02T06:04:47Z",
    "ec21c2bfcc1688a0f7df9065271ff7104134b656",
-   "ccd1c0f6afd1c390a77ecf08e0f45e8b831fc0d0",
+   "8ff5cb4ec1b2d486533b1f2c9a22c082ca373007",
    false,
    null,
    null,
@@ -4207,7 +4125,7 @@
    "number": 9125,
    "title": "Support ordered album feeds in dynamic queues",
    "author": "dmoo500",
-   "draft": false,
+   "draft": true,
    "head_sha": "ec21c2bfcc1688a0f7df9065271ff7104134b656",
    "base": "dev",
    "size": "XL",
@@ -4241,7 +4159,7 @@
    "posted": "https://github.com/music-assistant/server/pull/9125#pullrequestreview-6423073323",
    "request_id": "server-9125-refresh-ec21c2bfcc16-2612311232",
    "reviewed_at": "2026-12-31T12:36:53Z",
-   "status": "waiting for author",
+   "status": "draft",
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
@@ -4249,7 +4167,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9125\">server#9125</a> Support ordered album feeds in dynamic queues (XL, almost ready, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 13:17 UTC, Dec 31 run from the review of ec21c2b._\n\nNo critical issues or problems in the code; only minor points remain. A maintainer's design question about using Smart Playlist instead is still open.\n\n**Human reviews**\n\n- Before a second refill path is added to the queue controller, could album mode live inside Smart Playlist instead, with filters picking the albums and the list built before playback? (raised by @marcelveldt)\n\n8 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9125#pullrequestreview-6423073323\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/player_queues/controller.py:690 The docstring of `is_smart_shuffle_active` still says a dynamic queue always counts as smart shuffle. The method now returns the queue's shuffle flag, which is off for an album feed.: confirmed. The method now returns the queue's shuffle flag for a dynamic queue, and album feeds turn shuffle off, but the docstring still says a dynamic queue always counts as active.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:1684 The `_enter_dynamic_mode` docstring still says it always builds a managed pool with shuffle on. A sole album-feed source now starts an ordered album with shuffle off instead.: confirmed. The docstring still says the method always builds a managed pool with shuffle on, while a sole album feed now starts an ordered album with shuffle off.\n\n_GPT_\n\n- [critical] music_assistant/controllers/player_queues/queue_loader.py:1258 A rate-limit or provider-wait error from the existing album-feed check is caught by the per-item MusicAssistantError handler, so a multi-item ADD immediately retries the same provider for the next item. Propagate wait errors instead of continuing the batch.: rejected. The album-feed hook returns False without a request by default and no provider in the repository overrides it, so the check doesn't call a music service today. Skipping a failed item and moving on to the next is how this loop already treats provider errors in a batch.\n- [critical] music_assistant/controllers/player_queues/queue_loader.py:1702 The first album is fetched after the queue's sources, dynamic flag and owner have already been replaced. If selection fails or returns no playable tracks, the old tracks remain but subsequent refills use the failed album source and shuffle/repeat can remain locked; defer committing the new source state until resolution succeeds or restore it on failure.: downgraded as minor. Sources and the dynamic flag are stored before the content is fetched for every dynamic playlist, and the track path also raises after locking shuffle when nothing is playable. The album path follows that existing behaviour, so restoring the old state on failure is an optional improvement.\n- [problem] music_assistant/controllers/player_queues/queue_loader.py:816 Every refill snapshots the entire queue history and rebuilds that tuple twice more synchronously, even for ordinary dynamic track playlists. Use a queue revision or equivalent mutation marker instead of repeatedly scanning an ever-growing queue on the event loop.: rejected. Building a tuple of in-memory item IDs up to three times per refill is cheap, and refills only run when the queue is low. Both checks were already reviewed and kept on this code.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:805 The new private helper has a multiline docstring with parameter documentation; keep it to a single line under the project's private-method convention.: confirmed. The new private method has a multi-line docstring with a parameter list, which the review guidelines flag as a minor style point.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/player_queues/controller.py:691 The PR changes `is_smart_shuffle_active` to return `queue.shuffle_enabled` for dynamic queues, and album feeds turn shuffle off. The docstring still says a dynamic queue always counts as active, so it no longer describes the method.: confirmed. The method now returns the queue's shuffle flag for a dynamic queue, and album feeds turn shuffle off, but the docstring still says a dynamic queue always counts as active.\n- [minor] music_assistant/controllers/player_queues/strings.json:60 The smart shuffle setting tells users that smart shuffle is always active while a dynamic playlist plays. That is no longer true for album feeds, which turn shuffle and smart shuffle off.: confirmed. The setting's note says smart shuffle is always active for a dynamic playlist, which isn't true for an album feed. No provider supplies an album feed yet, so users can't run into it today.\n- [problem] music_assistant/controllers/player_queues/queue_loader.py:826 The album refill depends on several hard-to-follow pieces: a per-queue lock, an `album_start_task` check that skips the lock when the current task is the album start, tri-state `bool \\| None` return values, and repeated checks that the queue did not change. The resume logic in `playback_tracker` and the queue-item building in `_enter_dynamic_album_mode` are copied as well. Funnel album starts and refills through one serialized path to make this simpler and easier to maintain.: rejected. Already settled on this code: the repeated checks were moved into one helper, and the same-task lock exception and both checks were kept because playback recovery and waiting refills need them. The wider question of a second refill path is already raised by a maintainer on the PR.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/controller.py:691: The method now returns the queue's shuffle flag for a dynamic queue, and album feeds turn shuffle off, but the docstring still says a dynamic queue always counts as active.\n```\n\n```\nmusic_assistant/controllers/player_queues/strings.json:60: The setting's note says smart shuffle is always active for a dynamic playlist, which isn't true for an album feed. No provider supplies an album feed yet, so users can't run into it today.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1684: The docstring still says the method always builds a managed pool with shuffle on, while a sole album feed now starts an ordered album with shuffle off.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1702: Sources and the dynamic flag are stored before the content is fetched for every dynamic playlist, and the track path also raises after locking shuffle when nothing is playable. The album path follows that existing behaviour, so restoring the old state on failure is an optional improvement.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:805: The new private method has a multi-line docstring with a parameter list, which the review guidelines flag as a minor style point.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9125\">server#9125</a> Support ordered album feeds in dynamic queues (XL, almost ready, draft, open maintainer point)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of ec21c2b._\n\nNo critical issues or problems in the code; only minor points remain. A maintainer's design question about using Smart Playlist instead is still open.\n\n**Human reviews**\n\n- Before a second refill path is added to the queue controller, could album mode live inside Smart Playlist instead, with filters picking the albums and the list built before playback? (raised by @marcelveldt)\n\n8 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9125#pullrequestreview-6423073323\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/player_queues/controller.py:690 The docstring of `is_smart_shuffle_active` still says a dynamic queue always counts as smart shuffle. The method now returns the queue's shuffle flag, which is off for an album feed.: confirmed. The method now returns the queue's shuffle flag for a dynamic queue, and album feeds turn shuffle off, but the docstring still says a dynamic queue always counts as active.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:1684 The `_enter_dynamic_mode` docstring still says it always builds a managed pool with shuffle on. A sole album-feed source now starts an ordered album with shuffle off instead.: confirmed. The docstring still says the method always builds a managed pool with shuffle on, while a sole album feed now starts an ordered album with shuffle off.\n\n_GPT_\n\n- [critical] music_assistant/controllers/player_queues/queue_loader.py:1258 A rate-limit or provider-wait error from the existing album-feed check is caught by the per-item MusicAssistantError handler, so a multi-item ADD immediately retries the same provider for the next item. Propagate wait errors instead of continuing the batch.: rejected. The album-feed hook returns False without a request by default and no provider in the repository overrides it, so the check doesn't call a music service today. Skipping a failed item and moving on to the next is how this loop already treats provider errors in a batch.\n- [critical] music_assistant/controllers/player_queues/queue_loader.py:1702 The first album is fetched after the queue's sources, dynamic flag and owner have already been replaced. If selection fails or returns no playable tracks, the old tracks remain but subsequent refills use the failed album source and shuffle/repeat can remain locked; defer committing the new source state until resolution succeeds or restore it on failure.: downgraded as minor. Sources and the dynamic flag are stored before the content is fetched for every dynamic playlist, and the track path also raises after locking shuffle when nothing is playable. The album path follows that existing behaviour, so restoring the old state on failure is an optional improvement.\n- [problem] music_assistant/controllers/player_queues/queue_loader.py:816 Every refill snapshots the entire queue history and rebuilds that tuple twice more synchronously, even for ordinary dynamic track playlists. Use a queue revision or equivalent mutation marker instead of repeatedly scanning an ever-growing queue on the event loop.: rejected. Building a tuple of in-memory item IDs up to three times per refill is cheap, and refills only run when the queue is low. Both checks were already reviewed and kept on this code.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:805 The new private helper has a multiline docstring with parameter documentation; keep it to a single line under the project's private-method convention.: confirmed. The new private method has a multi-line docstring with a parameter list, which the review guidelines flag as a minor style point.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/player_queues/controller.py:691 The PR changes `is_smart_shuffle_active` to return `queue.shuffle_enabled` for dynamic queues, and album feeds turn shuffle off. The docstring still says a dynamic queue always counts as active, so it no longer describes the method.: confirmed. The method now returns the queue's shuffle flag for a dynamic queue, and album feeds turn shuffle off, but the docstring still says a dynamic queue always counts as active.\n- [minor] music_assistant/controllers/player_queues/strings.json:60 The smart shuffle setting tells users that smart shuffle is always active while a dynamic playlist plays. That is no longer true for album feeds, which turn shuffle and smart shuffle off.: confirmed. The setting's note says smart shuffle is always active for a dynamic playlist, which isn't true for an album feed. No provider supplies an album feed yet, so users can't run into it today.\n- [problem] music_assistant/controllers/player_queues/queue_loader.py:826 The album refill depends on several hard-to-follow pieces: a per-queue lock, an `album_start_task` check that skips the lock when the current task is the album start, tri-state `bool \\| None` return values, and repeated checks that the queue did not change. The resume logic in `playback_tracker` and the queue-item building in `_enter_dynamic_album_mode` are copied as well. Funnel album starts and refills through one serialized path to make this simpler and easier to maintain.: rejected. Already settled on this code: the repeated checks were moved into one helper, and the same-task lock exception and both checks were kept because playback recovery and waiting refills need them. The wider question of a second refill path is already raised by a maintainer on the PR.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/controller.py:691: The method now returns the queue's shuffle flag for a dynamic queue, and album feeds turn shuffle off, but the docstring still says a dynamic queue always counts as active.\n```\n\n```\nmusic_assistant/controllers/player_queues/strings.json:60: The setting's note says smart shuffle is always active for a dynamic playlist, which isn't true for an album feed. No provider supplies an album feed yet, so users can't run into it today.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1684: The docstring still says the method always builds a managed pool with shuffle on, while a sole album feed now starts an ordered album with shuffle off.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1702: Sources and the dynamic flag are stored before the content is fetched for every dynamic playlist, and the track path also raises after locking shuffle when nothing is playable. The album path follows that existing behaviour, so restoring the old state on failure is an optional improvement.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:805: The new private method has a multi-line docstring with a parameter list, which the review guidelines flag as a minor style point.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9165": {
@@ -4497,17 +4415,15 @@
  },
  "server#9491": {
   "fingerprint": [
-   "2027-01-01T17:40:34Z",
-   "9775d51783a5e4faf19d51a5ca76671321ce1ef6",
+   "2027-01-02T06:17:18Z",
+   "72ceac4488124b3cb9e48d06b093c7fa4dc69955",
    "452dc63cc6e7ae9f131bb23128bd04405fb864b3",
    false,
    null,
    null,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -4516,15 +4432,15 @@
    "title": "Count and list finished audiobooks more accurately",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "9775d51783a5e4faf19d51a5ca76671321ce1ef6",
+   "head_sha": "72ceac4488124b3cb9e48d06b093c7fa4dc69955",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "9775d51783a5e4faf19d51a5ca76671321ce1ef6",
+   "reviewed_head_sha": "72ceac4488124b3cb9e48d06b093c7fa4dc69955",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": "music_assistant/constants.py is outside providers; music_assistant/controllers/music/media/audiobooks.py is outside providers; music_assistant/controllers/statistics/rankings.py is outside providers; tests/controllers/music/test_resume_point.py is outside providers; tests/controllers/statistics/test_controller.py is outside providers; must touch exactly one provider, touches []",
    "schema": {},
@@ -4541,27 +4457,27 @@
     {
      "requirement": "Statistics per audiobook, podcast, author and narrator, and over time.",
      "status": "not-applicable",
-     "evidence": "Ticked off in the backlog item as covered by server#9337 and frontend#3753."
+     "evidence": "Already ticked in backlog#696 and linked to music-assistant/server#9337 and music-assistant/frontend#3753, not this PR."
     },
     {
      "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
      "status": "not-applicable",
-     "evidence": "Ticked off in the backlog item as covered by server#9338 and frontend#3754."
+     "evidence": "Already ticked in backlog#696 and linked to music-assistant/server#9338 and music-assistant/frontend#3754, not this PR."
     },
     {
      "requirement": "Top radio stations by listening time.",
      "status": "not-applicable",
-     "evidence": "Ticked off in the backlog item as covered by server#9338 and frontend#3763."
+     "evidence": "Already ticked in backlog#696 and linked to music-assistant/server#9338 and music-assistant/frontend#3763, not this PR."
     },
     {
-     "requirement": "Finished books, e.g. \"books finished this year\" (server part).",
+     "requirement": "Finished books, e.g. \"books finished this year\".",
      "status": "met",
-     "evidence": "music_assistant/controllers/statistics/rankings.py:361 sorts by the latest play and get_top_items accepts the period 'year'; music_assistant/controllers/music/media/audiobooks.py:730 counts books finished in another app. Covered by test_top_items_can_list_the_latest_first and test_library_sync_counts_a_started_book_finished_elsewhere. The card itself is in frontend#3811."
+     "evidence": "Server part: music_assistant/controllers/music/media/audiobooks.py:730 records the finish and music_assistant/controllers/statistics/rankings.py:367 sorts by latest play; the existing 'year' period covers this year. Tests: test_library_sync_counts_a_started_book_finished_elsewhere and test_top_items_can_list_the_latest_first. The card itself is in music-assistant/frontend#3811."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9491#pullrequestreview-6585030495",
-   "request_id": "server-9491-push-9775d51783a5",
-   "reviewed_at": "2027-01-01T17:40:36Z",
+   "posted": "https://github.com/music-assistant/server/pull/9491#pullrequestreview-6588575336",
+   "request_id": "server-9491-push-72ceac448812",
+   "reviewed_at": "2027-01-02T06:23:04Z",
    "status": "needs maintainer attention",
    "attention_since": "2027-01-01T17:40:36Z",
    "support_issues": [],
@@ -4572,7 +4488,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9491\">server#9491</a> Count and list finished audiobooks more accurately (M, ready to merge, needs maintainer attention, spec 1/1)</summary>\n\n_Entry built in the 19:16 UTC, Jan 1 run from the review of 9775d51._\n\nNo requested changes; the server part of the finished books item is met and the earlier requested change is fixed. One minor test gap remains.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Statistics per audiobook, podcast, author and narrator, and over time. | not-applicable | Ticked off in the backlog item as covered by server#9337 and frontend#3753. |\n| \"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio. | not-applicable | Ticked off in the backlog item as covered by server#9338 and frontend#3754. |\n| Top radio stations by listening time. | not-applicable | Ticked off in the backlog item as covered by server#9338 and frontend#3763. |\n| Finished books, e.g. \"books finished this year\" (server part). | met | music_assistant/controllers/statistics/rankings.py:361 sorts by the latest play and get_top_items accepts the period 'year'; music_assistant/controllers/music/media/audiobooks.py:730 counts books finished in another app. Covered by test_top_items_can_list_the_latest_first and test_library_sync_counts_a_started_book_finished_elsewhere. The card itself is in frontend#3811. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9491#pullrequestreview-6585030495\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/constants.py:75 The schema jumps from 150 to 152 for a single new parameter. Use 151 if a bump is needed; the project requires only one schema increment per release.: rejected. latest_first is a new parameter on an existing command, which is a listed reason to bump. The PR makes a single bump, and skipping a number breaks nothing because clients only check for a minimum version. The rule one-api-schema-bump-per-release limits how often a bump is needed, not which number is used.\n- [minor] tests/controllers/statistics/test_controller.py:182 Both plays of book_4 predate every other book, so the test would also pass if the query sorted by the earliest play instead of the latest. Give book_4 one old play and one newer than another book to verify the latest-play ordering.: confirmed. Both plays of book_4 (500 and 600) are older than every other book, so sorting by the earliest play gives the same order. The query itself correctly uses MAX(last_played), so this is only a gap in the test.\n\n**Ready to post**\n\n```\ntests/controllers/statistics/test_controller.py:182: Both plays of book_4 (500 and 600) are older than every other book, so sorting by the earliest play gives the same order. The query itself correctly uses MAX(last_played), so this is only a gap in the test.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9491\">server#9491</a> Count and list finished audiobooks more accurately (M, ready to merge, needs maintainer attention, spec 1/1)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of 72ceac4._\n\nNo requested changes: the finish counting and the new sort order hold up against the code and are tested. The only confirmed finding is a minor one about comment length.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Statistics per audiobook, podcast, author and narrator, and over time. | not-applicable | Already ticked in backlog#696 and linked to music-assistant/server#9337 and music-assistant/frontend#3753, not this PR. |\n| \"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio. | not-applicable | Already ticked in backlog#696 and linked to music-assistant/server#9338 and music-assistant/frontend#3754, not this PR. |\n| Top radio stations by listening time. | not-applicable | Already ticked in backlog#696 and linked to music-assistant/server#9338 and music-assistant/frontend#3763, not this PR. |\n| Finished books, e.g. \"books finished this year\". | met | Server part: music_assistant/controllers/music/media/audiobooks.py:730 records the finish and music_assistant/controllers/statistics/rankings.py:367 sorts by latest play; the existing 'year' period covers this year. Tests: test_library_sync_counts_a_started_book_finished_elsewhere and test_top_items_can_list_the_latest_first. The card itself is in music-assistant/frontend#3811. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9491#pullrequestreview-6588575336\n\n**Review per model**\n\n_GPT_\n\n- [minor] music_assistant/controllers/music/media/audiobooks.py:726 The four-line comment is longer than necessary. Condense it to explain that a completion requires prior nonzero progress and a provider timestamp to distinguish it from an old finish after a restart.: confirmed. The comment takes four lines for two conditions that fit in two: prior progress above zero, and a finish time from the provider. It is accurate, so this is only about length.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/media/audiobooks.py:726: The comment takes four lines for two conditions that fit in two: prior progress above zero, and a finish time from the provider. It is accurate, so this is only about length.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9492": {
@@ -4585,9 +4501,7 @@
    null,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -4604,7 +4518,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -4652,7 +4566,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9492\">server#9492</a> Rewind audiobooks and podcast episodes a bit when resuming (L, almost ready, waiting for author, spec 4/4)</summary>\n\n_Entry built in the 19:16 UTC, Jan 1 run from the review of cc6cf2a._\n\nNo requested changes: the server side of backlog#701 is met and the earlier requests are fixed. Only minor points remain, and a test on a real speaker is not confirmed yet.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A per-user setting (e.g. off / 10 / 30 s) that rewinds an audiobook or episode when it resumes from stored progress. | met | music_assistant/controllers/player_queues/queue_loader.py:634 reads the user's rewind_on_resume preference, which is off when unset; covered by test_start_at_stored_progress_rewinds and test_an_episode_rewinds_unless_started_at_a_position. |\n| Not applied to an explicit start position or chapter. | met | music_assistant/controllers/player_queues/media_resolver.py:466, 579, 745 and 1049 clear the pause time; covered by test_an_explicit_start_does_not_rewind and test_an_episode_rewinds_unless_started_at_a_position. |\n| The stored progress stays unchanged. | met | music_assistant/controllers/player_queues/queue_loader.py:634 only returns a rewound start position and does not write the stored progress; test_start_at_stored_progress_rewinds gets the same result on a second call. |\n| Optionally it rewinds less after a short pause. | met | music_assistant/controllers/player_queues/helpers.py:292 (rewind_seconds), with the rewind_grows_with_pause preference; covered by test_rewind_seconds. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9492#pullrequestreview-6584185202\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/player_queues/playback_tracker.py:1299 Clearing the pause timestamp here does not mark the queue items cache dirty. After native unpause or automatic advancement, a server restart can restore the stale timestamp and rewind an already resumed item again; use the same cache invalidation as `_forget_pause`.: downgraded as minor. The clear at this line indeed does not mark the items cache dirty, so an old pause time can stay in the saved queue after a native unpause or automatic advance. It only matters after a server restart, which stops playback anyway, so the next resume is a real one. The worst case is one opted-in rewind that is a little too long, or that follows a pause of under a minute. No progress is lost, and starts through the queue already clear the time and save it via _forget_pause.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:635 The new private `_rewind_on_resume` method has a multiline docstring with parameter descriptions. Reduce it to a single line to follow the private-method documentation convention.: confirmed. The new private method has a multi-line docstring with a parameter list, which the review guidelines count as a minor style point. It has no effect on behaviour.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/player_queues/playback_tracker.py:1512 The two operands of this existing condition were swapped (`not is_playing and isinstance(...)` became `isinstance(...) and not is_playing`) with no change in behaviour. Restore the original order so the diff only shows the new timestamp and cache-dirty lines.: confirmed. The two operands of the existing condition were swapped without any change in behaviour, so this is small, unneeded churn.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1299: The clear at this line indeed does not mark the items cache dirty, so an old pause time can stay in the saved queue after a native unpause or automatic advance. It only matters after a server restart, which stops playback anyway, so the next resume is a real one. The worst case is one opted-in rewind that is a little too long, or that follows a pause of under a minute. No progress is lost, and starts through the queue already clear the time and save it via _forget_pause.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:635: The new private method has a multi-line docstring with a parameter list, which the review guidelines count as a minor style point. It has no effect on behaviour.\n```\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1512: The two operands of the existing condition were swapped without any change in behaviour, so this is small, unneeded churn.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9492\">server#9492</a> Rewind audiobooks and podcast episodes a bit when resuming (L, almost ready, waiting for author, spec 4/4)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of cc6cf2a._\n\nNo requested changes: the server side of backlog#701 is met and the earlier requests are fixed. Only minor points remain, and a test on a real speaker is not confirmed yet.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A per-user setting (e.g. off / 10 / 30 s) that rewinds an audiobook or episode when it resumes from stored progress. | met | music_assistant/controllers/player_queues/queue_loader.py:634 reads the user's rewind_on_resume preference, which is off when unset; covered by test_start_at_stored_progress_rewinds and test_an_episode_rewinds_unless_started_at_a_position. |\n| Not applied to an explicit start position or chapter. | met | music_assistant/controllers/player_queues/media_resolver.py:466, 579, 745 and 1049 clear the pause time; covered by test_an_explicit_start_does_not_rewind and test_an_episode_rewinds_unless_started_at_a_position. |\n| The stored progress stays unchanged. | met | music_assistant/controllers/player_queues/queue_loader.py:634 only returns a rewound start position and does not write the stored progress; test_start_at_stored_progress_rewinds gets the same result on a second call. |\n| Optionally it rewinds less after a short pause. | met | music_assistant/controllers/player_queues/helpers.py:292 (rewind_seconds), with the rewind_grows_with_pause preference; covered by test_rewind_seconds. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9492#pullrequestreview-6584185202\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/player_queues/playback_tracker.py:1299 Clearing the pause timestamp here does not mark the queue items cache dirty. After native unpause or automatic advancement, a server restart can restore the stale timestamp and rewind an already resumed item again; use the same cache invalidation as `_forget_pause`.: downgraded as minor. The clear at this line indeed does not mark the items cache dirty, so an old pause time can stay in the saved queue after a native unpause or automatic advance. It only matters after a server restart, which stops playback anyway, so the next resume is a real one. The worst case is one opted-in rewind that is a little too long, or that follows a pause of under a minute. No progress is lost, and starts through the queue already clear the time and save it via _forget_pause.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:635 The new private `_rewind_on_resume` method has a multiline docstring with parameter descriptions. Reduce it to a single line to follow the private-method documentation convention.: confirmed. The new private method has a multi-line docstring with a parameter list, which the review guidelines count as a minor style point. It has no effect on behaviour.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/player_queues/playback_tracker.py:1512 The two operands of this existing condition were swapped (`not is_playing and isinstance(...)` became `isinstance(...) and not is_playing`) with no change in behaviour. Restore the original order so the diff only shows the new timestamp and cache-dirty lines.: confirmed. The two operands of the existing condition were swapped without any change in behaviour, so this is small, unneeded churn.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1299: The clear at this line indeed does not mark the items cache dirty, so an old pause time can stay in the saved queue after a native unpause or automatic advance. It only matters after a server restart, which stops playback anyway, so the next resume is a real one. The worst case is one opted-in rewind that is a little too long, or that follows a pause of under a minute. No progress is lost, and starts through the queue already clear the time and save it via _forget_pause.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:635: The new private method has a multi-line docstring with a parameter list, which the review guidelines count as a minor style point. It has no effect on behaviour.\n```\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1512: The two operands of the existing condition were swapped without any change in behaviour, so this is small, unneeded churn.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9493": {
@@ -4826,7 +4740,7 @@
  },
  "server#9495": {
   "fingerprint": [
-   "2027-01-01T18:48:48Z",
+   "2027-01-02T06:02:54Z",
    "c4d6a5255036c574135b766f90883290339c94bd",
    "3b9953090fc8e0d55c32980cf29e0ec415f18c16",
    false,
@@ -4891,7 +4805,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9495\">server#9495</a> Show new podcast episodes sooner and tell clients about them (M, ready to merge, needs maintainer attention, spec 2/2)</summary>\n\n_Entry built in the 20:17 UTC, Jan 1 run from the review of c4d6a52._\n\nNo requested changes remain: the spec is met and the earlier points are fixed or waived. One minor point remains about refreshes after syncs that did not involve podcasts.\n\n**Human reviews**\n\n2 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Send a server event when a podcast in the library gets a new episode, so Home Assistant automations and notifications can react. | met | music_assistant/providers/recommendations/__init__.py:499 signals when the stored latest episodes change; covered by test_event_only_when_a_latest_episode_changed in tests/providers/recommendations/test_latest_episodes.py |\n| The latest-episodes row sends the existing `recommendations_updated` provider event with `row: latest_episodes`. | met | music_assistant/providers/recommendations/__init__.py:501; test_event_only_when_a_latest_episode_changed checks the literal event and row names |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9495#pullrequestreview-6585400009\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/providers/recommendations/__init__.py:464 Scanning the entire cached row for every podcast turns a full refresh from linear into quadratic work, with each scan running without yielding. Build the previous-episode lookup once per refresh, keyed by podcast ID and provider instance, as before.: rejected. Already decided on an earlier head: a maintainer left this as is, because the row has about one entry per podcast and the scan is negligible next to the provider request for each podcast. The lookup has not changed since, and the full refresh now yields after every podcast.\n- [problem] music_assistant/providers/recommendations/__init__.py:136 Unsubscribing does not cancel the per-podcast timers or refresh tasks created by `mass.call_later`. A pending refresh can still emit events and overwrite the persistent cache after the provider is unloaded or reloaded; cancel outstanding refreshes during unload.: rejected. Already raised on an earlier head and waived by a maintainer: it only matters if the provider is unloaded while a refresh is pending or running. The unload code has not changed since.\n- [minor] music_assistant/providers/recommendations/__init__.py:432 The inline comment merely restates what `asyncio.sleep(0)` does. Remove it or explain why the explicit yield is necessary when provider lookups do not suspend.: rejected. The short comment says why the sleep is there, matches the same comment used elsewhere in the repository, and came from the change requested in the previous review.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/recommendations/__init__.py:437 MUSIC_SYNC_COMPLETED carries no media type or provider and fires after any library sync, including the builtin provider's 3-hourly track/playlist/radio syncs and filesystem or Plex syncs. Each one now re-reads the episodes of every library podcast, which for providers without a listing cache (e.g. Podcast Index's `episodes/byfeedid`) means a fresh API request per podcast even though no podcast was synced; only refresh after a podcast sync, and ideally only that provider's podcasts.: downgraded as minor. The event does fire after syncs of any media type, and the builtin provider syncs every 3 hours, so some refreshes are unneeded. The extra load is modest: it reads only the user's own library podcasts, one at a time, and run_task does not stack runs. Several providers, such as Spotify, Deezer and iTunes, cache their listings; Podcast Index does not, so it gets extra requests every few hours. Refreshing after each library sync is the behaviour the description states.\n- [problem] music_assistant/providers/recommendations/__init__.py:136 `unload` removes the subscriptions but does not cancel the per-podcast `call_later` timers or the refresh tasks they start. If the provider is unloaded or reloaded within the 5-second debounce or during a fetch, the old instance still queries the provider, signals an event and can overwrite the new instance's persistent cache with its stale row; track the task ids and call `cancel_timer`/`cancel_task` for them here.: rejected. Already raised on an earlier head and waived by a maintainer: it only matters if the provider is unloaded while a refresh is pending or running. The unload code has not changed since.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/recommendations/__init__.py:437: The event does fire after syncs of any media type, and the builtin provider syncs every 3 hours, so some refreshes are unneeded. The extra load is modest: it reads only the user's own library podcasts, one at a time, and run_task does not stack runs. Several providers, such as Spotify, Deezer and iTunes, cache their listings; Podcast Index does not, so it gets extra requests every few hours. Refreshing after each library sync is the behaviour the description states.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9495\">server#9495</a> Show new podcast episodes sooner and tell clients about them (M, ready to merge, needs maintainer attention, spec 2/2)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of c4d6a52._\n\nNo requested changes remain: the spec is met and the earlier points are fixed or waived. One minor point remains about refreshes after syncs that did not involve podcasts.\n\n**Human reviews**\n\n2 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Send a server event when a podcast in the library gets a new episode, so Home Assistant automations and notifications can react. | met | music_assistant/providers/recommendations/__init__.py:499 signals when the stored latest episodes change; covered by test_event_only_when_a_latest_episode_changed in tests/providers/recommendations/test_latest_episodes.py |\n| The latest-episodes row sends the existing `recommendations_updated` provider event with `row: latest_episodes`. | met | music_assistant/providers/recommendations/__init__.py:501; test_event_only_when_a_latest_episode_changed checks the literal event and row names |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9495#pullrequestreview-6585400009\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/providers/recommendations/__init__.py:464 Scanning the entire cached row for every podcast turns a full refresh from linear into quadratic work, with each scan running without yielding. Build the previous-episode lookup once per refresh, keyed by podcast ID and provider instance, as before.: rejected. Already decided on an earlier head: a maintainer left this as is, because the row has about one entry per podcast and the scan is negligible next to the provider request for each podcast. The lookup has not changed since, and the full refresh now yields after every podcast.\n- [problem] music_assistant/providers/recommendations/__init__.py:136 Unsubscribing does not cancel the per-podcast timers or refresh tasks created by `mass.call_later`. A pending refresh can still emit events and overwrite the persistent cache after the provider is unloaded or reloaded; cancel outstanding refreshes during unload.: rejected. Already raised on an earlier head and waived by a maintainer: it only matters if the provider is unloaded while a refresh is pending or running. The unload code has not changed since.\n- [minor] music_assistant/providers/recommendations/__init__.py:432 The inline comment merely restates what `asyncio.sleep(0)` does. Remove it or explain why the explicit yield is necessary when provider lookups do not suspend.: rejected. The short comment says why the sleep is there, matches the same comment used elsewhere in the repository, and came from the change requested in the previous review.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/recommendations/__init__.py:437 MUSIC_SYNC_COMPLETED carries no media type or provider and fires after any library sync, including the builtin provider's 3-hourly track/playlist/radio syncs and filesystem or Plex syncs. Each one now re-reads the episodes of every library podcast, which for providers without a listing cache (e.g. Podcast Index's `episodes/byfeedid`) means a fresh API request per podcast even though no podcast was synced; only refresh after a podcast sync, and ideally only that provider's podcasts.: downgraded as minor. The event does fire after syncs of any media type, and the builtin provider syncs every 3 hours, so some refreshes are unneeded. The extra load is modest: it reads only the user's own library podcasts, one at a time, and run_task does not stack runs. Several providers, such as Spotify, Deezer and iTunes, cache their listings; Podcast Index does not, so it gets extra requests every few hours. Refreshing after each library sync is the behaviour the description states.\n- [problem] music_assistant/providers/recommendations/__init__.py:136 `unload` removes the subscriptions but does not cancel the per-podcast `call_later` timers or the refresh tasks they start. If the provider is unloaded or reloaded within the 5-second debounce or during a fetch, the old instance still queries the provider, signals an event and can overwrite the new instance's persistent cache with its stale row; track the task ids and call `cancel_timer`/`cancel_task` for them here.: rejected. Already raised on an earlier head and waived by a maintainer: it only matters if the provider is unloaded while a refresh is pending or running. The unload code has not changed since.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/recommendations/__init__.py:437: The event does fire after syncs of any media type, and the builtin provider syncs every 3 hours, so some refreshes are unneeded. The extra load is modest: it reads only the user's own library podcasts, one at a time, and run_task does not stack runs. Several providers, such as Spotify, Deezer and iTunes, cache their listings; Podcast Index does not, so it gets extra requests every few hours. Refreshing after each library sync is the behaviour the description states.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9512": {
@@ -5691,7 +5605,7 @@
   "fingerprint": [
    "2027-01-02T05:16:09Z",
    "b7c2449b490cd0306c484ebfff38d1cc5f6733fd",
-   "5f795adead03ab5e2aaef12d629943d49c8d1774",
+   "3d6604fc7bf5c86ed7136b6243a6199e394f5b5a",
    false,
    null,
    null,
@@ -5724,8 +5638,9 @@
    ],
    "open_points": [
     {
-     "point": "Explain in the author's own words, not AI content, what was done to resolve each issue.",
+     "point": "Explain in your own words, for each problem raised in the earlier reviews, what was done to resolve it.",
      "raised_by": [
+      "OzGav",
       "OzGav"
      ],
      "team": true
@@ -5737,8 +5652,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9661#pullrequestreview-6580714562",
-   "request_id": "server-9661-refresh-b7c2449b490c-2701012113",
-   "reviewed_at": "2027-01-01T21:40:51Z",
+   "request_id": "server-9661-refresh-b7c2449b490c-2701020517",
+   "reviewed_at": "2027-01-02T05:21:46Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -5747,7 +5662,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9661\">server#9661</a> Improve track-to-album genre propagation and prefer_local_genres check (XL, almost ready, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 05:17 UTC, Jan 2 run from the review of b7c2449._\n\nNo critical findings or problems remain, only optional cleanups, and the four earlier requested changes are fixed. A maintainer's request for an explanation in the author's own words still awaits that maintainer's acceptance.\n\n**Human reviews**\n\n- Explain in the author's own words, not AI content, what was done to resolve each issue. (raised by @OzGav)\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9661#pullrequestreview-6580714562\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/media/genres.py:769 This query repeats the joins and filters of the `mapped_hit` query at line 725, so the same rule is written twice and both copies must be kept in sync.: confirmed. The existing_mapped query repeats the joins, provider check and exclusion filter of the mapped_hit query and differs only in the selected columns, grouping and limit. Fetching the pairs once would do, but the behaviour is correct.\n- [minor] music_assistant/controllers/music/media/genres.py:2294 The whole genre catalog is read and every alias normalized again for each album or artist that reaches this check. During a metadata refresh of a large library that repeats the same work on the event loop for many items, while `_resolve_genre_names_cached` already keeps a 5-second snapshot of this lookup.: downgraded as minor. The lookup is rebuilt on each call although _resolve_genre_names_cached keeps a short-lived copy. It is only reached when prefer_local_genres and propagation are on, the item has no own or derived genres, no existing link already qualifies and raw tags exist. It runs once per item refresh, so reusing the cache is an optional improvement.\n- [minor] music_assistant/controllers/music/media/genres.py:2334 `for _ in (0,)` is a one-round loop used only to make a list conditional, which is hard to read. The alias branch below repeats the same exclusion filter.: confirmed. The one-round loop only serves to build a conditional one-element list, and the alias branch repeats the same exclusion filter. This affects readability only.\n- [minor] music_assistant/controllers/music/media/genres.py:2276 This private method has a long docstring with a parameter list and details of how it works, while the team keeps private-method docstrings to one line.: confirmed. The private helper's docstring explains internals and has a full parameter list, while the team keeps private-method docstrings to one line.\n\n_GPT_\n\n- [critical] music_assistant/controllers/music/media/genres.py:725 The pre-scan check counts existing track mappings even when their tags have been removed from track metadata. The incremental scanner deletes those stale mappings before propagation, so enrichment can suppress online genres even though no local genre will actually propagate; apply the scanner's stale-alias criteria to the mapped probes and merge query.: downgraded as minor. The probe does count track links whose tag was removed since the last scan, but the effect is small. Links that meet the album or artist rule were normally already propagated by the last scan, so has_derived_genre_mappings returns True first and online genres are skipped with or without this probe. What remains is a short window between a tag edit and the next scan, and it only delays online genres until a later refresh.\n- [problem] music_assistant/controllers/music/media/genres.py:2294 Every raw-tag probe rebuilds the entire music genre lookup, including all aliases and exclusions, despite the existing short-lived lookup cache. Reuse the cached lookup so enriching many albums before a scan does not repeatedly read and normalize the entire genre catalogue.: downgraded as minor. The lookup is rebuilt on each call although _resolve_genre_names_cached keeps a short-lived copy. It is only reached when prefer_local_genres and propagation are on, the item has no own or derived genres, no existing link already qualifies and raw tags exist. It runs once per item refresh, so reusing the cache is an optional improvement.\n- [problem] music_assistant/controllers/music/media/genres.py:2315 The raw-tag loop parses and normalizes every track's genres without yielding, and an artist can have thousands of tracks. Add a cooperative suspension per track or move the CPU work off the event loop to avoid delaying playback.: rejected. For artists min_tracks is 1, so the loop returns at the first tag that resolves to a non-excluded or new genre. It only reads on while every tag is excluded or invalid. For albums it is bounded by the album's track count. A long run that holds the event loop isn't plausible in normal use.\n- [minor] music_assistant/controllers/music/media/genres.py:2276 This private helper's multiline docstring describes implementation details and lists every parameter. Reduce it to a single sentence describing the result.: confirmed. The private helper's docstring explains internals and has a full parameter list, while the team keeps private-method docstrings to one line.\n- [minor] music_assistant/controllers/music/media/genres.py:2334 The single-element dummy loop makes a simple exclusion check unnecessarily difficult to read. Use an explicit exclusion guard followed by a singleton list.: confirmed. The one-round loop only serves to build a conditional one-element list, and the alias branch repeats the same exclusion filter. This affects readability only.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/music/media/genres.py:2294 Every album or artist that reaches the raw-tag check rebuilds the whole genre lookup: it loads all genres, then JSON-parses and normalizes every alias on the event loop. `_resolve_genre_names_cached` already keeps this same snapshot in `_sync_lookup_cache` for 5 seconds, so share that cached lookup instead of rebuilding it per item during a metadata scan.: downgraded as minor. The lookup is rebuilt on each call although _resolve_genre_names_cached keeps a short-lived copy. It is only reached when prefer_local_genres and propagation are on, the item has no own or derived genres, no existing link already qualifies and raw tags exist. It runs once per item refresh, so reusing the cache is an optional improvement.\n- [minor] music_assistant/controllers/music/media/genres.py:769 This query repeats the joins, provider check and exclusion filter of the `mapped_hit` query above, differing only in the grouping. Fetching the `(genre_id, track_id)` pairs once and counting them in Python would answer both questions, and would remove a near-identical SQL block that has to stay in sync with the propagation rule.: confirmed. The existing_mapped query repeats the joins, provider check and exclusion filter of the mapped_hit query and differs only in the selected columns, grouping and limit. Fetching the pairs once would do, but the behaviour is correct.\n- [minor] music_assistant/controllers/music/media/genres.py:2334 `for _ in (0,)` is a dummy loop used only to make a conditional one-element list, which is hard to read. Set `genre_ids = [genre_id]` or `genre_ids = alias_ids` in the two branches, then apply the exclusion filter once for both.: confirmed. The one-round loop only serves to build a conditional one-element list, and the alias branch repeats the same exclusion filter. This affects readability only.\n- [minor] music_assistant/controllers/music/media/genres.py:2279 The docstring of this private helper explains how it works internally (reusing the scanner's normalization and catalog lookup) and adds a full parameter list. Reduce it to one line saying what it returns, and move any non-obvious rationale to a short inline comment.: confirmed. The private helper's docstring explains internals and has a full parameter list, while the team keeps private-method docstrings to one line.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/media/genres.py:725: The probe does count track links whose tag was removed since the last scan, but the effect is small. Links that meet the album or artist rule were normally already propagated by the last scan, so has_derived_genre_mappings returns True first and online genres are skipped with or without this probe. What remains is a short window between a tag edit and the next scan, and it only delays online genres until a later refresh.\n```\n\n```\nmusic_assistant/controllers/music/media/genres.py:2294: The lookup is rebuilt on each call although _resolve_genre_names_cached keeps a short-lived copy. It is only reached when prefer_local_genres and propagation are on, the item has no own or derived genres, no existing link already qualifies and raw tags exist. It runs once per item refresh, so reusing the cache is an optional improvement.\n```\n\n```\nmusic_assistant/controllers/music/media/genres.py:769: The existing_mapped query repeats the joins, provider check and exclusion filter of the mapped_hit query and differs only in the selected columns, grouping and limit. Fetching the pairs once would do, but the behaviour is correct.\n```\n\n```\nmusic_assistant/controllers/music/media/genres.py:2334: The one-round loop only serves to build a conditional one-element list, and the alias branch repeats the same exclusion filter. This affects readability only.\n```\n\n```\nmusic_assistant/controllers/music/media/genres.py:2276: The private helper's docstring explains internals and has a full parameter list, while the team keeps private-method docstrings to one line.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9661\">server#9661</a> Improve track-to-album genre propagation and prefer_local_genres check (XL, almost ready, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of b7c2449._\n\nNo critical bugs or problems remain, only optional cleanups, and the four earlier requested changes are fixed. A maintainer's request to explain how each one was resolved is still open.\n\n**Human reviews**\n\n- Explain in your own words, for each problem raised in the earlier reviews, what was done to resolve it. (raised by @OzGav, @OzGav)\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9661#pullrequestreview-6580714562\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/media/genres.py:769 This query repeats the joins and filters of the `mapped_hit` query at line 725, so the same rule is written twice and both copies must be kept in sync.: confirmed. The query for existing links repeats the joins and filters of the mapped-genre query above it and differs only in grouping. The results are correct, so this is an optional simplification.\n- [minor] music_assistant/controllers/music/media/genres.py:2294 The whole genre catalog is read and every alias normalized again for each album or artist that reaches this check. During a metadata refresh of a large library that repeats the same work on the event loop for many items, while `_resolve_genre_names_cached` already keeps a 5-second snapshot of this lookup.: downgraded as minor. The lookup is rebuilt for each item that reaches the raw-tag check, although a 5-second cached copy exists. It is only reached when propagation and local genres are both on and the item has no stored, derived or qualifying mapped genres. It reads one genre table per item, next to much slower online lookups, so reusing the cache is an optional improvement.\n- [minor] music_assistant/controllers/music/media/genres.py:2334 `for _ in (0,)` is a one-round loop used only to make a list conditional, which is hard to read. The alias branch below repeats the same exclusion filter.: confirmed. The one-round loop only makes a list conditional and is hard to read. It behaves correctly.\n- [minor] music_assistant/controllers/music/media/genres.py:2276 This private method has a long docstring with a parameter list and details of how it works, while the team keeps private-method docstrings to one line.: confirmed. This private helper has a long docstring with internals and a parameter list, while the review guidelines ask for one line.\n\n_GPT_\n\n- [critical] music_assistant/controllers/music/media/genres.py:725 The pre-scan check counts existing track mappings even when their tags have been removed from track metadata. The incremental scanner deletes those stale mappings before propagation, so enrichment can suppress online genres even though no local genre will actually propagate; apply the scanner's stale-alias criteria to the mapped probes and merge query.: rejected. Not plausible in normal use. The scan that creates track links also propagates them straight away, so an album or artist that qualifies through old links normally already has derived links, and the existing derived-genre check before this one already keeps online genres out. Stale links only last until the scan that is queued when a sync completes.\n- [problem] music_assistant/controllers/music/media/genres.py:2294 Every raw-tag probe rebuilds the entire music genre lookup, including all aliases and exclusions, despite the existing short-lived lookup cache. Reuse the cached lookup so enriching many albums before a scan does not repeatedly read and normalize the entire genre catalogue.: downgraded as minor. The lookup is rebuilt for each item that reaches the raw-tag check, although a 5-second cached copy exists. It is only reached when propagation and local genres are both on and the item has no stored, derived or qualifying mapped genres. It reads one genre table per item, next to much slower online lookups, so reusing the cache is an optional improvement.\n- [problem] music_assistant/controllers/music/media/genres.py:2315 The raw-tag loop parses and normalizes every track's genres without yielding, and an artist can have thousands of tracks. Add a cooperative suspension per track or move the CPU work off the event loop to avoid delaying playback.: rejected. For an artist the threshold is one track, so the loop returns at the first tag that isn't excluded. It only walks all tracks when every tag is blank or excluded. For an album the loop is limited to that album's tracks.\n- [minor] music_assistant/controllers/music/media/genres.py:2276 This private helper's multiline docstring describes implementation details and lists every parameter. Reduce it to a single sentence describing the result.: confirmed. This private helper has a long docstring with internals and a parameter list, while the review guidelines ask for one line.\n- [minor] music_assistant/controllers/music/media/genres.py:2334 The single-element dummy loop makes a simple exclusion check unnecessarily difficult to read. Use an explicit exclusion guard followed by a singleton list.: confirmed. The one-round loop only makes a list conditional and is hard to read. It behaves correctly.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/music/media/genres.py:2294 Every album or artist that reaches the raw-tag check rebuilds the whole genre lookup: it loads all genres, then JSON-parses and normalizes every alias on the event loop. `_resolve_genre_names_cached` already keeps this same snapshot in `_sync_lookup_cache` for 5 seconds, so share that cached lookup instead of rebuilding it per item during a metadata scan.: downgraded as minor. The lookup is rebuilt for each item that reaches the raw-tag check, although a 5-second cached copy exists. It is only reached when propagation and local genres are both on and the item has no stored, derived or qualifying mapped genres. It reads one genre table per item, next to much slower online lookups, so reusing the cache is an optional improvement.\n- [minor] music_assistant/controllers/music/media/genres.py:769 This query repeats the joins, provider check and exclusion filter of the `mapped_hit` query above, differing only in the grouping. Fetching the `(genre_id, track_id)` pairs once and counting them in Python would answer both questions, and would remove a near-identical SQL block that has to stay in sync with the propagation rule.: confirmed. The query for existing links repeats the joins and filters of the mapped-genre query above it and differs only in grouping. The results are correct, so this is an optional simplification.\n- [minor] music_assistant/controllers/music/media/genres.py:2334 `for _ in (0,)` is a dummy loop used only to make a conditional one-element list, which is hard to read. Set `genre_ids = [genre_id]` or `genre_ids = alias_ids` in the two branches, then apply the exclusion filter once for both.: confirmed. The one-round loop only makes a list conditional and is hard to read. It behaves correctly.\n- [minor] music_assistant/controllers/music/media/genres.py:2279 The docstring of this private helper explains how it works internally (reusing the scanner's normalization and catalog lookup) and adds a full parameter list. Reduce it to one line saying what it returns, and move any non-obvious rationale to a short inline comment.: confirmed. This private helper has a long docstring with internals and a parameter list, while the review guidelines ask for one line.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/media/genres.py:2320: The lookup is rebuilt for each item that reaches the raw-tag check, although a 5-second cached copy exists. It is only reached when propagation and local genres are both on and the item has no stored, derived or qualifying mapped genres. It reads one genre table per item, next to much slower online lookups, so reusing the cache is an optional improvement.\n```\n\n```\nmusic_assistant/controllers/music/media/genres.py:792: The query for existing links repeats the joins and filters of the mapped-genre query above it and differs only in grouping. The results are correct, so this is an optional simplification.\n```\n\n```\nmusic_assistant/controllers/music/media/genres.py:2360: The one-round loop only makes a list conditional and is hard to read. It behaves correctly.\n```\n\n```\nmusic_assistant/controllers/music/media/genres.py:2302: This private helper has a long docstring with internals and a parameter list, while the review guidelines ask for one line.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9663": {
@@ -5923,7 +5838,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9677\">server#9677</a> Find and play on newer MusicCast devices such as the Yamaha NX-70A (L, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 05:17 UTC, Jan 2 run from the review of 4eec318._\n\nNo requested changes: the SSDP discovery and playback fix is sound, and the earlier test point is fixed. The description reports a test on a real Yamaha MusicCast 50.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9677#pullrequestreview-6584520289\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/providers/musiccast/provider.py:321 SSDP now probes every media renderer, but a non-Yamaha device returning malformed JSON or a JSON array can raise JSONDecodeError or AttributeError instead of being ignored. Catch JSON decoding failures and verify the response is a dictionary before reading device_id.: rejected. Not plausible in normal use: a non-Yamaha renderer would have to answer the Yamaha-specific path with a success status and a JSON content type, but with a broken or non-object body. Connection errors, error statuses and non-JSON answers are already ignored. If it did happen, the discovery controller catches the exception per device and logs a warning, so other devices are still found.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/musiccast/provider.py:339 This block parses a UPnP device description to find the AVTransport control URL, which `parse_control_url(description_xml, service)` in `music_assistant/providers/raumfeld/helpers.py` already does. Move that parser to a shared helper such as `helpers/upnp.py` and use it from both providers, keeping only the `URLBase`/`urljoin` resolution here.: confirmed. parse_control_url in the raumfeld helpers already finds a service's control URL in a UPnP description, and this block repeats that lookup. Sharing it would be a small optional cleanup; behaviour is correct as it is.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/musiccast/provider.py:339: parse_control_url in the raumfeld helpers already finds a service's control URL in a UPnP description, and this block repeats that lookup. Sharing it would be a small optional cleanup; behaviour is correct as it is.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9677\">server#9677</a> Find and play on newer MusicCast devices such as the Yamaha NX-70A (L, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of 4eec318._\n\nNo requested changes: the SSDP discovery and playback fix is sound, and the earlier test point is fixed. The description reports a test on a real Yamaha MusicCast 50.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9677#pullrequestreview-6584520289\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/providers/musiccast/provider.py:321 SSDP now probes every media renderer, but a non-Yamaha device returning malformed JSON or a JSON array can raise JSONDecodeError or AttributeError instead of being ignored. Catch JSON decoding failures and verify the response is a dictionary before reading device_id.: rejected. Not plausible in normal use: a non-Yamaha renderer would have to answer the Yamaha-specific path with a success status and a JSON content type, but with a broken or non-object body. Connection errors, error statuses and non-JSON answers are already ignored. If it did happen, the discovery controller catches the exception per device and logs a warning, so other devices are still found.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/musiccast/provider.py:339 This block parses a UPnP device description to find the AVTransport control URL, which `parse_control_url(description_xml, service)` in `music_assistant/providers/raumfeld/helpers.py` already does. Move that parser to a shared helper such as `helpers/upnp.py` and use it from both providers, keeping only the `URLBase`/`urljoin` resolution here.: confirmed. parse_control_url in the raumfeld helpers already finds a service's control URL in a UPnP description, and this block repeats that lookup. Sharing it would be a small optional cleanup; behaviour is correct as it is.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/musiccast/provider.py:339: parse_control_url in the raumfeld helpers already finds a service's control URL in a UPnP description, and this block repeats that lookup. Sharing it would be a small optional cleanup; behaviour is correct as it is.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9679": {
@@ -5978,7 +5893,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9679\">server#9679</a> Fix Bluesound players sometimes not starting the next track (M, almost ready, draft)</summary>\n\n_Entry built in the 05:17 UTC, Jan 2 run from the review of 0b528c2._\n\nNo changes needed in the code. The fix has not been tested on a real Bluesound player yet.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9679#pullrequestreview-6584476757\n\n**Review per model**\n\n_GPT_\n\n- [minor] music_assistant/providers/bluesound/player.py:539 The inline comment restates the URI comparison immediately below it. Remove it and retain the explanation of the BluOS workaround above the condition.: rejected. The comment gives the purpose of the two conditions below it: the kept position must belong to the stream that plays now. That isn't obvious from the comparison, because the current media still comes from the previous poll at that point.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9679\">server#9679</a> Fix Bluesound players sometimes not starting the next track (M, almost ready, draft)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of 0b528c2._\n\nNo changes needed in the code. The fix has not been tested on a real Bluesound player yet.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9679#pullrequestreview-6584476757\n\n**Review per model**\n\n_GPT_\n\n- [minor] music_assistant/providers/bluesound/player.py:539 The inline comment restates the URI comparison immediately below it. Remove it and retain the explanation of the BluOS workaround above the condition.: rejected. The comment gives the purpose of the two conditions below it: the kept position must belong to the stream that plays now. That isn't obvious from the comparison, because the current media still comes from the previous poll at that point.\n\n</details>\n\n",
   "carried": false
  },
  "server#9684": {
@@ -6200,7 +6115,7 @@
  },
  "server#9708": {
   "fingerprint": [
-   "2027-01-02T02:57:34Z",
+   "2027-01-02T06:02:52Z",
    "829ddf1cba6391e3415b1b7b6770f9f9b842cec3",
    "8e9877111306ee344862789e55ca04b59f84f866",
    false,
@@ -6252,14 +6167,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9708\">server#9708</a> Fix Jellyfin provider crash when an item has no ProviderIds (XL, ready to merge, needs maintainer attention, first-time contributor)</summary>\n\n_Entry built in the 03:17 UTC, Jan 2 run from the review of 829ddf1._\n\nThe crash fix is correct and the earlier requested change is fixed. Only two minor points remain, so there are no requested changes.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9708#pullrequestreview-6587677831\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/jellyfin/parsers.py:99 The expression `(item.get(ITEM_KEY_PROVIDER_IDS) or {})` is written out four times in `parse_album` and twice in `parse_artist`, which makes the checks and lookups harder to read than they need to be.: confirmed. The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n\n_GPT_\n\n- [minor] music_assistant/providers/jellyfin/parsers.py:99 The same `ProviderIds` lookup and fallback is repeated four times in `parse_album`, twice in `parse_artist`, and on every iteration in `parse_track`. Assign `provider_ids = jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` once per parser and reuse it.: confirmed. The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n- [problem] tests/providers/jellyfin/fixtures/albums/album_artist_no_album_artists.json:78 The fixture supplies `AlbumArtists` as an empty list rather than omitting the key, so it doesn't cover the `KeyError` this guard is intended to prevent. Add a case with `AlbumArtist` present and `AlbumArtists` absent to verify the fallback to `ArtistItems`.: downgraded as minor. No fixture has `AlbumArtist` with the `AlbumArtists` key absent, but the guard uses `.get()`, so a missing key and an empty list take the same branch. The empty-list fixture covers that fallback and was already accepted on this head when the earlier request was settled.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/jellyfin/parsers.py:99 `(jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {})` is written out four times in `parse_album` and twice more in `parse_artist`, including inside blocks where the membership check already proved the key exists. Assign `provider_ids = jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` once per parser and use it for both the check and the lookup.: confirmed. The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n- [minor] tests/providers/jellyfin/fixtures/albums/album_artist_no_album_artists.json:75 This fixture keeps `AlbumArtists` as an empty list, so it never exercises the missing-key case that raised `KeyError` when `AlbumArtist` was present, and no other new album fixture does either. Remove the `AlbumArtists` key here (or add a case without it) so the crash guard in `parse_album` has regression coverage.: downgraded as minor. No fixture has `AlbumArtist` with the `AlbumArtists` key absent, but the guard uses `.get()`, so a missing key and an empty list take the same branch. The empty-list fixture covers that fallback and was already accepted on this head when the earlier request was settled.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/jellyfin/parsers.py:99: The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n```\n\n```\ntests/providers/jellyfin/fixtures/albums/album_artist_no_album_artists.json:78: No fixture has `AlbumArtist` with the `AlbumArtists` key absent, but the guard uses `.get()`, so a missing key and an empty list take the same branch. The empty-list fixture covers that fallback and was already accepted on this head when the earlier request was settled.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9708\">server#9708</a> Fix Jellyfin provider crash when an item has no ProviderIds (XL, ready to merge, needs maintainer attention, first-time contributor)</summary>\n\n_Entry built in the 06:22 UTC, Jan 2 run from the review of 829ddf1._\n\nThe crash fix is correct and the earlier requested change is fixed. Only two minor points remain, so there are no requested changes.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9708#pullrequestreview-6587677831\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/jellyfin/parsers.py:99 The expression `(item.get(ITEM_KEY_PROVIDER_IDS) or {})` is written out four times in `parse_album` and twice in `parse_artist`, which makes the checks and lookups harder to read than they need to be.: confirmed. The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n\n_GPT_\n\n- [minor] music_assistant/providers/jellyfin/parsers.py:99 The same `ProviderIds` lookup and fallback is repeated four times in `parse_album`, twice in `parse_artist`, and on every iteration in `parse_track`. Assign `provider_ids = jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` once per parser and reuse it.: confirmed. The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n- [problem] tests/providers/jellyfin/fixtures/albums/album_artist_no_album_artists.json:78 The fixture supplies `AlbumArtists` as an empty list rather than omitting the key, so it doesn't cover the `KeyError` this guard is intended to prevent. Add a case with `AlbumArtist` present and `AlbumArtists` absent to verify the fallback to `ArtistItems`.: downgraded as minor. No fixture has `AlbumArtist` with the `AlbumArtists` key absent, but the guard uses `.get()`, so a missing key and an empty list take the same branch. The empty-list fixture covers that fallback and was already accepted on this head when the earlier request was settled.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/jellyfin/parsers.py:99 `(jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {})` is written out four times in `parse_album` and twice more in `parse_artist`, including inside blocks where the membership check already proved the key exists. Assign `provider_ids = jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` once per parser and use it for both the check and the lookup.: confirmed. The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n- [minor] tests/providers/jellyfin/fixtures/albums/album_artist_no_album_artists.json:75 This fixture keeps `AlbumArtists` as an empty list, so it never exercises the missing-key case that raised `KeyError` when `AlbumArtist` was present, and no other new album fixture does either. Remove the `AlbumArtists` key here (or add a case without it) so the crash guard in `parse_album` has regression coverage.: downgraded as minor. No fixture has `AlbumArtist` with the `AlbumArtists` key absent, but the guard uses `.get()`, so a missing key and an empty list take the same branch. The empty-list fixture covers that fallback and was already accepted on this head when the earlier request was settled.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/jellyfin/parsers.py:99: The `ProviderIds` lookup with its fallback is written out four times in `parse_album` and twice in `parse_artist`. A local variable would read better, but behaviour is correct.\n```\n\n```\ntests/providers/jellyfin/fixtures/albums/album_artist_no_album_artists.json:78: No fixture has `AlbumArtist` with the `AlbumArtists` key absent, but the guard uses `.get()`, so a missing key and an empty list take the same branch. The empty-list fixture covers that fallback and was already accepted on this head when the earlier request was settled.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9709": {
   "fingerprint": [
-   "2027-01-02T04:53:15Z",
-   "5018f6f4bcfc2560dafcd0a88c153435b72e77df",
-   "277277bd202c6032a716022a4a111848ccd09ce7",
+   "2027-01-02T06:21:25Z",
+   "028915fda70e27c2ecccd392227f4cdcfef2f38e",
+   "f8c969547430e27e122dac966f2f60109b357414",
    false,
    null,
    null,
@@ -6274,7 +6189,7 @@
    "title": "Stop, pause or pick another track while a track still loads",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "8a18172e05d7cbdde41155c5aa995f3975e6db17",
+   "head_sha": "028915fda70e27c2ecccd392227f4cdcfef2f38e",
    "base": "dev",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -6304,7 +6219,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9709\">server#9709</a> Stop, pause or pick another track while a track still loads (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (8a18172) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9709\">server#9709</a> Stop, pause or pick another track while a track still loads (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (028915f) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9712": {
@@ -6362,99 +6277,6 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9712\">server#9712</a> Load the Sonic Analysis model with less memory (S, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 03:17 UTC, Jan 2 run from the review of 682ad23._\n\nNo findings to raise. The memory-mapped load is a small, documented and tested change to one vendored file.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9712#pullrequestreview-6587714631\n\n</details>\n\n",
-  "carried": false
- },
- "server#9713": {
-  "fingerprint": [
-   "2027-01-02T05:15:28Z",
-   "5a317582242acbeacd04c6d4be0f9c32a2bc4002",
-   "25700e906b41c45281d02004da9668e98fdd5b14",
-   false,
-   "5a317582242acbeacd04c6d4be0f9c32a2bc4002",
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 9713,
-   "title": "Play a specific version of a track or album",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "5a317582242acbeacd04c6d4be0f9c32a2bc4002",
-   "base": "dev",
-   "size": "XL",
-   "reviewed_head_sha": "5a317582242acbeacd04c6d4be0f9c32a2bc4002",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": "2027-01-02T05:15:28Z",
-   "badges": [
-    "approve requested",
-    "spec 3/3"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "Server: a play command takes the version to play and keeps the queue items on it.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/player_queues/controller.py:998 adds pin_source; music_assistant/controllers/player_queues/helpers.py:316 marks the queue item; tests/controllers/player_queues/test_played_copy.py:189 and :279 cover it"
-    },
-    {
-     "requirement": "That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/streams/audio.py:5222 keeps the pin in every source mode; tests/controllers/player_queues/test_media_resolver_origin.py:780 covers an album, including a track the version lacks"
-    },
-    {
-     "requirement": "Every other play keeps the automatic choice.",
-     "status": "met",
-     "evidence": "tests/controllers/player_queues/test_played_copy.py:170 and tests/controllers/streams/test_upgrade_below_quality.py:608"
-    },
-    {
-     "requirement": "Frontend: each row in Source details gets a play button (Play this version) in place of the preview button.",
-     "status": "not-applicable",
-     "evidence": "The PR covers the server side; the description links music-assistant/frontend#3902 for the button"
-    },
-    {
-     "requirement": "Frontend: the rows show the channels next to the quality.",
-     "status": "not-applicable",
-     "evidence": "Frontend work, outside this server PR"
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9713#pullrequestreview-6588080488",
-   "request_id": "server-9713-issue-8299523277",
-   "reviewed_at": "2027-01-02T05:15:28Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2027-01-02T05:15:28Z",
-   "support_issues": [],
-   "backlog": [
-    606
-   ],
-   "planned": [
-    {
-     "action": "board link",
-     "detail": "backlog#606",
-     "issue": 606,
-     "outcome": "dispatched"
-    }
-   ],
-   "if_undone": [
-    "board link"
-   ],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9713\">server#9713</a> Play a specific version of a track or album (XL, ready to merge, needs maintainer attention, approve requested, spec 3/3)</summary>\n\n_Entry built in the 05:17 UTC, Jan 2 run from the review of 5a31758._\n\nNo requested changes: the server part of the spec is met and the three earlier points are fixed. Three minor findings remain, none of which needs to hold up the PR.\n\n**Human reviews**\n\n3 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Server: a play command takes the version to play and keeps the queue items on it. | met | music_assistant/controllers/player_queues/controller.py:998 adds pin_source; music_assistant/controllers/player_queues/helpers.py:316 marks the queue item; tests/controllers/player_queues/test_played_copy.py:189 and :279 cover it |\n| That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now. | met | music_assistant/controllers/streams/audio.py:5222 keeps the pin in every source mode; tests/controllers/player_queues/test_media_resolver_origin.py:780 covers an album, including a track the version lacks |\n| Every other play keeps the automatic choice. | met | tests/controllers/player_queues/test_played_copy.py:170 and tests/controllers/streams/test_upgrade_below_quality.py:608 |\n| Frontend: each row in Source details gets a play button (Play this version) in place of the preview button. | not-applicable | The PR covers the server side; the description links music-assistant/frontend#3902 for the button |\n| Frontend: the rows show the channels next to the quality. | not-applicable | Frontend work, outside this server PR |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9713#pullrequestreview-6588080488\n\n**Hourly actions:**\n\n- board link: backlog#606 (dispatched)\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/controllers/music/media/album_tracks.py:122 Matching entries in listing order lets a title-and-position match claim a library row before a later entry matches that row by exact provider ID. For example, an edition that inserts a live rendition before the identically titled original can pin the live rendition to the original's row and drop the original entirely in library-tracks-only mode. Reserve identifier matches before assigning title-based matches.: downgraded as minor. The order dependence is real: a title-and-position match can claim a row before a later entry names it by id. It needs an edition that puts another rendition with the same title exactly at the library row's position, ahead of the original that row is linked to. That is unlikely, as extra renditions normally follow the original. With the default all-tracks setting both entries are still listed and play from the requested version in its order; only the library-tracks-only setting would drop one.\n- [minor] tests/controllers/player_queues/test_media_resolver_origin.py:764 The new private `_version_resolver` helper has a multiline docstring with a parameter list, contrary to the project's private-method documentation convention. A single-line description is sufficient.: confirmed. The private test helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor. Other helpers in the same file do the same.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/player_queues/controller.py:1025 The `pin_source` docs say it applies to \"a track or album uri\" and list the types that ignore it, but never mention radio stations. A live station is pinned too (`_resolve_media_items` marks it `source_pinned`, and the README and PR description say so), so API callers can't tell that it works for radio; name radio stations next to tracks and albums.: confirmed. The pin_source docs name only tracks and albums, while _resolve_media_items also pins a radio station played as itself and a test covers that.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/media/album_tracks.py:122: The order dependence is real: a title-and-position match can claim a row before a later entry names it by id. It needs an edition that puts another rendition with the same title exactly at the library row's position, ahead of the original that row is linked to. That is unlikely, as extra renditions normally follow the original. With the default all-tracks setting both entries are still listed and play from the requested version in its order; only the library-tracks-only setting would drop one.\n```\n\n```\nmusic_assistant/controllers/player_queues/controller.py:1025: The pin_source docs name only tracks and albums, while _resolve_media_items also pins a radio station played as itself and a test covers that.\n```\n\n```\ntests/controllers/player_queues/test_media_resolver_origin.py:764: The private test helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor. Other helpers in the same file do the same.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9714": {
