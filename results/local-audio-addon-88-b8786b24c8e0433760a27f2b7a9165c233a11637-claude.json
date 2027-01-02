@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b8786b24c8e0433760a27f2b7a9165c233a11637",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Native PulseAudio sinks still match on their driver string before any module lookup, so a failed or empty module list can't change ownership for them.",
+   "file": "manager/src/custom_sinks.cpp",
+   "line": 73
+  },
+  {
+   "fact": "A PipeWire sink is owned only if it has no card and its owner module has the expected name. If the module list can't be read, it is treated as not owned and is never unloaded.",
+   "file": "manager/src/custom_sinks.cpp",
+   "line": 76
+  },
+  {
+   "fact": "The check for conflicting sinks before any unload uses the new ownership rule with the same snapshot, so unrelated sinks give a 409 before anything is removed.",
+   "file": "manager/src/custom_sinks.cpp",
+   "line": 327
+  },
+  {
+   "fact": "Line-in updates still reject every field except signal_threshold, autostart and enabled, so dropping the old one-field check doesn't open other fields.",
+   "file": "manager/src/advanced.cpp",
+   "line": 578
+  },
+  {
+   "fact": "An empty update body is still rejected with 400 after the field loop, which the removed line-in size check used to do.",
+   "file": "manager/src/advanced.cpp",
+   "line": 604
+  },
+  {
+   "fact": "Instances are enabled by default, so create requests that don't send autostart or enabled still launch as before.",
+   "file": "manager/src/instances.h",
+   "line": 17
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The PipeWire ownership check refuses sinks it can't verify and keeps native PulseAudio matching, and the autostart handling matches what the setup wizard sends; both have focused tests.",
+ "request_id": "local-audio-addon-88-issue-8299352558",
+ "seconds": 53.66172828100001,
+ "credits": 70.94808
+}
