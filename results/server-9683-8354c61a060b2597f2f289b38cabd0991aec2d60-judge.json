@@ -8,31 +8,31 @@
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "A manual refresh runs refresh_item, which first writes the first reachable provider's copy with overwrite=True. For audiobooks that replaces the stored metadata, including the series, and the provider mappings. The unreachable source's mapping is then gone before _update_audiobook_metadata runs, so source_missing stays false. The overwrite step is older than this PR, but it defeats the behaviour the PR promises, and the new test calls the metadata method directly, so it misses this path.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this head and settled by a maintainer: the overwrite on a manual refresh is how dev behaves today, this PR doesn't touch that path, and it will be fixed in its own PR. The diff indeed leaves refresh_item unchanged.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 2186
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The lookup indeed doesn't pass force_refresh, unlike albums and tracks. But the providers that report series (Audiobookshelf, Audible, BookOrbit and local files) all fetch the book fresh in get_audiobook, and the ones that cache it don't set a series. No outdated series can come back today, so this is only a consistency improvement.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The providers that report a series (Audible, Audiobookshelf, BookOrbit and local files) read the book fresh in get_audiobook. The ones that cache it, such as Spotify, Deezer, Plex and Emby, don't set a series, and a missing series is ignored here. No outdated series can come back this way.",
     "file": "music_assistant/controllers/metadata/enrichment.py",
-    "line": 970
+    "line": 978
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only happens when the book has no stored series, so nothing saved is lost: a stored series is kept by the library update. Filling a gap from a reachable provider matches what the library update and the album and track refreshes do, and a later refresh with all sources reachable corrects it.",
-    "file": "music_assistant/controllers/metadata/enrichment.py",
-    "line": 981
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A stored series is kept by the final library write while a source is unreachable. Only a book without any series gets one filled in, which the library update already did before this PR and which matches how albums and tracks fill in missing information during an outage. Nothing stored is lost, and a later refresh with all sources reachable sets the series again.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 599
    }
   ],
   "spec": [],
@@ -40,7 +40,8 @@
    {
     "point": "Merging duplicate audiobooks could replace or erase the series of the book that stays in the library.",
     "raised_by": [
-     "review-5117671855"
+     "review-5117671855",
+     "pullreview-6584680648"
     ],
     "settled_by": [
      "review-5117777408",
@@ -52,22 +53,36 @@
    {
     "point": "When a provider no longer has the book, the stored copy's old series could win over another provider's current series.",
     "raised_by": [
-     "review-5118059825"
+     "review-5118059825",
+     "pullreview-6585110972"
     ],
     "settled_by": [
-     "issue-8293835055"
+     "issue-8293835055",
+     "pullreview-6586813934"
     ],
     "status": "addressed"
    },
    {
-    "point": "The metadata refresh should keep the saved series while one of the book's providers is unreachable.",
+    "point": "A metadata refresh while a provider is unreachable could replace or erase the saved series.",
     "raised_by": [
-     "review-5118059832"
+     "review-5118059832",
+     "pullreview-6585110972"
     ],
     "settled_by": [
-     "issue-8293835055"
+     "issue-8293835055",
+     "pullreview-6586813934"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "A manual refresh overwrites the library book with the first reachable provider's copy before the outage check runs.",
+    "raised_by": [
+     "pullreview-6586813934"
+    ],
+    "settled_by": [
+     "issue-8295099171"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -76,15 +91,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! All three earlier issues are fixed: merging duplicates keeps the series of the book that stays in the library, a provider that no longer has the book can\u2019t override another provider\u2019s current series, and the metadata refresh itself keeps the saved series while a source is unreachable. One issue remains with manual refreshes.\n\n**Requested changes**\n\n1. [PROBLEM] Manually refreshing an audiobook while one of its providers is down can still replace or clear its saved series (see the comment on `enrichment.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/metadata/enrichment.py",
-    "line": 996,
-    "body": "[PROBLEM] A manual refresh first overwrites the library book with the first reachable provider\u2019s copy at `music_assistant/controllers/music/controller.py:2186`. That can replace or clear the saved series and remove the link to the unavailable provider before this check can detect the outage. For audiobooks, keep the saved series and the links to the other providers in that first step, and add a test that calls `refresh_item` with one provider unreachable.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @fmunkes! This looks good, with no further changes needed.\n\nThe three earlier issues are fixed. When duplicate audiobooks merge, the book that stays in the library keeps its series. A provider that no longer has the book can\u2019t override another provider\u2019s current series, and the metadata refresh keeps the saved series when a source is unreachable.\n\nThe overwrite during a manual refresh already happens on `dev`. This PR doesn\u2019t change that behavior, and we\u2019ll fix it in a separate PR.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -97,9 +105,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: a manual refresh overwrites the saved series and provider mappings before the new check for unreachable sources runs. The three earlier requested changes are fixed."
+  "summary": "No requested changes: the earlier series issues are fixed, and a maintainer will handle the manual refresh overwrite in its own PR."
  },
- "request_id": "server-9683-push-8354c61a060b",
- "seconds": 121.02762312399997,
- "credits": 83.78978
+ "request_id": "server-9683-refresh-8354c61a060b-2701020051",
+ "seconds": 69.01093685799992,
+ "credits": 60.84814
 }
