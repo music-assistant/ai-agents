@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "63f84a8dd96233678d65ca469950f45a52285782",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The query does read only library-keyed progress, but this point was already raised on the PR and a maintainer decided to leave it. It only affects a book started under its provider id, and the library's own played mark has the same gap: the audiobook query also looks up progress by library id only. It is a narrow limitation, not a critical bug.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 124
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR adds a parameter to two API commands, which is a listed reason to bump. It bumps once, to the number its description names. Skipping numbers breaks nothing, because clients only check for a minimum version. The rule one-api-schema-bump-per-release is about not needing a further bump and does not require consecutive numbers.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring still has a parameter list, which the review guidelines flag as minor. The list was there before this PR, which only updates it for the new argument.",
+    "file": "music_assistant/controllers/music/recommendations/controller.py",
+    "line": 181
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The in-progress row can also show the next book of a series: the first unfinished one after the book finished last, when none is in progress.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:371, covered by test_next_in_collection and test_next_in_collection_follows_the_book_finished_last in tests/controllers/music/test_next_in_collection_items.py"
+   },
+   {
+    "requirement": "Off by default.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:1500 defaults to False, covered by test_in_progress_row_offers_next_in_collection"
+   },
+   {
+    "requirement": "Switched on per user.",
+    "status": "not-applicable",
+    "evidence": "This PR covers the server side, where the option is chosen per request. The description links music-assistant/frontend#3814 for the UI part."
+   },
+   {
+    "requirement": "There is no separate row.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:125 adds the option to the existing In progress row"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Progress stored under a provider id is not counted when choosing the next book of a series. A maintainer decided to leave this as is.",
+    "raised_by": [
+     "review-5066700341"
+    ],
+    "settled_by": [
+     "review-5066868555"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good. The server requirements for music-assistant/backlog#697 are met, with tests covering the expected behavior.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of music-assistant/backlog#697: an opt-in, per-request option that adds the next unfinished audiobook of a series to the In progress row.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the server part of the spec is met. The provider-keyed progress gap was already waived by a maintainer, and only a minor docstring point remains."
+ },
+ "request_id": "server-9494-push-63f84a8dd962",
+ "seconds": 77.191072354,
+ "credits": 70.73128
+}
