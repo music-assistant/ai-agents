@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "be87b4d1d09021fb5b74304446cfac116757f614",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The name fallback runs for any artist id that is not linked to this track, even when that id belongs to another library artist. The README in this PR says only ids the library does not know are looked for by name. A retag between two same-named artists is then not noticed. This needs two same-named artists with separate ids, so it is not critical.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 323
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The overwrite does drop stored images of other sources, but custom image upload exists only for genres and AI radio stations, so a user cover on a track can only come from the generic update command. Looked-up details are meant to be looked up again, as the description says, and Local files already overwrites the same way.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2191
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback does read the numbers of the lowest-id album, but only when the source gives no number. It needs an old album shared with another source, a number the source gave before and no longer gives, and another tag change, which is very unlikely in normal use.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2233
+   },
+   {
+    "ids": [
+     "A4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, where the team keeps private-method docstrings to one line.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 354
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "set_external_ids returns early on an empty set, so the overwrite keeps the looked-up recording id and ISRCs when the source sends none, as the Emby and iBroadcast track parsers do. The overwrite also clears the refresh timestamp, and the next lookup trusts the stored recording id before anything else, so it identifies the old song again.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1089
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The update command can change the stored name, but the command itself does not overwrite by default, and the README already says the sync overwrites a track whose only source reports another name. Letting the source's tags win is the purpose of this PR.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2583
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound, but there are two cases where the library still holds on to old details after a track is retagged.\n\n**Requested changes**\n\n1. [PROBLEM] Changing a track\u2019s artist to someone else with the same name leaves it linked to the old artist (see the comment on `base.py`).\n2. [PROBLEM] After a track is retagged as a different song, the next refresh can fetch details for the old song again (see the comment on `tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 323,
+    "body": "[PROBLEM] When the new artist ID isn\u2019t already linked to the track, the sync checks the name even if the library knows that ID belongs to a different artist. If the two artists share a name, the track stays with the old artist. Only match by name when the ID is unknown to the library, as described in the README.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1089,
+    "body": "[PROBLEM] When a source supplies no external IDs, as Emby and iBroadcast do, the update leaves the old song\u2019s MusicBrainz recording ID and ISRCs in place. The next metadata refresh uses that recording ID first, so it fetches the old song\u2019s details again. When the title, version or artists change, remove any stored IDs the source doesn\u2019t supply and add a test covering a source that supplies none.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: a retag between same-named artists is not noticed, and a retagged track keeps the old song's looked-up ids when its source sends none. The other points are minor."
+ },
+ "request_id": "server-9735-issue-8309277959",
+ "seconds": 134.362979208,
+ "credits": 96.37632
+}
