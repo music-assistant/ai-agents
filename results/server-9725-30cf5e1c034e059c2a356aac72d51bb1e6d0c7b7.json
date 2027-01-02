@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "30cf5e1c034e059c2a356aac72d51bb1e6d0c7b7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/test/__init__.py",
+   "line": 435,
+   "explanation": "The author and narrator listing can grow with the configured audiobook count but never suspends. Add `await asyncio.sleep(0)` per iteration to keep the event loop responsive."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/test/__init__.py",
+   "line": 468,
+   "explanation": "`get_playlist()` builds its result synchronously, so awaiting it does not suspend this configurable library listing. Add `await asyncio.sleep(0)` per playlist as required by the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/test/__init__.py",
+   "line": 480,
+   "explanation": "`get_audiobook()` never suspends, so this loop can monopolize the event loop for large audiobook libraries. Add `await asyncio.sleep(0)` per iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/test/__init__.py",
+   "line": 554,
+   "explanation": "Materializing every audiobook ID before yielding the first item introduces unnecessary linear memory usage and synchronous work for both library listings. Make `_get_audiobook_ids` a lazy iterator that yields the numeric IDs followed by the nested IDs."
+  }
+ ],
+ "request_id": "server-9725-issue-8306804438",
+ "seconds": 21.909493644999998,
+ "credits": 39.99116
+}
