@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "be87b4d1d09021fb5b74304446cfac116757f614",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1089,
+   "explanation": "The overwrite keeps the old looked-up MusicBrainz recording id and ISRCs when the source sends no external ids, as Emby and iBroadcast tracks do, because `set_external_ids` ignores an empty set. A track retagged to another song then keeps the old song's recording id, and `_identify_recording` trusts that id first, so the next metadata refresh looks up the old song again.",
+   "fix": "When the title, version or artists changed, drop the stored recording id, ISRCs and AcoustID the source doesn't report (for example with `remove_external_ids`), and add a test with a source that gives no ids."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2583,
+   "explanation": "A track renamed through the `music/tracks/update` command now looks changed at its source, so the next sync puts the server's name back and replaces the stored metadata; before this PR the sync kept the edit. I couldn't confirm from this repository whether the frontend offers this edit for media server tracks.",
+   "fix": "If such edits should last, compare with the values the source last reported; otherwise say in the README that the source's tags win."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The Local files provider builds its albums with its own instance id, so looking the kept album up by `track.album.provider` in the shared helper finds the same album as the old lookup by `self.instance_id`.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5057
+  },
+  {
+   "fact": "Local files passes `clear_missing_number=True`, so a track number its file no longer gives is still cleared, and its check for several files on one track still runs before the shared helper.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3600
+  },
+  {
+   "fact": "`has_album` and `has_artists` still mean that a link to an existing album or artist row exists: the new queries inner join those tables and only left join the provider mappings, so the backfill checks in the track sync and the album track import behave as before.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2545
+  },
+  {
+   "fact": "Streaming services never reach the new overwrite, as the branch requires `not self.is_streaming_provider`.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2583
+  },
+  {
+   "fact": "An overwrite without artists keeps the stored track artists, so a listing that leaves them out can't clear them.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5037
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a retagged track can keep the MusicBrainz recording id and ISRCs of the old song. One minor point: a track name edited in Music Assistant is put back by the next sync.",
+ "request_id": "server-9735-issue-8309277959",
+ "seconds": 317.945941754,
+ "credits": 198.61906
+}
