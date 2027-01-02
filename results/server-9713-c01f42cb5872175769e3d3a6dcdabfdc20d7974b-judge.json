@@ -1,0 +1,128 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c01f42cb5872175769e3d3a6dcdabfdc20d7974b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The requested version's copy is added only to the queued in-memory track. _load_item then replaces that track with the stored library row before stream selection. The row lacks this copy, so the pin matches no candidate and another copy plays. No test runs such a track through _load_item.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 468
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The greedy match is real, but it needs a same-titled alternate at the library row's exact position, listed before the original that is linked by ID. Under the default all-tracks setting both entries still play. The original is only dropped with the advanced, non-default library-tracks setting.",
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 123
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor.",
+    "file": "tests/controllers/player_queues/test_media_resolver_origin.py",
+    "line": 764
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Each row in Source details of a track or album gets a 'Play this version' button, replacing the preview button.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; the description links music-assistant/frontend#3902."
+   },
+   {
+    "requirement": "That play uses exactly that version, on any player; for an album, every track that version has.",
+    "status": "partly-met",
+    "evidence": "Single tracks and linked album tracks keep their pin (music_assistant/controllers/streams/audio.py:5222). An album track whose library row is linked only to another version on the same service loses the requested copy at music_assistant/controllers/player_queues/queue_loader.py:468."
+   },
+   {
+    "requirement": "A track the version lacks plays as it does now.",
+    "status": "met",
+    "evidence": "tests/controllers/player_queues/test_media_resolver_origin.py, test_an_album_plays_from_the_version_asked_for: the missing track is unpinned and unmarked."
+   },
+   {
+    "requirement": "The rows show the channels next to the quality.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; the description links music-assistant/frontend#3902."
+   },
+   {
+    "requirement": "Every other play keeps the automatic choice.",
+    "status": "met",
+    "evidence": "pin_source defaults to False (music_assistant/controllers/player_queues/controller.py:998); covered by test_a_single_track_is_not_pinned and test_only_a_copy_the_play_request_asked_for_keeps_its_pin."
+   },
+   {
+    "requirement": "Server task: a play command takes the version to play and keeps the queue items on it.",
+    "status": "partly-met",
+    "evidence": "play_media takes pin_source (music_assistant/controllers/player_queues/controller.py:998), but the requested copy is lost for some album tracks at music_assistant/controllers/player_queues/queue_loader.py:468."
+   },
+   {
+    "requirement": "Frontend task: the play button per row, and channels in the quality label.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; the description links music-assistant/frontend#3902."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Use the chosen version's disc and track numbers for every track it has, and test the final playback order.",
+    "raised_by": [
+     "pullreview-6587842176",
+     "review-5120459449"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the library track's other copies in the queue as fallbacks without linking the two editions in the library, and add a test.",
+    "raised_by": [
+     "pullreview-6587972683",
+     "review-5120571805"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! Version selection works for single tracks and for album tracks already linked to the chosen version. Both earlier issues are fixed: the chosen album version now plays in its own track order, and the library's other copies remain available as fallbacks.\n\n**Requested changes**\n\n1. [CRITICAL] If the library links a track only to another edition on the same service, that track can still play from the wrong edition (see the comment on `media_resolver.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 1439,
+    "body": "[CRITICAL] The chosen edition's copy is added to the queued track here, but `queue_loader.py:468` replaces that track with the one stored in the library before playback. If the library knows only about another edition on the same service, Music Assistant plays a different copy even when the chosen one is available. Keep the chosen copy on the queue item when loading the library track, without saving it to the library, and add a test that loads the item through `_load_item` and checks which copy actually streams.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of backlog#606: play_media can play a requested version of a track or album. The play button and channel labels are in music-assistant/frontend#3902.",
+    "draft": null
+   }
+  },
+  "summary": "One critical issue: some album tracks lose the requested version when they load and play from another copy. Both earlier requested changes are fixed."
+ },
+ "request_id": "server-9713-issue-8298649291",
+ "seconds": 81.00800619999998,
+ "credits": 74.93002
+}
