@@ -1,5 +1,5 @@
 {
- "last_run_at": "2027-01-02T13:17:14.342004+00:00",
+ "last_run_at": "2027-01-02T14:17:10.938079+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -699,7 +699,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1348,7 +1348,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1384,7 +1384,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2293,7 +2293,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -2972,7 +2972,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3108,14 +3108,6 @@
    "title": "Ask before a sign-in returns to another address on the local network",
    "size": "L",
    "auto_approved_at": "2026-12-26T16:54:33Z",
-   "closed": true
-  },
-  "server#9432": {
-   "repo": "server",
-   "number": 9432,
-   "title": "Fix Plexamp draining the phone battery while it controls a Plex Connect player",
-   "size": "M",
-   "auto_approved_at": "2026-12-26T13:22:27Z",
    "closed": true
   },
   "client#407": {
@@ -3633,7 +3625,7 @@
    "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "spec 5/5"
+    "spec 4/4"
    ],
    "open_points": [],
    "hardware": {
@@ -3642,39 +3634,34 @@
    },
    "spec": [
     {
-     "requirement": "The in-progress row can also show the next book of a series.",
+     "requirement": "The in-progress row can also show the next book of a series: the first unfinished one after the book finished last.",
      "status": "met",
-     "evidence": "music_assistant/controllers/music/controller.py:1566; tests/controllers/music/test_next_in_collection_items.py:189 (test_in_progress_row_offers_next_in_collection)"
+     "evidence": "_NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py:371; covered by test_next_in_collection and test_next_in_collection_follows_the_book_finished_last in tests/controllers/music/test_next_in_collection_items.py"
     },
     {
-     "requirement": "The next book is the first unfinished one after the book finished last.",
+     "requirement": "The next book is only offered when no book of the series is in progress.",
      "status": "met",
-     "evidence": "tests/controllers/music/test_next_in_collection_items.py:67 (test_next_in_collection) and :109 (test_next_in_collection_follows_the_book_finished_last)"
-    },
-    {
-     "requirement": "A next book is only offered when no book of the series is in progress.",
-     "status": "met",
-     "evidence": "The HAVING clause of _NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py; the book_in_progress case at tests/controllers/music/test_next_in_collection_items.py:45"
+     "evidence": "The HAVING clause of _NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py; covered by the book_in_progress case of test_next_in_collection"
     },
     {
      "requirement": "Off by default.",
      "status": "met",
-     "evidence": "include_next_in_collection defaults to False on both commands; test_in_progress_row_offers_next_in_collection at tests/controllers/music/test_next_in_collection_items.py:189 checks the default row"
+     "evidence": "include_next_in_collection defaults to False in in_progress_items (music_assistant/controllers/music/controller.py:1495); covered by test_in_progress_row_offers_next_in_collection"
     },
     {
      "requirement": "Switched on per user.",
      "status": "not-applicable",
-     "evidence": "The server takes the option per request and advertises it on the row; storing the user's choice is outside this server PR, which links the companion music-assistant/frontend#3814."
+     "evidence": "This PR provides the per-request option and marks the row as supporting it; the description links the companion frontend PR music-assistant/frontend#3814 for the UI side."
     },
     {
      "requirement": "There is no separate row.",
      "status": "met",
-     "evidence": "music_assistant/providers/recommendations/__init__.py:121 extends the existing In progress row; no new row is added"
+     "evidence": "The option is added to the existing IN_PROGRESS row in music_assistant/providers/recommendations/__init__.py; test_in_progress_row_offers_next_in_collection checks that only this row supports it"
     }
    ],
    "posted": "https://github.com/music-assistant/server/pull/9494#pullrequestreview-6589481107",
-   "request_id": "server-9494-push-e1553dd99471",
-   "reviewed_at": "2027-01-02T10:18:02Z",
+   "request_id": "server-9494-refresh-e1553dd99471-2701021402",
+   "reviewed_at": "2027-01-02T14:06:17Z",
    "status": "needs maintainer attention",
    "attention_since": "2027-01-02T09:17:15Z",
    "support_issues": [],
@@ -3694,21 +3681,20 @@
    "title": "Show new podcast episodes sooner and tell clients about them",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "9699561b7bacf5fe1032f55b1dcd766918d87231",
+   "head_sha": "2249b95e9d967f93555e8821c47e3ef45d809091",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "9699561b7bacf5fe1032f55b1dcd766918d87231",
+   "reviewed_head_sha": "2249b95e9d967f93555e8821c47e3ef45d809091",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "tests/integration/test_no_change_resync.py is outside providers",
    "schema": {},
    "auto_approved_at": "2027-01-02T12:00:19Z",
    "badges": [
-    "maintainer approved",
     "spec 2/2"
    ],
    "open_points": [],
@@ -3720,17 +3706,17 @@
     {
      "requirement": "The server sends an event when a podcast in the library gets a new episode, so Home Assistant automations and notifications can react.",
      "status": "met",
-     "evidence": "music_assistant/providers/recommendations/__init__.py:510 signals when the row has other episodes; covered by test_event_only_when_a_latest_episode_changed and test_changed_podcast_is_read_right_away"
+     "evidence": "music_assistant/providers/recommendations/__init__.py:510 signals when the stored latest episodes change; covered by test_event_only_when_a_latest_episode_changed in tests/providers/recommendations/test_latest_episodes.py"
     },
     {
      "requirement": "The latest-episodes row sends the existing `recommendations_updated` provider event with `row: latest_episodes`.",
      "status": "met",
-     "evidence": "music_assistant/providers/recommendations/__init__.py:511; test_event_only_when_a_latest_episode_changed checks the literal event and row names"
+     "evidence": "music_assistant/providers/recommendations/__init__.py:512; the literal event and row names are checked in tests/providers/recommendations/test_latest_episodes.py:235"
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9495#pullrequestreview-6589897979",
-   "request_id": "server-9495-refresh-9699561b7bac-2701021206",
-   "reviewed_at": "2027-01-02T12:10:54Z",
+   "posted": "https://github.com/music-assistant/server/pull/9495#pullrequestreview-6590373300",
+   "request_id": "server-9495-push-2249b95e9d96",
+   "reviewed_at": "2027-01-02T13:52:18Z",
    "status": "needs maintainer attention",
    "attention_since": "2027-01-01T18:48:50Z",
    "support_issues": [],
@@ -4026,27 +4012,28 @@
    "head_sha": "78b65ea6a5a14f940488d4659a357eb99d83d1f9",
    "base": "stable",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "78b65ea6a5a14f940488d4659a357eb99d83d1f9",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
+   "badges": [],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2027-01-02T12:31:23Z",
+   "posted": "https://github.com/music-assistant/server/pull/9524#pullrequestreview-6590275524",
+   "request_id": "server-9524-push-78b65ea6a5a1",
+   "reviewed_at": "2027-01-02T13:34:02Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -5828,11 +5815,11 @@
    "title": "Glide word lyrics and blur distant lines",
    "author": "Schnurzel700",
    "draft": false,
-   "head_sha": "cf95bf265f5de8cedb50eb288829e6d1b8cd50cf",
+   "head_sha": "274b209d87befa96fd4a2648c53cbae21f3c0793",
    "base": "main",
    "size": "XL",
-   "reviewed_head_sha": "cf95bf265f5de8cedb50eb288829e6d1b8cd50cf",
-   "verdict": "not ready yet",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
@@ -5841,16 +5828,15 @@
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "not reviewed on this head"
+   ],
    "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/frontend/pull/3898#pullrequestreview-6586996861",
-   "request_id": "frontend-3898-push-cf95bf265f5d",
-   "reviewed_at": "2027-01-02T00:30:08Z",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -5865,7 +5851,7 @@
    "title": "Add lyrics backdrop, vocal lanes and appearance settings",
    "author": "Schnurzel700",
    "draft": true,
-   "head_sha": "99f3f2154a9db033840535a5f0ef7b94290bc6fa",
+   "head_sha": "5b24080df55088b9953633b6c2b485fd177e46ec",
    "base": "main",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -6131,8 +6117,8 @@
    "number": 9718,
    "title": "Show playlist folders in the library",
    "author": "fmunkes",
-   "draft": true,
-   "head_sha": "bb435dc2cef40bdfeb79dbfbbb030d1b0df08fd6",
+   "draft": false,
+   "head_sha": "d07b736e0ef9afae0763b5199bb30bd3123387d3",
    "base": "dev",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -6140,7 +6126,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -6154,8 +6140,8 @@
    "posted": null,
    "request_id": null,
    "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2027-01-02T13:54:14Z",
    "support_issues": [],
    "backlog": [
     706,
@@ -6170,8 +6156,8 @@
    "number": 9719,
    "title": "Place and play nested series where they belong",
    "author": "fmunkes",
-   "draft": true,
-   "head_sha": "7ef604e0cebd8bf3a5332ece84f38601c15f2d60",
+   "draft": false,
+   "head_sha": "ac9a30280afebeab0fa9389f9e81a54ba03ff6aa",
    "base": "playlist-folders",
    "size": "L",
    "reviewed_head_sha": null,
@@ -6193,8 +6179,8 @@
    "posted": null,
    "request_id": null,
    "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2027-01-02T13:54:32Z",
    "support_issues": [],
    "backlog": [
     709
@@ -6209,7 +6195,7 @@
    "title": "Add an option to nest Audiobookshelf series",
    "author": "fmunkes",
    "draft": true,
-   "head_sha": "3a5f21602e134f3a12fc73ac5fd38ec97644bcb4",
+   "head_sha": "81243241f0f3ff387df0eb88bb6ec50b238ed80e",
    "base": "nested-series",
    "size": "L",
    "reviewed_head_sha": null,
@@ -6244,61 +6230,22 @@
    "number": 3905,
    "title": "Browse playlist folders and nested series",
    "author": "fmunkes",
-   "draft": true,
+   "draft": false,
    "head_sha": "c9f4c7a6ecb8eb25303f8c015e051f84b4806f0b",
    "base": "main",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": true,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    708,
-    709
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "models#568": {
-   "repo": "models",
-   "number": 568,
-   "title": "Let a search return collections",
-   "author": "fmunkes",
-   "draft": false,
-   "head_sha": "807ee9cf5e89c791eadfad31659f31295495b99e",
-   "base": "main",
-   "size": "S",
-   "reviewed_head_sha": "807ee9cf5e89c791eadfad31659f31295495b99e",
+   "reviewed_head_sha": "c9f4c7a6ecb8eb25303f8c015e051f84b4806f0b",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "models PRs are approved only on their author's request",
+   "behind": true,
+   "approval_blocked": "PR must be open and not a draft; L and XL frontend PRs are never auto-approved",
    "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "spec 1/1"
+    "spec 6/6"
    ],
    "open_points": [],
    "hardware": {
@@ -6307,45 +6254,72 @@
    },
    "spec": [
     {
-     "requirement": "Show matching collections as their own group in the search results.",
+     "requirement": "backlog#708: The Playlists view collapses into folders.",
      "status": "met",
-     "evidence": "music_assistant_models/media_items/__init__.py:135 adds a separate collections list to SearchResults, tested by test_search_results_with_a_collection in tests/test_media_collection.py. This is the models part only; the description says the server and frontend PRs follow."
+     "evidence": "src/views/LibraryPlaylists.vue:24 offers the filter, and loadItems in the same file passes collapseCollections to the server."
     },
     {
-     "requirement": "Library only, like genres. Opening a result shows the collection.",
-     "status": "not-applicable",
-     "evidence": "Server and frontend work, which the description leaves to follow-up PRs."
+     "requirement": "backlog#708: The collection page works for playlists.",
+     "status": "met",
+     "evidence": "src/composables/useCollectionDetails.ts loads playlist collections; covered by 'loads the subfolders and playlists of a playlist folder' in tests/composables/useCollectionDetails.test.ts."
     },
     {
-     "requirement": "The server keeps the collection names in memory and refreshes them after a library sync.",
-     "status": "not-applicable",
-     "evidence": "Server work, which the description leaves to a follow-up PR."
+     "requirement": "backlog#708: Folders show their provider icon so two folders of the same name can be told apart.",
+     "status": "met",
+     "evidence": "src/components/ListviewItem.vue shows the icon at every width and src/components/discover/EditorialMediaCard.vue shows it on the cover; covered in tests/components/ListviewItem.test.ts and tests/components/discover/EditorialMediaCard.test.ts."
     },
     {
-     "requirement": "Audiobook series first, playlist folders once #706 is in.",
-     "status": "not-applicable",
-     "evidence": "Which collections a search returns is decided in the server follow-up. The new field accepts any MediaCollection."
+     "requirement": "backlog#709: Nested collections work for every media type with collections, audiobooks included, not only playlists.",
+     "status": "met",
+     "evidence": "src/composables/useCollectionDetails.ts has loaders for audiobooks and playlists, and src/helpers/collection.ts:10 flattens nested collections of any media type."
     },
     {
-     "requirement": "Also find series and folders inside a larger one.",
+     "requirement": "backlog#709: The listing query groups by the next path element, and counts, duration, played state and covers include the subfolders.",
      "status": "not-applicable",
-     "evidence": "The search itself is server work, which the description leaves to a follow-up PR."
+     "evidence": "Server work; the PR description links music-assistant/server#9718 as the related backend PR."
+    },
+    {
+     "requirement": "backlog#709: get_collection returns subfolders and items.",
+     "status": "not-applicable",
+     "evidence": "Server work. The frontend's return types in src/plugins/api/index.ts:1228 accept both."
+    },
+    {
+     "requirement": "backlog#709: Frontend: subfolders on the collection page.",
+     "status": "met",
+     "evidence": "src/views/CollectionDetails.vue lists the subfolders and items returned by useCollectionDetails; covered in tests/composables/useCollectionDetails.test.ts."
+    },
+    {
+     "requirement": "backlog#709: Frontend: breadcrumb.",
+     "status": "met",
+     "evidence": "src/components/collection/CollectionHero.vue:13; tests/components/collection/CollectionHero.test.ts covers playlist folders and nested audiobook series."
+    },
+    {
+     "requirement": "backlog#709: Check query plans and timings on a large library.",
+     "status": "not-applicable",
+     "evidence": "Server database work, outside this frontend PR."
     }
    ],
-   "posted": "https://github.com/music-assistant/models/pull/568#pullrequestreview-6590021492",
-   "request_id": "models-568-push-807ee9cf5e89",
-   "reviewed_at": "2027-01-02T12:35:27Z",
+   "posted": "https://github.com/music-assistant/frontend/pull/3905#pullrequestreview-6590254635",
+   "request_id": "frontend-3905-issue-8307788950",
+   "reviewed_at": "2027-01-02T13:28:36Z",
    "status": "needs maintainer attention",
-   "attention_since": "2027-01-02T12:35:27Z",
+   "attention_since": "2027-01-02T13:28:36Z",
    "support_issues": [],
    "backlog": [
-    771
+    708,
+    709
    ],
    "planned": [
     {
      "action": "board link",
-     "detail": "backlog#771",
-     "issue": 771,
+     "detail": "backlog#708",
+     "issue": 708,
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#709",
+     "issue": 709,
      "outcome": "dispatched"
     }
    ],
@@ -6354,7 +6328,8 @@
    ],
    "backport": false,
    "board_linked": [
-    771
+    708,
+    709
    ]
   },
   "server#9722": {
@@ -6369,12 +6344,20 @@
    "repo": "server",
    "number": 9723,
    "title": "Add Audible authors and narrators to the library",
+   "size": "L",
+   "auto_approved_at": "2027-01-02T13:12:15Z",
+   "closed": true
+  },
+  "server#9725": {
+   "repo": "server",
+   "number": 9725,
+   "title": "Add playlist folders and nested series to the test provider",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "3ef35adbfde57bf7ff073b8907f238568654a69d",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "3ef35adbfde57bf7ff073b8907f238568654a69d",
+   "head_sha": "eb492e491ea20c3d97a226070d9339844a5fb2f3",
+   "base": "nested-series",
+   "size": "M",
+   "reviewed_head_sha": "eb492e491ea20c3d97a226070d9339844a5fb2f3",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -6383,7 +6366,7 @@
    "behind": false,
    "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": "2027-01-02T13:12:15Z",
+   "auto_approved_at": null,
    "badges": [],
    "open_points": [],
    "hardware": {
@@ -6391,47 +6374,11 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9723#pullrequestreview-6590191368",
-   "request_id": "server-9723-push-3ef35adbfde5",
-   "reviewed_at": "2027-01-02T13:12:17Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2027-01-02T13:12:17Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "server#9725": {
-   "repo": "server",
-   "number": 9725,
-   "title": "Add playlist folders and nested series to the test provider",
-   "author": "fmunkes",
-   "draft": true,
-   "head_sha": "e3e07b4dd6cb95ba9946a18c9775c00745477f25",
-   "base": "nested-series",
-   "size": "M",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
    "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
+   "request_id": "server-9725-push-eb492e491ea2",
+   "reviewed_at": "2027-01-02T14:19:12Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2027-01-02T13:54:41Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -6484,13 +6431,13 @@
    "base": "main",
    "size": "L",
    "reviewed_head_sha": "196d76edf2ad3168dfe944596838165f2c312159",
-   "verdict": "almost ready",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "PR must be open and not a draft; L and XL frontend PRs are never auto-approved; my review of this commit raised a critical or a problem that no maintainer waived",
    "schema": null,
    "auto_approved_at": null,
    "badges": [],
@@ -6501,8 +6448,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/frontend/pull/3920#pullrequestreview-6590207033",
-   "request_id": "frontend-3920-issue-8307495250",
-   "reviewed_at": "2027-01-02T13:16:11Z",
+   "request_id": "frontend-3920-refresh-196d76edf2ad-2701021413",
+   "reviewed_at": "2027-01-02T14:17:47Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -6517,10 +6464,10 @@
    "title": "Show Audible bookmarks in Music Assistant",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "60e52114455c98c67792b4aa7fa2023324f9b6cd",
+   "head_sha": "27e7fad6a5855755d767084d4a1ca144a695fb61",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "60e52114455c98c67792b4aa7fa2023324f9b6cd",
+   "reviewed_head_sha": "27e7fad6a5855755d767084d4a1ca144a695fb61",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -6537,9 +6484,9 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9731#pullrequestreview-6590132411",
-   "request_id": "server-9731-refresh-60e52114455c-2701021308",
-   "reviewed_at": "2027-01-02T13:11:59Z",
+   "posted": null,
+   "request_id": "server-9731-push-27e7fad6a585",
+   "reviewed_at": "2027-01-02T14:18:27Z",
    "status": "needs maintainer attention",
    "attention_since": "2027-01-02T13:11:59Z",
    "support_issues": [],
@@ -6562,7 +6509,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": "music_assistant/controllers/music/listing_cache.py is outside providers",
    "schema": {},
@@ -6591,7 +6538,7 @@
    "title": "Show Apple Music playlist folders in the library",
    "author": "fmunkes",
    "draft": true,
-   "head_sha": "ba7c8894ae6666d82c483a9547260414c939a331",
+   "head_sha": "78ddd5d276df7c552117bb03526c93966e4b7053",
    "base": "playlist-folders",
    "size": "M",
    "reviewed_head_sha": null,
@@ -6615,6 +6562,43 @@
    "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#9734": {
+   "repo": "server",
+   "number": 9734,
+   "title": "Request Audible book details less often",
+   "author": "fmunkes",
+   "draft": false,
+   "head_sha": "e6b89d02a97d1d70b445e503268d8d8bcf8c3f26",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "e6b89d02a97d1d70b445e503268d8d8bcf8c3f26",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9734#pullrequestreview-6590274573",
+   "request_id": "server-9734-push-e6b89d02a97d",
+   "reviewed_at": "2027-01-02T13:39:47Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2027-01-02T13:39:47Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
