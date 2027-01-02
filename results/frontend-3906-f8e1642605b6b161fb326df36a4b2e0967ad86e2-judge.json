@@ -6,79 +6,74 @@
   "decisions": [],
   "spec": [
    {
-    "requirement": "backlog#236: Every page and shared component uses the new components.",
-    "status": "met",
-    "evidence": "A search of repo/src finds no Vuetify import, component tag, v- class or --v- variable. The plugin registration is gone too (src/plugins/index.ts:16)."
-   },
-   {
-    "requirement": "backlog#236: All icons come from one set.",
-    "status": "not-applicable",
-    "evidence": "The PR keeps @mdi/font for plugin icons. The maintainer's comment on backlog#236 leaves replacing those names to #788."
-   },
-   {
-    "requirement": "backlog#236: Look and interaction stay the same, unless an issue names a redesign.",
-    "status": "met",
-    "evidence": "The base styles are the app's own (src/styles/global.css:17). The background tokens match the removed theme's values (src/styles/style.css:87 and :132). The one intended change is the guest page theme fix."
-   },
-   {
-    "requirement": "backlog#236: The work goes in small PRs, each with before and after screenshots.",
-    "status": "met",
-    "evidence": "The PR description has before and after screenshots of the guest page and of the profile page in light and dark."
-   },
-   {
-    "requirement": "backlog#374: Base reset.",
-    "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item, so not part of this PR. The app's own reset is in src/styles/global.css:17."
-   },
-   {
-    "requirement": "backlog#374: Replace or switch off Vuetify's own classes.",
-    "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item, so not part of this PR."
-   },
-   {
-    "requirement": "backlog#374: Icon fonts: load @mdi/font only when a plugin icon needs it.",
-    "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item. The on-demand load is unchanged (src/composables/useMdiFont.ts:13, src/components/MenuItemIcon.vue:24)."
-   },
-   {
     "requirement": "backlog#374: Delete src/plugins/vuetify.ts, src/plugins/vuetify.scss and src/styles/settings.scss.",
     "status": "met",
-    "evidence": "All three files are deleted in pr.diff, and nothing in repo/src refers to them."
+    "evidence": "The diff deletes all three files, and nothing in src refers to them any more."
    },
    {
-    "requirement": "backlog#374: Remove .use(vuetify) and the Vuetify parts of useThemePreference.ts, and set the status bar colour from our own tokens.",
+    "requirement": "backlog#374: Remove .use(vuetify) from src/plugins/index.ts.",
     "status": "met",
-    "evidence": "src/plugins/index.ts:16 and src/composables/useThemePreference.ts:44. Covered by the status bar tests in tests/composables/useThemePreference.test.ts."
+    "evidence": "src/plugins/index.ts:16"
    },
    {
-    "requirement": "backlog#374: Remove vuetify and vite-plugin-vuetify from package.json, and keep sass while Player.vue uses it.",
+    "requirement": "backlog#374: Remove the Vuetify parts of useThemePreference.ts and set the status bar colour from our own tokens.",
     "status": "met",
-    "evidence": "Both packages are gone from package.json and pnpm-lock.yaml. sass stays at package.json:84 for src/layouts/default/PlayerOSD/Player.vue:216."
+    "evidence": "src/composables/useThemePreference.ts:38 reads --background from the stylesheet; covered by the status bar tests in tests/composables/useThemePreference.test.ts."
+   },
+   {
+    "requirement": "backlog#374: Remove vuetify and vite-plugin-vuetify from package.json, and keep sass while Player.vue still uses lang=\"scss\".",
+    "status": "met",
+    "evidence": "Both packages are gone from package.json and the lockfile; sass stays at package.json:84 for src/layouts/default/PlayerOSD/Player.vue:216."
    },
    {
     "requirement": "backlog#374: In vite.config.ts, remove the Vuetify plugin, transformAssetUrls, optimizeDeps.include and the vuetify/mdi chunks.",
     "status": "met",
-    "evidence": "vite.config.ts:17 uses a plain vue() plugin. The optimizeDeps block is gone, and the chunk rules from vite.config.ts:86 name neither vuetify nor mdi."
+    "evidence": "vite.config.ts:17 uses plain vue(); a search of the file finds no vuetify, mdi, optimizeDeps or transformAssetUrls."
    },
    {
     "requirement": "backlog#374: Remove the Vuetify entries from vitest.config.ts and src/vite-env.d.ts.",
     "status": "met",
-    "evidence": "vitest.config.ts:36 inlines only @sendspin/sendspin-js, and src/vite-env.d.ts:1 has no Vuetify reference."
+    "evidence": "The diff removes the vitest.config.ts entries, and a search for vuetify finds nothing in either file."
    },
    {
     "requirement": "backlog#374: Update the test files that create, mock or query Vuetify.",
     "status": "met",
-    "evidence": "A search of repo/tests for vuetify finds nothing. The theme tests now check the real page class and isDark (tests/composables/useThemePreference.test.ts)."
+    "evidence": "A search for vuetify in tests finds nothing; the diff updates the remaining tests and deletes tests/styles/vuetifyThemeTokens.test.ts."
    },
    {
-    "requirement": "backlog#374: The search for vuetify in src, tests, package.json, vite.config.ts and vitest.config.ts returns nothing.",
+    "requirement": "backlog#374: The grep for vuetify in src, tests, package.json, vite.config.ts and vitest.config.ts returns nothing.",
     "status": "met",
-    "evidence": "A case-insensitive search of repo/ finds only one mention, in .github/instructions/music-assistant-frontend-standards.instructions.md:11, which is outside the listed paths."
+    "evidence": "A case-insensitive search of repo/ only finds a mention in .github/instructions/music-assistant-frontend-standards.instructions.md:11, outside the listed paths."
    },
    {
     "requirement": "backlog#374: vue-tsc, pnpm lint:check, pnpm test:run and pnpm build pass.",
     "status": "met",
-    "evidence": "The author ticks lint, tests and build as passing in the PR description, and the build script runs vue-tsc first (package.json:8). Not run as part of this review."
+    "evidence": "The PR description says lint, tests and build pass. It doesn't name vue-tsc separately, and none of these were run for this review."
+   },
+   {
+    "requirement": "backlog#374: Base reset, Vuetify's own classes and icon fonts.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in the backlog item; the base styles are in src/styles/global.css:17 and the icon font loads on demand in src/composables/useMdiFont.ts:13."
+   },
+   {
+    "requirement": "backlog#236: Every page and shared component uses the new components.",
+    "status": "met",
+    "evidence": "A search of src finds no Vuetify component tags, common v- component classes or --v-theme variables."
+   },
+   {
+    "requirement": "backlog#236: All icons come from one set.",
+    "status": "not-applicable",
+    "evidence": "This PR only removes Vuetify. Plugins keep their mdi names for now, and replacing them is backlog#788."
+   },
+   {
+    "requirement": "backlog#236: Look and interaction stay the same, unless an issue names a redesign.",
+    "status": "met",
+    "evidence": "The light and dark backgrounds at src/styles/style.css:87 and :132 match the removed theme's values, and the base styles are already our own in src/styles/global.css:17. The guest page theme change is a described bug fix."
+   },
+   {
+    "requirement": "backlog#236: Small PRs, each with before and after screenshots.",
+    "status": "met",
+    "evidence": "The PR description has before and after screenshots of the guest page and of the profile page in light and dark."
    }
   ],
   "human_points": [],
@@ -88,7 +83,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good and covers the last open item in [backlog#374](https://github.com/music-assistant/backlog/issues/374). No changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good and wraps up the last open item in [backlog#374](https://github.com/music-assistant/backlog/issues/374). No changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,13 +93,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the last open part of backlog#374, removing Vuetify with its build and test settings, which is the final cleanup step of backlog#236. Plugin mdi icons stay for #788.",
+    "covers": "Covers the last open item of backlog#374, removing Vuetify with its build plugin, settings and test mocks, as part of backlog#236. Plugin mdi icons stay for backlog#788.",
     "draft": null
    }
   },
-  "summary": "No findings to decide and no changes requested. The Vuetify removal meets the remaining requirements of backlog#374."
+  "summary": "No findings to check and no changes requested. The remaining Vuetify removal in backlog#374 is met."
  },
- "request_id": "frontend-3906-issue-8305608882",
- "seconds": 51.40059988600004,
- "credits": 50.83648
+ "request_id": "frontend-3906-push-f8e1642605b6",
+ "seconds": 42.782654386000004,
+ "credits": 43.46148
 }
