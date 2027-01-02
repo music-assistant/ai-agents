@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ba7c8894ae6666d82c483a9547260414c939a331",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/apple_music/library.py",
+   "line": 349,
+   "explanation": "The `try` wraps the whole folder walk, so one folder that Apple keeps failing on also drops every folder still in `pending`. Their playlists get `collections=None`, so on a first sync they show outside their folders and later moves are missed for as long as that folder fails, although the description says only the unreadable folder's playlists are affected. Catch the error per folder and continue with the rest, stopping early only for a rate limit or login failure.",
+   "principle": "Never collapse failures into a silent default: a failure on one item should stay limited to that item and not discard the results of unrelated ones.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-9733-issue-8307786398",
+ "seconds": 76.69194924199999,
+ "credits": 78.98226
+}
