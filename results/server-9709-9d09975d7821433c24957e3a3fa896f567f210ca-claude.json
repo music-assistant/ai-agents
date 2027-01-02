@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9d09975d7821433c24957e3a3fa896f567f210ca",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1097,
+   "explanation": "If a user makes two picks without an enqueue option while a track loads, both wait in the default-option lookup; when the first pick's lookup finishes first, this line drops every other play action, including the newer pick. The newer pick then ends silently at `_check_start_dropped` and the older one plays, although BUSY-22 says the last of two picks plays.",
+   "fix": "Only let a pick drop play actions that arrived before it (`play_actions` keeps insertion order), and add a test where the older of two picks without an option finishes its lookup first."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3850,
+   "explanation": "If a user picks another track on a paused player shortly before the pause timeout, the player still reports paused while the track loads, so the pause watch calls `stop()`, which now silently ends that load. The timeout only holds off for players that are starting up (`_has_waiting_start`), not for a start that still loads.",
+   "fix": "Also restart the count in `_watch_pause` while the queue has a `loading_start` or is transitioning."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "play_index now drops a load unless continues_playback() is set; the queue tracker's own moves to the next item run inside without_member_power_on(), so they still wait for a track the user picked.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1271
+  },
+  {
+   "fact": "The restarts after the end of a stream also call play_index inside without_member_power_on(), so they do not take the place of a user's pick.",
+   "file": "music_assistant/controllers/player_queues/stream_end.py",
+   "line": 348
+  },
+  {
+   "fact": "A nested play_index, such as the one from resume or _start_queue, does not drop commands that wait behind it, because _drop_waiting_starts returns early when the task already holds the player's lock.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3352
+  },
+  {
+   "fact": "A next only drops a load after find_index finds an item to go to from the loading item, so a next at the end of the queue leaves the load alone.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3095
+  },
+  {
+   "fact": "StartDropped from the lookup of a play request does not reach callers of play_media, which suppresses it around the whole play action.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1070
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an older pick can silently cancel a newer one when both are still looking up their default enqueue option. One minor point: the pause timeout can end a track that is still loading.",
+ "request_id": "server-9709-issue-8297090904",
+ "seconds": 280.99535051099997,
+ "credits": 161.05892
+}
