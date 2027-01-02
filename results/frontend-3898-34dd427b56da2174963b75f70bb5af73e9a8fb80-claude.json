@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "34dd427b56da2174963b75f70bb5af73e9a8fb80",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 293,
+   "explanation": "The front is stretched by the edge width across the whole line, but each word stays unlit until its own start, so later words pop in partly filled. With \"Hello world\" (1-2 s and 3-4 s), \"world\" jumps from unlit to a gradient reaching 50% of its width at 3 s, and a one-letter word at the end of a long line lights up fully at once.",
+   "fix": "Move the soft edge within each word's own span, so it enters at 0% at the word's start and leaves at 100% at its end. Add a test for the reveal right at a later word's start."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 252,
+   "explanation": "Synced lyrics are centered, but this rule pushes every Hebrew or Arabic line to the right edge, including plain LRC lines without word timings. In songs that mix languages, lines switch between centered and right-aligned.",
+   "fix": "Drop `text-align: right` here so lyrics stay centered, and right-align only right-to-left transcript lines."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 134,
+   "explanation": "The first word's span starts at the line's start, even when the word is sung later. If a line starts at 8 s and its first word runs from 10 to 10.5 s, the word starts filling 2 s early and also grows and glows as if it were held for 2.5 s.",
+   "fix": "Start the first word's span at its own start time, and update the `karaokeSpans` test that expects the lead-in."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 100,
+   "explanation": "Characters such as \u266a, curly quotes and \u2026 are not treated as neutral, so a Hebrew line starting with one counts as left-to-right here while `dir=\"auto\"` still lays it out right-to-left. The highlight then sweeps the wrong way.",
+   "fix": "Skip every character that is not a letter (`\\p{L}`) when looking for the first strong character."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 148,
+   "explanation": "`findActiveWord` and its helper `isWordActiveAt` are no longer used by the app, because the viewer was their only caller. Only their own tests still use them.",
+   "fix": "Remove both functions and the `findActiveWord` tests."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 104,
+   "explanation": "Nothing passes the `contextLines` prop, so it is always 3 and only makes the far and hidden line rules harder to follow.",
+   "fix": "Replace the prop with a named constant."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/LyricsViewer.test.ts",
+   "line": 367,
+   "explanation": "The tests only check that the blur can be turned off. Nothing checks that it is on by default for songs or that podcast transcripts stay sharp, so either could break unnoticed.",
+   "fix": "Add a test that the blur class is present for a track by default and absent for a podcast episode."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The line component keeps `lyrics-line` on its root and `break-note` on the notes, so the font size overrides in the fullscreen player and the party dashboard still match.",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 2
+  },
+  {
+   "fact": "With the default of 3 context lines, the far and hidden rules select the same rows as before: one line behind and two ahead stay visible.",
+   "file": "src/components/lyrics/LyricsLine.vue",
+   "line": 109
+  },
+  {
+   "fact": "The viewer's props are unchanged, so the fullscreen player and both party dashboard layouts need no changes.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 99
+  },
+  {
+   "fact": "Word sweep data is only built in word mode, so players without a precise clock keep the line-by-line highlight.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 404
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: later words pop in partly lit instead of filling smoothly, and right-to-left lyrics are no longer centered. There are also five minor points on first-word timing, direction detection, unused code and test coverage.",
+ "request_id": "frontend-3898-push-34dd427b56da",
+ "seconds": 164.455276016,
+ "credits": 106.57872
+}
