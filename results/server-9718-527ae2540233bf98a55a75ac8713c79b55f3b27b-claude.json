@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "527ae2540233bf98a55a75ac8713c79b55f3b27b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4799,
+   "explanation": "A top level folder that only holds subfolders has no item with own_search_title set, so its search name falls back to the lowercased title without spaces. Searches are normalized with create_safe_string, so a folder such as \"Rock & Pop\" or \"\u00c9t\u00e9\" is listed but can't be found by its own name; its sort name uses the same fallback.",
+   "fix": "Give these folders a search and sort name normalized like the query, for example by registering create_safe_string as an SQL function or storing normalized parent titles. Add a test with punctuation in a folder that holds only subfolders."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3803,
+   "explanation": "Folders of hidden accounts are filtered only for the user who reads the item. When an admin or another member updates a shared playlist, MEDIA_ITEM_UPDATED carries the folders that user may see, and handle_event in websocket_client.py forwards them to every client that may see the playlist, including users who may not see that account.",
+   "fix": "Filter metadata.collections by the client's hidden sources before forwarding a media item event."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1129,
+   "explanation": "All playlists of a folder are resolved one after another within the single 60 second play request deadline. A large folder of long, uncached playlists could run out of time, and then the whole request fails and nothing plays; how often this happens can't be settled by reading.",
+   "fix": "Start with the playlists that resolved in time, or load the later ones after playback has started."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_collection can now return nested collections. The author and narrator playback path flattens them before it reads the books.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 732
+  },
+  {
+   "fact": "Continuing to the next audiobook only looks at the direct books of a collection, so nested collections don't break it.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 769
+  },
+  {
+   "fact": "Collapsed listings still hold flat items per collection, so callers that loop over item.items, such as the artist audiobooks listing, keep working.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2545
+  },
+  {
+   "fact": "An entry without a provider_instance keeps its old id format, so the ids of existing series stay valid.",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 44
+  },
+  {
+   "fact": "An update with None as collections keeps the stored ones, so playlist providers that report no folders don't clear them.",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 96
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: folders that hold only subfolders can't be found by name when the title has punctuation or accents. Two minor points; API_SCHEMA_VERSION is 154 here, but schema.json doesn't list its number on the base branch, so check that it is still higher than dev's when the conflicts are resolved.",
+ "request_id": "server-9718-issue-8306799394",
+ "seconds": 258.28177598900004,
+ "credits": 171.90586
+}
