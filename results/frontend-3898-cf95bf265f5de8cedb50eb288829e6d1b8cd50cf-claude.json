@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cf95bf265f5de8cedb50eb288829e6d1b8cd50cf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 278,
+   "explanation": "Stretching the front and centring a 2.4-character edge on it pushes the fill into the next word during a rest. For \"Hello \" (1-2s) and \"world\" (3-4s), \"world\" already has a gradient from 2% to 50% of its width at 2s and keeps it until 3s, so it looks partly sung a second early.",
+   "fix": "Clamp the edge at the word boundary while the front rests there, and assert in the test that the next word stays unlit during the rest."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 479,
+   "explanation": "A last word with no end time, and no line end, gets the next lyric line's start as its end. If that line comes after a 10-second instrumental, the word fills, swells and glows over the whole gap, where it used to light up at once.",
+   "fix": "Cap an inferred end at a short duration, for example one based on the song's median pace."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 910,
+   "explanation": "`inline-grid` makes each word an atomic inline box, which bidi layout treats as neutral. With no `dir` on the line, Hebrew and Arabic words are laid out left to right, so the word order is reversed on every word-timed line; the fixed 90deg gradient also sweeps those words backwards.",
+   "fix": "Set `dir=\"auto\"` on each lyric line and use a 270deg gradient for right-to-left words."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 545,
+   "explanation": "The template now reads reveal and motion values that change on every animation frame, so Vue re-renders and diffs every line and word of the song at about 60 fps. The old code compared word indices to avoid exactly this, and slow Cast or Android TV dashboards are likely to stutter.",
+   "fix": "Move the active line's words into a child component that alone reads the clock-driven values. That also helps with this file's size, now 975 lines against the 300 to 400 line guideline."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 894,
+   "explanation": "The blur also applies to podcast transcripts, which this component treats as prose to read. With the default setting, the sentences just before and after the active one are blurred, which makes reading ahead harder.",
+   "fix": "Only add `synced-container--blur` when `isTranscript` is false."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 148,
+   "explanation": "`findActiveWord` and its helper `isWordActiveAt` are no longer used by the app; only the tests in `wordLyrics.test.ts` still call `findActiveWord`.",
+   "fix": "Remove both functions and their tests."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 845,
+   "explanation": "The description says this setting blurs and dims distant lines, but turning it off only removes the blur. The dimming comes from the line opacity rules, which always apply.",
+   "fix": "Describe only the blur."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The viewer's props are unchanged, so the fullscreen player needs no change; it does pick up the new sweep and blur by default, including for podcast transcripts.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 239
+  },
+  {
+   "fact": "Both party dashboard viewers use the same unchanged props and also get the sweep and blur by default.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 164
+  },
+  {
+   "fact": "Without a precise player clock, `wordMode` is false and no karaoke lines are built, so the line-level fallback is kept.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 539
+  },
+  {
+   "fact": "`getPreference` returns a computed value from the store, so leaving the two new settings out of the reload after saving is safe.",
+   "file": "src/composables/userPreferences.ts",
+   "line": 215
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems: the fill runs into the next word during rests, last words without an end time stretch over instrumental gaps, right-to-left lyrics lose their word order, and the whole lyric sheet re-renders every frame. There are also three minor points.",
+ "request_id": "frontend-3898-push-cf95bf265f5d",
+ "seconds": 156.42479854700002,
+ "credits": 87.16448
+}
