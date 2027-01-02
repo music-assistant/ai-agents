@@ -1,0 +1,200 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5907a8824474bba1c2e356163a396693cb05e7b4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Still open from the earlier review. The scan waits in reserve() and takes each link as soon as it opens, without looking at playback_active(), while a playing track only gets a link that is idle at that moment. On a server that cannot analyze itself, a streaming-service track is then declined, and the scan only reads local files.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1982
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only a worker link that reports a new provider schedules a worker scan. If the server has not loaded that provider when the scan starts, the provider list is empty and the run ends. Nothing schedules another scan when the provider loads later, which fits first-time setup on a small server: Smart Fades and Sonic Analysis only load there once a worker is paired.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1873
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised and waived by the maintainer: a worker that connects during a scan gets its own run right after it, and a handover in the middle of a scan is not worth the extra complexity.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1917
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop does wait on one candidate at a time, but this only costs time when several workers run different providers. A worker loads every analysis provider its machine can run, so that setup is unusual, and the waiting tracks are still analyzed once a link opens.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1982
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A track is on one worker by design, so with separate workers for each provider the second analysis is left out of this run. No failure is stored, so the track is a candidate again in the next scan. It needs an unusual setup and only delays the result.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 2039
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The wait ends when a link opens after a playing track or when the worker is gone. The loop then checks the deadline and the waiting nightly scan before it starts a track, so the delay is normally limited to the track in progress.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1983
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new task passes only a hardcoded English name, although run_background_task() accepts a translation_key and translation_owner. The existing nightly scan task does the same.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1847
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private scan helpers have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor point.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1946
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The link is only released in the finally block after the whole track is processed. A long track that only Loudness accepts therefore keeps an unused link reserved while the server decodes it.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 2046
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Small server with a strong worker: time to a result, memory and CPU of the server",
+    "status": "met",
+    "evidence": "The PR description gives measurements on a server with 2 cores and 2 GB and a desktop computer as worker: scan speed, time to a playback result, and server CPU and memory."
+   },
+   {
+    "requirement": "The library scan runs at the speed of the worker and starts when a worker connects",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio_analysis.py:1833 and :1961; tests test_worker_that_connects_starts_one_scan and test_scan_works_on_a_track_for_every_link in tests/controllers/streams/test_analysis_worker_scan.py. A provider that loads on the server after the worker connected is a separate gap."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A worker that connects during a scan can miss out on library analysis until the next night.",
+    "raised_by": [
+     "review-5119943560",
+     "pullreview-6587234965"
+    ],
+    "settled_by": [
+     "review-5119984501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add the measurements on a small server with a powerful worker, or say they are deferred.",
+    "raised_by": [
+     "review-5119943565",
+     "pullreview-6587234965"
+    ],
+    "settled_by": [
+     "review-5119984397",
+     "review-5119994078"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A worker provider that takes more than 30 seconds to load can miss the scan.",
+    "raised_by": [
+     "review-5119943569",
+     "pullreview-6587234965"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A worker that joins a scan waits until the server finishes its own tracks.",
+    "raised_by": [
+     "review-5119943571",
+     "pullreview-6587234965"
+    ],
+    "settled_by": [
+     "review-5119984501",
+     "review-5119994130"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The background scan can leave no worker connection free to analyze the track that is playing.",
+    "raised_by": [
+     "review-5119943575",
+     "pullreview-6587234965"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The worker scan covers both backlog items. There's one new issue with first-time setup, and the earlier request to give playback priority is still open.\n\n**Requested changes**\n\n1. [PROBLEM] During first-time setup, the library can miss a scan if the server finishes loading an analysis provider after the worker is ready (see the comment on `audio_analysis.py`).\n\n**Still open from the last review:** The background scan still takes each worker connection as soon as it becomes free, leaving little chance for a track that starts playing to get one. Please give playback priority (`audio_analysis.py:1982`).\n\n**Now fixed:** A worker that connects during a scan gets its own scan immediately afterwards, a provider that finishes loading on the worker later triggers another scan, and the PR description includes the performance measurements. We've dropped the request to hand tracks over to a worker mid-scan as agreed.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1873,
+    "body": "[PROBLEM] If the worker is ready before the server finishes loading the same provider, this scan skips that provider and nothing starts another scan when the server is ready. On a small server, Smart Fades and Sonic Analysis only load after pairing a worker, so the first library scan can end up waiting until the next nightly scan or reconnect. Also schedule a worker scan when the server finishes loading a provider that a connected worker runs.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Measurements on a small server with a strong worker, and a library scan that runs at the speed of the worker and starts when a worker connects.",
+    "draft": null
+   }
+  },
+  "summary": "Both backlog items are met. One new problem needs a fix: no scan starts when a provider loads on the server after the worker connected. The earlier request to give playback priority over the scan is still open."
+ },
+ "request_id": "server-9704-issue-8295982015",
+ "seconds": 116.88206942400001,
+ "credits": 90.12174
+}
