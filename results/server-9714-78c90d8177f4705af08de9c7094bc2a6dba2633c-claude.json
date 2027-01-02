@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78c90d8177f4705af08de9c7094bc2a6dba2633c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed index files start empty, so no track has a known analysis id. The next rebuild therefore marks every stored analysis as changed and reads it again, without a new audio analysis.",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1681
+  },
+  {
+   "fact": "The seed embedding read back from the index only goes into search() on the same index. Taking the directions out a second time leaves it the same apart from rounding, so seed and candidates stay comparable.",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1741
+  },
+  {
+   "fact": "Text queries reach the index only through ClapIndex.search(), which takes the directions out itself, so no caller needs to change. The callers only rank or return the distances and compare them with no fixed threshold.",
+   "file": "music_assistant/providers/sonic_similarity/clap_index.py",
+   "line": 256
+  },
+  {
+   "fact": "The moved loudness step makes a scaled copy and never writes into the window it is given. Sonic Analysis calls it with the same arguments, so stored embeddings and attributes do not change.",
+   "file": "music_assistant/providers/sonic_analysis/provider.py",
+   "line": 707
+  },
+  {
+   "fact": "The package manifest grafts the whole music_assistant folder and include-package-data is on, so the new .npy file ships in the wheel without an extra entry.",
+   "file": "MANIFEST.in",
+   "line": 4
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sonic_similarity/format_directions.npy",
+   "why": "A binary data file whose numbers can't be read as text. The tests check its width and that its rows are orthonormal."
+  }
+ ],
+ "summary": "No findings. The format directions are taken out of both stored embeddings and queries, and old index files are replaced from the stored analyses.",
+ "request_id": "server-9714-issue-8299318130",
+ "seconds": 65.120171605,
+ "credits": 80.34128
+}
