@@ -1,0 +1,130 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bfd6f967016a21c8a05767096a7f67ac6bbad390",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_album_dir also matches the parent folder, so Album/Stereo and Album/5.1, or a stereo and a 5.1 disc, share one album mapping. That mapping takes the format of whichever file built the album, or of a later changed file, because _refresh_changed_albums overwrites it. The label can therefore be wrong or flip. The new tests only cover separate album folders.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 5084
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The podcast episode stream details still build the same AudioFormat inline, and cue.py keeps its own copy without codec_type. The values used for playback are the same today, so this is only a small cleanup.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 5312
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The team's review guidelines ask for one-line docstrings without parameter lists on private methods, and these parameter lines only repeat the names.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 4122
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The album uses the same helper as tracks, audiobooks, podcast episodes and sound effects, and test_spatial_format.py already checks that those carry the Atmos format. An album assertion would be a nice addition, but the risk is small.",
+    "file": "tests/providers/filesystem_local/test_spatial_format.py",
+    "line": 78
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
+    "status": "met",
+    "evidence": "The PR changes no player or stream code; it only adds the audio format to the album mapping at music_assistant/providers/filesystem_local/__init__.py:5084."
+   },
+   {
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "not-applicable",
+    "evidence": "This follow-up only covers the format shown on albums from local files."
+   },
+   {
+    "requirement": "It works for your own files, media servers, URLs and live sources. Streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "Surround playback is outside this follow-up, which only stores the format of local albums."
+   },
+   {
+    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
+    "status": "not-applicable",
+    "evidence": "Outside this follow-up; no playback code is changed."
+   },
+   {
+    "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
+    "status": "not-applicable",
+    "evidence": "Outside this follow-up; no playback code is changed."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "Outside this follow-up; no Sendspin code is changed."
+   },
+   {
+    "requirement": "A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround.",
+    "status": "not-applicable",
+    "evidence": "Outside this follow-up; no Sonos code is changed."
+   },
+   {
+    "requirement": "A track you have in stereo and in surround plays the copy that fits the player.",
+    "status": "not-applicable",
+    "evidence": "Outside this follow-up; the choice of track copy is not changed."
+   },
+   {
+    "requirement": "A Dolby Atmos file shows the Dolby Atmos logo.",
+    "status": "met",
+    "evidence": "The server side for local albums: the album mapping now gets spatial_format through the shared helper at music_assistant/providers/filesystem_local/__init__.py:4135. tests/providers/filesystem_local/test_spatial_format.py:78 covers that helper for the other item types."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This works well when the stereo and 5.1 versions have separate album folders. There's one case left to handle when an album contains more than one format.\n\n**Requested changes**\n\n1. [PROBLEM] An album with mixed formats can show the wrong format label or switch labels after a rescan (see the comment on `music_assistant/providers/filesystem_local/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 5084,
+    "body": "[PROBLEM] Music Assistant treats `Album/Stereo` and `Album/5.1` as one album, just as it does two discs in different formats. The whole album gets its label from whichever file Music Assistant reads to create it, so editing a single track can switch the label from stereo to 5.1 or back. Use a consistent rule to choose the format across all the album's files, or leave it unset when the formats differ.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Albums from local files now carry the audio format of their files, so 5.1, hi-res and Dolby Atmos can show on the album and not only on its tracks.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: an album that mixes formats in its subfolders or discs gets the format of whichever file it was parsed from. The part of the backlog item this PR covers is met."
+ },
+ "request_id": "server-9728-issue-8305604138",
+ "seconds": 54.78233558100001,
+ "credits": 52.88142
+}
