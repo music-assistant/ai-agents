@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "621a72e3e56c1033bbc7c030bc11a922059c0802",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/instances.cpp",
+   "line": 22,
+   "explanation": "`pulse_format` now passes a saved non-Opus channel count through unchanged, and `render()` never checks it against the sink's current layout. If a player saved with `flac:48000:24:8` has its card switched to a stereo profile, the card-based device key can still match, so it relaunches with an 8-channel pin the output cannot advertise and loops in Backoff; the old clamp to 2 avoided this. Check or clamp the saved format against the live sink's catalog at launch.",
+   "principle": "The project README documents that pinning a format the output cannot advertise is a refusal to start rather than a fallback, so a saved pin must match what the current output offers.",
+   "citation_url": "https://github.com/music-assistant/local-audio-addon/blob/main/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/instances.cpp",
+   "line": 163,
+   "explanation": "`channel_map` and `signal_threshold` are only read from `players.yaml` and `line-ins.yaml`. The create and update handlers in `advanced.cpp` reject both keys with a 400, and neither the UI nor the docs mention them, so users can only set them by hand-editing the manager's stored files.",
+   "principle": "MUST drive all configuration through the UI/config controller; never require users to hand-edit stored settings files.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2928#discussion_r2683016235"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/tests/http.cpp",
+   "line": 420,
+   "explanation": "The supervisor now sends `watch` first, but `FakeControl` only special-cases `status-kv` and records `watch\\n` in `commands`. The \"Player controls use v1.0.1 commands\" test compares that list exactly, so it fails intermittently whenever the 100 ms status timer fires before the test finishes; handle `watch` in the fake.",
+   "principle": "Tests must be deterministic and must not depend on ordering or timing that makes them fail only sometimes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1485#issuecomment-2218106483"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 302,
+   "explanation": "The move from polling to a `watch` subscription, with its own retry, fallback and cancellation logic, is independent of the surround format and line-in threshold changes in this PR. Split the status streaming into its own PR so each change can be reviewed and reverted separately.",
+   "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "local-audio-addon-84-push-621a72e3e56c",
+ "seconds": 130.67846277999996,
+ "credits": 99.1405
+}
