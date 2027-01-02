@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8be4d24de9a5e1912844aa78d7ced9ceb9f68499",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1609,
+   "explanation": "Resume starts its item through the public play_index, which drops every earlier start that still waits. If Kitchen is synced to an idle Den with play_media_overrides_group off, and the user picks a track on Kitchen without an option, pressing Play on Den during the slow default lookup (which runs before the lock) marks that pick as given way, so the old track plays and the pick is lost without an error.",
+   "fix": "Have resume call self._play_index (as seek does) or _handle_play_index, so it doesn't drop earlier picks, and add a test that presses Play while a pick on a group member is still being looked up."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "play_index only drops a loading start when continues_playback() is false. The automatic advances in playback_tracker.py and stream_end.py run inside without_member_power_on, so they still wait for what the user picked.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1648
+  },
+  {
+   "fact": "The pause watch, the end of a fake pause and the external power-off stop all check _has_waiting_start, which now counts loading and waiting starts, so these server stops don't cancel a track the user just picked.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 956
+  },
+  {
+   "fact": "A transfer holds the player locks without being a play action itself, so its nested stop and play_index calls don't drop commands that arrived after it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3377
+  },
+  {
+   "fact": "StartDropped can't reach callers of play_media, because the whole request runs inside suppress(StartDropped). Provider callers see a normal return when their request gives way.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1054
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: pressing Play or Resume can silently drop an earlier pick that is still being looked up. The two points from the last review, about the pause timeout and adding by default during a Next, are fixed and have tests.",
+ "request_id": "server-9709-issue-8299639328",
+ "seconds": 210.693687109,
+ "credits": 183.8332
+}
