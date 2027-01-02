@@ -6,24 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The shared beforeEach doesn't clear the mocks, so a stop call from an earlier case can satisfy the later assertions. The impact is small: each case must first find the button labelled stop_playback, the queue cases also check that play/pause was not sent, and every case uses the same click handler.",
-    "file": "tests/components/PlayerCard.test.ts",
-    "line": 884
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The repository's CLAUDE.md says composable tests live under `tests/`, and only helper tests are colocated. Some older composable tests also sit in `src/composables/`, but this file is new and the written rule is clear.",
+    "file": "src/composables/useLoadingShown.test.ts",
+    "line": 1
    },
    {
     "ids": [
-     "B1"
+     "B2",
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The repository instructions do place composable tests under tests/, but many composable tests already sit beside their source, including usePlayActionInProgress.test.ts. Vitest runs the file in either place, so this is only about tidiness.",
-    "file": "src/composables/useLoadingShown.test.ts",
-    "line": 1
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The `beforeEach` doesn't clear the mocks, and neither the vitest config nor the setup files do. All three stop cases expect `playerCommandStop` with \"player\", so the first case's call already satisfies the later two. The grouped case would still pass if Stop went to the leader.",
+    "file": "tests/components/PlayerCard.test.ts",
+    "line": 273
    }
   ],
   "spec": [],
@@ -49,7 +49,7 @@
     "status": "addressed"
    },
    {
-    "point": "The player card should show Stop while loading even if the active source can't pause, with a test.",
+    "point": "The player card should show Stop while loading even when the active source can't pause, with a test.",
     "raised_by": [
      "review-5120482474"
     ],
@@ -65,8 +65,21 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. You can stop a loading track from the main play button, the player cards or the space bar, and tracks that start quickly look just as before.\n\nA maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @marcelveldt! Stopping a track while it loads works as expected with the main button, player cards and space bar. The only changes we need are to the tests.\n\n**Requested changes**\n\n1. [PROBLEM] Two player card tests can pass even if pressing Stop sends the wrong command or targets the wrong player (see the comment on `PlayerCard.test.ts`).\n2. [PROBLEM] The new loading indicator test is in the wrong folder for a composable test (see the comment on `useLoadingShown.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/components/PlayerCard.test.ts",
+    "line": 273,
+    "body": "[PROBLEM] All three tests expect Stop to reach the same player, and the first test\u2019s command is still on record when the others run. That means the tests for a grouped player and a source that can\u2019t pause can pass even if clicking Stop sends a different command or stops the group leader instead. Clear the recorded commands before each test so only its own click counts.",
+    "suggestion": "  beforeEach(() => {\n    vi.clearAllMocks();"
+   },
+   {
+    "file": "src/composables/useLoadingShown.test.ts",
+    "line": 1,
+    "body": "[PROBLEM] This test sits alongside the composable, but our [project standard](https://github.com/music-assistant/frontend/blob/main/CLAUDE.md) puts composable tests under `tests/`. Please move it to `tests/composables/useLoadingShown.test.ts`.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -79,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes; the only findings are two minor points about tests. The three earlier requests are fixed in the current code."
+  "summary": "Stopping a track while it loads works as described, and the earlier requested changes are fixed. Two test problems remain: mocks that aren't cleared between player card tests, and a composable test in the wrong folder."
  },
- "request_id": "frontend-3901-push-b9c65f4962ea",
- "seconds": 48.08163086300004,
- "credits": 49.73374
+ "request_id": "frontend-3901-issue-8306213539",
+ "seconds": 66.273726624,
+ "credits": 55.15178
 }
