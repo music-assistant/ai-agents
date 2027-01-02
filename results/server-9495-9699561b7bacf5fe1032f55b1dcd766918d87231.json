@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9699561b7bacf5fe1032f55b1dcd766918d87231",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 446,
+   "explanation": "The task controller ignores run_task requests while the refresh is already running. If a podcast sync finishes after that refresh has read the affected podcast, its new episode can go unnoticed until the next scheduled refresh because sync suppresses individual media-item events. Queue a follow-up refresh in this case."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 137,
+   "explanation": "Unsubscribing does not cancel pending debounced podcast refreshes. An unloaded provider can still fetch episodes, emit events and overwrite the replacement instance's cache; cancel its pending timers and refresh tasks during unload."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 475,
+   "explanation": "Building the previous-episode lookup by scanning the entire cached row for every podcast makes a full refresh quadratic instead of linear. Build the lookup once per full refresh and pass the relevant entries to the helper."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 433,
+   "explanation": "The inline comment restates what asyncio.sleep(0) does. Remove it or explain why an explicit yield is necessary even when the provider lookup does not suspend."
+  }
+ ],
+ "request_id": "server-9495-push-9699561b7bac",
+ "seconds": 25.74827841000001,
+ "credits": 37.92116
+}
