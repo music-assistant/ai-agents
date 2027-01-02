@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The test uses no async fixtures, the autouse fixtures in tests/conftest.py are all synchronous, and the stub streams object starts no tasks. The only other task on the test's loop is therefore the mix's own pump. Cancelling every task is also the point of the test: it reproduces what a stopping loop does.",
+    "reason": "The test uses only synchronous fixtures and has its own event loop, so the only other task there is the mix's pump. Cancelling every task is also the point of the test: it copies what a stopping loop does. No unrelated task is shown that could be hit.",
     "file": "tests/controllers/streams/smart_fades/test_teardown_integration.py",
     "line": 217
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The crossfade mixer can now stop even when nothing is reading the audio anymore, and the new tests cover both closing the mix and shutting down the server.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The fix addresses the hang at its source, and the new tests cover both closing a mix and shutting down the server while a crossfade finishes.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: the mixer fix is sound and covered by tests. It has only been run on virtual players so far, not on a real speaker."
+  "summary": "The fix for the crossfade mix that hangs when stopped is sound and tested, with no changes requested. The lab run used virtual players, so a test on a real speaker is still unconfirmed."
  },
- "request_id": "server-9727-push-5486d7228f1c",
- "seconds": 34.71899219199999,
- "credits": 34.87254
+ "request_id": "server-9727-issue-8305786158",
+ "seconds": 26.627632955999957,
+ "credits": 29.1858
 }
