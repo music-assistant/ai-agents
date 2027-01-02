@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b0d8d5563751a495863debd5c7cbd7325a62299b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 128,
+   "explanation": "When Jellyfin supplies `AlbumArtist` but omits `AlbumArtists`, the new loop silently does nothing and skips both the `ArtistItems` and unknown-artist fallbacks, leaving the album without artists. Guard the branch on a nonempty `AlbumArtists` list instead."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/jellyfin/fixtures/albums/missing_provider_ids.json",
+   "line": 24,
+   "explanation": "This fixture includes `AlbumArtists` and omits `AlbumArtist`, so it never exercises the changed album-artist branch. Add a case with `AlbumArtist` present and `AlbumArtists` absent to verify the artist fallback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 99,
+   "explanation": "The same `jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` expression is repeated four times. Assign the normalized mapping to a local `provider_ids` variable once per parser and reuse it for the MusicBrainz lookups."
+  }
+ ],
+ "request_id": "server-9708-push-b0d8d5563751",
+ "seconds": 20.044042432000026,
+ "credits": 47.2378
+}
