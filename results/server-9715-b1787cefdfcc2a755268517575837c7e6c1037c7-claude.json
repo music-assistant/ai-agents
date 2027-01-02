@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1787cefdfcc2a755268517575837c7e6c1037c7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1015,
+   "explanation": "`get_stream_details` still probes and streams the raw `item_id`. Playlists saved earlier keep the padded URL in their M3U `#EXTPROV` line, and the migration only trims the two stored lists, so playing such an entry still requests the URL with spaces and can fail as in the linked issue.",
+   "fix": "Add `item_id = item_id.strip()` at the start of `get_stream_details`, so the probe and the stream path both use the clean URL."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `parse_item` outside the builtin provider returns the parsed item as is and does not compare its id with the requested one, so trimming the URL is safe there.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1692
+  },
+  {
+   "fact": "The stored name and image are looked up by exact `item_id`. The migration trims the stored ids the same way as `parse_item`, so both still match.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1584
+  },
+  {
+   "fact": "A library radio that still has the padded id is matched by its name when the trimmed one is synced, so the existing row is updated instead of duplicated.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 849
+  },
+  {
+   "fact": "After a sync with deletions enabled, mappings the provider no longer lists are removed while the newly listed one is kept, which cleans up the padded mapping.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2116
+  }
+ ],
+ "unread": [],
+ "summary": "The migration and the new tests cover both points raised earlier. One minor point remains: playback of older playlist entries still uses the untrimmed URL.",
+ "request_id": "server-9715-push-b1787cefdfcc",
+ "seconds": 133.75758844099994,
+ "credits": 122.84686
+}
