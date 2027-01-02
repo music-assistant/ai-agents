@@ -1,0 +1,139 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9d09975d7821433c24957e3a3fa896f567f210ca",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "A pause while the managed pool fills marks the start as dropped and pauses the player. _play_index then opens a new session, gets StartDropped and only ends that session when the queue is IDLE. With the queue PAUSED, session_id stays set and transitioning is cleared, so has_lost_paused_stream() is False and the next play unpauses the old track. The same happens to a pick that waits behind the lookup of an add. No test covers this.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4025
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_drop_waiting_starts marks every other play action as dropped, whatever its age. When the older of two picks without an option finishes its default lookup first, it marks the newer one, which then ends at _check_start_dropped. This contradicts BUSY-22. The existing test only covers a newer play_index, which has no such lookup.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1097
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The described window, while the first load releases its lock, is very short. The condition also fails in a longer one: while a track is being started on the player, loading_start is None, so a later play_media does not drop a pick that already waits. That pick loads and plays first. The last pick still plays in the end, so this is not critical.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1089
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The lookups before the scope are local cache and database reads, and only apply to audiobooks and episodes, so the window is too short to matter in normal use. A stop, pause or play_index in that window is still recorded in play_actions and honoured when the scope starts.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3990
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test advances LOAD_TIME + 1 before it asserts play.done(), and never checks that the interrupting command finished. It would still pass if the lookup ran its full 20 seconds, although BUSY-24 names it as proof that the command acts at once.",
+    "file": "tests/scenarios/test_loading_start.py",
+    "line": 289
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_watch_pause only restarts its count for starts that wait for a power on. A track picked just before the pause timeout can still be loading while the player reports paused, and the stop then drops it. This needs a pick right at the end of the timeout.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3850
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Pressing Next with no next track cancels the track that loads or the play request that is looked up.",
+    "raised_by": [
+     "pullreview-6587439817",
+     "review-5120120471"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A play request without an enqueue option can start music after a Stop or Pause during its default-option lookup.",
+    "raised_by": [
+     "pullreview-6587439817",
+     "review-5120120475"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! Both earlier requests are fixed and covered by tests: Next leaves the loading track alone when there's no next track, and Stop or Pause cancels a play request even while Music Assistant looks up the default queue option. There are still cases where pausing or picking tracks in quick succession can leave the wrong track playing.\n\n**Requested changes**\n\n1. [CRITICAL] Pressing Play after a pause can bring back the old track instead of starting the one the user picked (see the comment on `controller.py` at line 4025).\n2. [PROBLEM] An earlier pick can cancel a later one while Music Assistant looks up the default queue options (see the comment on `controller.py` at line 1097).\n3. [PROBLEM] If the player is already starting a track, it can play both subsequent picks instead of just the last one (see the comment on `controller.py` at line 1089).\n4. [PROBLEM] The playlist lookup test would pass even if commands had to wait the full 20 seconds (see the comment on `test_loading_start.py` at line 289).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4025,
+    "body": "[CRITICAL] Pausing while Music Assistant fetches tracks for a dynamic playlist or station cancels the new start but leaves its playback session open because the queue is paused rather than idle. Pressing Play then resumes the old track instead of starting the one the user picked. End the cancelled session for a paused queue too, and add a test for this sequence.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1097,
+    "body": "[PROBLEM] If the user picks two tracks while another loads and leaves the queue option at its default for both, the first pick cancels the second if its lookup finishes first. Only cancel requests that arrived before the current one, and add a test where the first lookup finishes first.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1089,
+    "body": "[PROBLEM] A new pick only replaces waiting picks while a track is loading. Once the player has started to play that track but hasn't finished starting it, two more picks both wait, so the user hears the first pick before the last one. Have the latest pick replace earlier ones that are still waiting for their turn, and add a test for this case.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/scenarios/test_loading_start.py",
+    "line": 289,
+    "body": "[PROBLEM] The test advances the clock past the entire 20-second playlist lookup before checking the result, so it wouldn't catch a Stop, Pause or new pick that had to wait for the lookup. For requests with an explicit queue option, check that both the original play request and the command that interrupted it have finished before advancing the clock.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical bug, where play after a pause can resume the old track, and three problems around successive picks and a test that misses delays. Both earlier requested changes are fixed."
+ },
+ "request_id": "server-9709-issue-8297090904",
+ "seconds": 180.22267567999995,
+ "credits": 116.73142
+}
