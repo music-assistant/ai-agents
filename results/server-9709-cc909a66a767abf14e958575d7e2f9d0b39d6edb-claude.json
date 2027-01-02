@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cc909a66a767abf14e958575d7e2f9d0b39d6edb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3093,
+   "explanation": "A next that the server sends by itself also drops what the user picked, as `_step` never checks `continues_playback()` the way `play_index` does. On MusicCast, if a track ends while a pick is still loading, `_advance_queue_after_idle` calls `next()` 3 seconds later (the queue still shows the old item), so the pick is cancelled and another track plays.",
+   "fix": "In `_step`, leave a loading start alone when `self.mass.players.continues_playback()` is true, and don't step on from the user's pick once it has loaded. Add a test with a server-sent next while a pick loads."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`play_index` now drops a loading start unless the server continues playback by itself. The end-of-queue and end-of-item callers in the playback tracker run inside `without_member_power_on`, so they still wait for a user's pick.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1271
+  },
+  {
+   "fact": "The flow stream resume and the move past an ended item also call `play_index` inside `without_member_power_on`, so they don't drop a user's pick.",
+   "file": "music_assistant/controllers/player_queues/stream_end.py",
+   "line": 348
+  },
+  {
+   "fact": "A command that already holds the player's lock outside a play action, such as a queue transfer that stops and starts the target, drops none of the commands that arrived after it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3374
+  },
+  {
+   "fact": "The pause timeout counts again while a start loads or waits for its turn, because `_has_waiting_start` now includes play actions that start playback and have not given way.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 970
+  },
+  {
+   "fact": "Plugins play a live source through `play_media` without an option, which now looks up a default option first. An existing scenario test covers that call on a group's queue with the real lookup.",
+   "file": "tests/scenarios/test_group_power_on.py",
+   "line": 1403
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a next that the server sends by itself can cancel a track the user just picked. Both points from the last review are fixed: the pause timeout waits for a loading track, and adding by default no longer cancels a pending next or previous.",
+ "request_id": "server-9709-issue-8299787161",
+ "seconds": 388.328105695,
+ "credits": 261.67358
+}
