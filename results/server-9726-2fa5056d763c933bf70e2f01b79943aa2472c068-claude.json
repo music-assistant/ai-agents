@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2fa5056d763c933bf70e2f01b79943aa2472c068",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oauth.py",
+   "line": 30,
+   "explanation": "This docstring, and the one in `providers/hass/setup_flow.py`, still call `session.callback_url` the flow's local callback URL. Over Remote Access it is now a page on app.music-assistant.io, so a provider author could wrongly use it for a page the server serves itself.",
+   "fix": "Call it the session's callback URL in both places, without \"local\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Flows started without a websocket client, or over Ingress, get no server_url and fall back to the Internal URL, as before.",
+   "file": "music_assistant/models/setup_flow.py",
+   "line": 211
+  },
+  {
+   "fact": "An External URL is only used when the client is on Remote Access or its request host matches that URL, so sign-ins started at home still return to the Internal URL.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 379
+  },
+  {
+   "fact": "Spotify, Yoto, Google Drive and OneDrive pass callback_url through this helper, which base64url-encodes it into state and keeps the registered redirect URI fixed, so the new query string is safe on the server side.",
+   "file": "music_assistant/helpers/oauth.py",
+   "line": 32
+  },
+  {
+   "fact": "Last.fm puts callback_url unencoded in its cb parameter. The Remote Access URL has a single query parameter and no ampersand, so it is not split.",
+   "file": "music_assistant/providers/lastfm_scrobble/setup_flow.py",
+   "line": 85
+  },
+  {
+   "fact": "Alexa resumes its flow through the Internal URL and callback_path, so it does not depend on callback_url being an address of this server.",
+   "file": "music_assistant/providers/alexa/setup_flow.py",
+   "line": 132
+  },
+  {
+   "fact": "The helper was only renamed to get_calling_client; its callers in auth.py use the new name and no reference to the old one is left in the repository's Python files.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1227
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found in the server code; one minor point about docstrings that still describe the callback URL as local. The companion page and callback page changes are not part of these files and were not checked.",
+ "request_id": "server-9726-issue-8305464311",
+ "seconds": 86.036275134,
+ "credits": 90.02134
+}
