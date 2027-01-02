@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "96c6134e4942feaa1eea5e62a42c76064664bca9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 547,
+   "explanation": "This loop has no `if not response.results: break`, while every other paged listing in this provider stops on an empty page (lines 649, 860, 1014, 1711, 1728). If the client keeps yielding empty pages after the last one, the sync with \"Nest series\" on never ends and holds `library_item_lock`; the client library isn't in the files, so this couldn't be settled by reading.",
+   "fix": "Add `if not response.results: break` before `series.extend(...)`, and let `_pages` in test_nested_series.py end with an empty page."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`series_ancestors` is an optional argument of `parse_audiobook`, so a caller that leaves it out still gets plain series without parents or an account.",
+   "file": "music_assistant/providers/audiobookshelf/parsers.py",
+   "line": 279
+  },
+  {
+   "fact": "Libraries cached before this change still load, because the new `series_ancestors` field defaults to an empty dict.",
+   "file": "music_assistant/providers/audiobookshelf/helpers.py",
+   "line": 43
+  },
+  {
+   "fact": "`_get_series_collections` is now keyed by item id instead of name. Both users, `_browse_series` and the series shelves, look up with `_get_series_item_id`, which builds the id with the same helper as the library listing.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 2275
+  },
+  {
+   "fact": "Switching the option leaves no stale nested entries after the next sync, because an update always replaces the stored collection entries of its own account.",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 103
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the new series listing in the sync doesn't stop on an empty page like the provider's other listings do. The nesting logic, the item ids and the merging of stored collections look consistent.",
+ "request_id": "server-9720-issue-8306802846",
+ "seconds": 126.700987685,
+ "credits": 108.1555
+}
