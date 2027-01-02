@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c06997df7f609cd60d698c58266142634c459a5d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 175,
+   "explanation": "This PR adds `INSUFFICIENT_PERMISSIONS_ERROR_CODE = 22` both here and in `EditSmartPlaylistDialog.vue`, while `useSignInPolicy.ts` already defines the same constant. Export it once from a shared module (e.g. next to `ApiCommandError` in `src/plugins/api/errors.ts`) so the three copies of this server error code cannot drift.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing in each place.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 173,
+   "explanation": "The `showDialog` watcher was already long, and now also holds the permission-error fallback, source URI parsing, the playlist lookups and repeated stale-request checks. Move the loading into named functions or a composable (e.g. `loadRules()` and `loadSourcePlaylistDynamics()`) so the watcher only triggers them.",
+   "principle": "Prefer computed properties for derived state and keep watchers thin: move big watcher bodies into named functions.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/960#discussion_r2034692210"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 275,
+   "explanation": "The comment \"drops the spinner of a folder still loading\" described `isSearching.value = false`, which this PR moved above the `if`. It now sits on the assignment that lists the music sources, which does not touch the spinner; move the comment along with the reset.",
+   "principle": "Comment only complex blocks and describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "frontend-3369-push-c06997df7f60",
+ "seconds": 122.46296453999997,
+ "credits": 109.33672
+}
