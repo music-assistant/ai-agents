@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dda04f30dac359c69e919388c1857d6814e9a4d9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/opensubsonic/parsers.py",
+   "line": 570,
+   "explanation": "Queues saved before the upgrade are restored with episodes that still have provider `opensubsonic` (state.py:361), and nothing updates them. Finishing one stores its progress under the domain again, so it doesn't show as played, and autoplay stops after it because its URI no longer matches the fresh listing (media_resolver.py:606), which also affects single-account setups.",
+   "fix": "When restoring a queue, set the provider and URI of OpenSubsonic episodes and their podcast to the instance in their provider mapping."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2358,
+   "explanation": "The docstring of this private helper spans several lines, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep the first sentence as the docstring and move the note about shared podcasts to a short comment at the query."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The played state of listed episodes is looked up by provider instance id, so storing new progress under the instance makes the two match.",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 709
+  },
+  {
+   "fact": "The playlog cleanup compares the progress row's provider with the mapping's provider_instance, so progress stored under the instance is now kept for library podcasts.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 136
+  },
+  {
+   "fact": "The Subsonic scrobbler accepts any provider id starting with `opensubsonic` and then needs the exact instance, so episodes with an instance id still resolve.",
+   "file": "music_assistant/providers/subsonic_scrobble/__init__.py",
+   "line": 151
+  },
+  {
+   "fact": "The new migration step runs for versions up to 79 and the merged DB_SCHEMA_VERSION is 80, so it runs on databases at the base version.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1488
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: episodes in queues saved before the upgrade keep the old provider id, which breaks their played state and autoplay. There is also one minor docstring point.",
+ "request_id": "server-9716-issue-8303073759",
+ "seconds": 98.25049338,
+ "credits": 113.39312
+}
