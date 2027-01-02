@@ -1,0 +1,292 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d361057748c23d43299907eeda5b1f45bd44b080",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The base wrote the original line to stderr and redacted only the stored copy; now the line is redacted first. Both READMEs tell users to read the token or 6-digit code from the log, smoke_test.sh asserts such lines, and the players API and web UI offer no replacement.",
+    "file": "manager/src/process_supervisor.cpp",
+    "line": 91
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "render() erases the configured pairing-token-endpoint and always adds one on 172.30.32.1 for an unpaired player, so local_pairing: false and a custom port are lost on promotion. The startup script's check that the address exists is skipped too. It is a problem rather than critical because the address is only reachable on the internal network.",
+    "file": "manager/src/instances.cpp",
+    "line": 244
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When load() throws, active_ stays true, items_ stays empty and busy_ is released. A following POST /api/players saves only the new player over players.yaml.",
+    "file": "manager/src/advanced.cpp",
+    "line": 66
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A YAML error returns false without a log line, so the manager runs in Basic Mode. promote() then writes a players.yaml holding only the Basic player over the existing one. The port settings can only be changed by editing this file, so a typo is plausible.",
+    "file": "manager/src/atomic_yaml.cpp",
+    "line": 15
+   },
+   {
+    "ids": [
+     "A5",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "socket() returns <id>.sock for every instance, so the promoted player listens on basic.sock. The app README documents control.sock as the path for other programs.",
+    "file": "manager/src/instances.cpp",
+    "line": 194
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "failure() takes no arguments and every caller drops the exception, so all failures log the same text without an instance or cause.",
+    "file": "manager/src/advanced.cpp",
+    "line": 52
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The flag is cleared before the command is sent, and the detached coroutine discards any ControlError, so a failed resume is neither logged nor retried.",
+    "file": "manager/src/advanced.cpp",
+    "line": 180
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "find_sink() matches a hardware key, which stays the same when a profile change replaces a card's only sink. missing() is then false and the running player keeps the old sink name it was launched with.",
+    "file": "manager/src/advanced.cpp",
+    "line": 136
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Only sink add and remove events skip the debounce, so a source that disappears and returns within 1.5 seconds is never seen as missing and its process isn't restarted. It needs a brief disconnect, so it is not critical.",
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 394
+   },
+   {
+    "ids": [
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "reset() only moves or removes the advanced folder. Deleting a single instance removes its state directory, but a reset with archive=false leaves those identities and pairing records under the state folder with nothing pointing at them.",
+    "file": "manager/src/instances.cpp",
+    "line": 185
+   },
+   {
+    "ids": [
+     "A8",
+     "B7",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "buffer_seconds is only loaded and written back; render() never uses it. It is an undocumented setting with no effect, so this is minor.",
+    "file": "manager/src/instances.cpp",
+    "line": 87
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The reset path never unloads custom sink modules, and sink changes return 409 in Basic Mode, so loaded sinks stay until the audio server restarts.",
+    "file": "manager/src/advanced.cpp",
+    "line": 272
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The changelog has no entry for promotion, advanced players or line-ins, and doesn't mention that profile changes now need Advanced Mode.",
+    "file": "local_audio/CHANGELOG.md",
+    "line": 15
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The behaviour is real, but the base has no endpoint or documented step that creates the config.yaml marker. Only someone who made the file by hand is affected, and a reset returns an ingress install to Basic Mode.",
+    "file": "manager/src/main.cpp",
+    "line": 35
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The image always passes --basic-state-dir as the read-only constant /data/state, which equals paths.state() with the default data folder. No supported install uses another value.",
+    "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+    "line": 16
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The flag does survive turning off auto_resume or a stop, but only when the user acts in the short window between the device returning and the server reconnecting.",
+    "file": "manager/src/advanced.cpp",
+    "line": 178
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The -20 in the supervision test is made-up status text for the parser. It doesn't show that the player accepts a negative delay command, and nothing else in the repository does.",
+    "file": "manager/tests/supervision.cpp",
+    "line": 42
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Nothing registers on_trigger, so the events are dropped, but no user-facing feature depends on them yet and the user's own hooks still run.",
+    "file": "manager/src/advanced.cpp",
+    "line": 78
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Sending the same device without a format does clear the saved format, but the web UI is unchanged and no client in the repository sends such an update.",
+    "file": "manager/src/advanced.cpp",
+    "line": 339
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! We need a few changes before merge, especially to keep pairing working, protect saved players when switching modes and make device recovery reliable.\n\n**Requested changes**\n\n1. [CRITICAL] Users can no longer find the pairing token or six-digit code in the app or container log (see the comment on `process_supervisor.cpp`).\n2. [PROBLEM] Switching to Advanced Mode ignores the user's local pairing settings (see the comment on `instances.cpp`).\n3. [PROBLEM] Adding a player after the saved players fail to load can erase them all (see the comment on `advanced.cpp`).\n4. [PROBLEM] A typo in `config.yaml` can silently switch the app to Basic Mode and put saved players at risk when switching back (see the comment on `atomic_yaml.cpp`).\n5. [PROBLEM] Switching to Advanced Mode breaks other programs that control the Basic player (see the comment on `instances.cpp`).\n6. [PROBLEM] Changing a sound card's profile can leave a player using an output that no longer exists (see the comment on `advanced.cpp`).\n7. [PROBLEM] A line-in may not recover after a brief disconnect (see the comment on `audio_pulse.cpp`).\n8. [PROBLEM] The log doesn't say which player or line-in failed or why (see the comment on `advanced.cpp`).\n9. [PROBLEM] If playback fails to resume automatically, the manager neither logs the failure nor tries again (see the comment on `advanced.cpp`).\n10. [PROBLEM] Resetting without an archive leaves behind the identities and pairing records of added players and line-ins (see the comment on `instances.cpp`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "manager/src/process_supervisor.cpp",
+    "line": 91,
+    "body": "[CRITICAL] Both READMEs tell users to copy the pairing token or six-digit code from the log, but the app now hides them before they reach that log. Write the original line to stderr and redact only the copy kept in the log store.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/instances.cpp",
+    "line": 244,
+    "body": "[PROBLEM] After switching to Advanced Mode, an unpaired player makes its token available on `172.30.32.1` even if the user disabled local pairing, and it loses any custom port. Carry over the Basic Mode setting and port, and only enable local pairing if the user enabled it and the host has that address.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/advanced.cpp",
+    "line": 66,
+    "body": "[PROBLEM] If the saved players fail to load, Advanced Mode stays active with an empty list. Adding a player then replaces `players.yaml` with just that player. Block changes until the saved list loads successfully.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/atomic_yaml.cpp",
+    "line": 15,
+    "body": "[PROBLEM] A typo in `config.yaml` sends the app into Basic Mode without logging an error. Switching back to Advanced Mode then overwrites the existing `players.yaml`. Log the configuration error and block the switch if it would overwrite existing player or line-in files.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/instances.cpp",
+    "line": 194,
+    "body": "[PROBLEM] Switching to Advanced Mode moves the Basic player's control socket from the documented `control.sock` to `basic.sock`, so programs such as voice assistants can no longer reach it. Keep the Basic player's configured socket path when moving it to Advanced Mode.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/advanced.cpp",
+    "line": 136,
+    "body": "[PROBLEM] Changing a sound card's profile can replace its audio output without changing how the manager identifies the card. The player then keeps using the old output name even though that output is gone. Remember the output name used when the player started and restart it when that name changes.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 394,
+    "body": "[PROBLEM] If a line-in disconnects and returns within 1.5 seconds, the manager misses the disconnect and never restarts the line-in. Handle input connections and disconnections immediately, just as you do for outputs.",
+    "suggestion": "                if (((event & PA_SUBSCRIPTION_EVENT_FACILITY_MASK) == PA_SUBSCRIPTION_EVENT_SINK ||\n                     (event & PA_SUBSCRIPTION_EVENT_FACILITY_MASK) == PA_SUBSCRIPTION_EVENT_SOURCE) &&"
+   },
+   {
+    "file": "manager/src/advanced.cpp",
+    "line": 52,
+    "body": "[PROBLEM] A port already in use, a typo in the settings and a player that won't start all produce the same log message. Include the affected player or line-in ID and the underlying error in the log so users can tell what needs fixing.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/advanced.cpp",
+    "line": 180,
+    "body": "[PROBLEM] When a device reconnects, the manager marks playback as resumed before it sends the play command. If that command fails, playback stays stopped without a log entry or another attempt. Log any error when the command finishes and keep the resume request pending until it succeeds.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/instances.cpp",
+    "line": 185,
+    "body": "[PROBLEM] Resetting without an archive removes the Advanced Mode settings but leaves the added players' and line-ins' identities and pairing records in the state folder. Remove their state directories too, just as when deleting them individually, but keep the Basic player's identity.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Home Assistant OS host with a USB sound card and line-in",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical regression hides the pairing token and code from the log, and nine problems affect promotion, recovery, stored data and error reporting. A test on real audio hardware is still needed."
+ },
+ "request_id": "local-audio-addon-82-push-d361057748c2",
+ "seconds": 207.19427281199995,
+ "credits": 122.63288
+}
