@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d60322048aa912d8417473371c52b0cbb18ffeb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 901,
+   "explanation": "A radio or track already stored with trailing whitespace now resolves to the stripped ID, but its stored entry keeps the raw one. `_apply_stored_details` then finds no match, so the user's name and image are lost on the next sync; `library_remove` can't match it either, so a deleted item comes back on a later sync, and re-adding the clean URL leaves the old entry behind.",
+   "fix": "Add an idempotent migration that strips `item_id` in `stored_radios` and `stored_tracks` and merges duplicates, before the first library sync. Cover it with a test for a stored URL with trailing whitespace."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/builtin/test_parse_item_media_type.py",
+   "line": 67,
+   "explanation": "The new test only covers `parse_item`. If the `strip()` in `add_radio` or `add_track` were dropped, the raw URL would be stored again and no test would fail.",
+   "fix": "Add a test that calls `add_radio` and `add_track` with a padded URL and checks the `item_id` written to the config."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only direct caller of `parse_item` outside the builtin provider returns the resulting item as is, so it gets the stripped ID and doesn't compare it with the raw one.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1692
+  }
+ ],
+ "unread": [],
+ "summary": "Newly added URLs are cleaned correctly, but entries already stored with trailing whitespace lose their name and image and can't be removed for good. One problem and one minor point.",
+ "request_id": "server-9715-push-2d60322048aa",
+ "seconds": 54.01855475100001,
+ "credits": 66.03776
+}
