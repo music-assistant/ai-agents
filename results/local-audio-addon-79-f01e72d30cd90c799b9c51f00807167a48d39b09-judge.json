@@ -6,106 +6,44 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B4",
+     "A4",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "restore() runs only while boot_mute_pending_ is true, and the first available snapshot clears it. Reconnect and device-change events call apply_saved_settings() again but never reload missing sinks. Already raised on this commit.",
+    "reason": "Already decided on this head. Restoration runs only while boot_mute_pending_ is true, which is cleared on the first available snapshot, so reconnects and later device changes never reload missing sinks.",
     "file": "manager/src/audio_api.cpp",
     "line": 92
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "A1",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The server never passes another path, so the importer reads /etc/pulse/default.pa in its own container, and config.yaml doesn't map the host's file there. Without --ingress-only, scan and import return 403. Already raised on this commit.",
+    "reason": "Already decided on this head. The default path is inside the container, config.yaml maps only the app's config folder besides `audio: true`, and no caller passes another path, so the importer can't see the host's file.",
     "file": "manager/src/audio_api.h",
     "line": 27
    },
    {
     "ids": [
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "With one output of the card left, both slaves can resolve to it. validate() then throws on the duplicate, so read() fails for the device list and every sink request, including delete. Already raised on this commit.",
-    "file": "manager/src/custom_sinks.cpp",
-    "line": 175
-   },
-   {
-    "ids": [
-     "A2",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The volume request only checks 0 to 100, then applies and saves the value without reading the sink's saved max_volume. load() doesn't check it either. Already raised on this commit.",
-    "file": "manager/src/audio_api.cpp",
-    "line": 354
-   },
-   {
-    "ids": [
-     "A3",
-     "B6"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Editing an existing remap copies only volume and description from the old definition, so remix=yes becomes remix=no, and the endpoint rejects a remix field. Already raised on this commit.",
-    "file": "manager/src/audio_api.cpp",
-    "line": 279
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "restore() skips a sink that isn't ready or fails to load without logging its name or the cause. Already raised on this commit.",
-    "file": "manager/src/custom_sinks.cpp",
-    "line": 256
-   },
-   {
-    "ids": [
-     "A6"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "contents() doesn't check that the file opened, so a missing or unreadable file looks the same as an empty one and the scan returns 200. Already raised on this commit.",
-    "file": "manager/src/default_pa_parser.cpp",
-    "line": 41
-   },
-   {
-    "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Importing only a remap comments out its entry even when a combine sink left in default.pa uses it. It needs a partial import of dependent sinks, so it stays a problem, as already raised on this commit.",
+    "reason": "Already decided on this head as a problem. comment() disables the selected remap without checking whether an unselected combine sink in default.pa uses it, but this only affects partial imports.",
     "file": "manager/src/audio_api.cpp",
     "line": 369
    },
    {
     "ids": [
-     "B5"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "parse_module() accepts arguments such as rate, format and adjust_time without storing them, and arguments() can't write them back. Already raised on this commit.",
-    "file": "manager/src/default_pa_parser.cpp",
-    "line": 65
-   },
-   {
-    "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The name fallback exists, but it picks the wrong hardware only when the saved device is absent and another one has taken its exact name, such as one of two identical DACs without serials. The same fallback keeps a DAC working after it moves to another port.",
+    "severity": "problem",
+    "reason": "When saved identifiers match no live sink, resolve() keeps the old name and ready() accepts any live sink with that name. This can happen with two identical DACs without serial numbers when one is absent at boot, but it needs that specific setup.",
     "file": "manager/src/custom_sinks.cpp",
     "line": 167
    },
@@ -113,39 +51,99 @@
     "ids": [
      "A5"
     ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head. parse_module() ignores unknown arguments such as rate, format and adjust_time, and arguments() never writes them back.",
+    "file": "manager/src/default_pa_parser.cpp",
+    "line": 65
+   },
+   {
+    "ids": [
+     "A6",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head. Only volume and description are copied from the old definition, and the endpoint rejects a remix field.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 279
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The manager writes this file atomically, so malformed YAML needs a bad manual edit. The existing device settings file already fails the same endpoint in that case. The realistic way to make the saved sinks unreadable is the duplicate-slave case, which is covered separately.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 43
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head. Both slaves can resolve to the one remaining output of a card, validate() then throws, and the whole read fails for the device list and every sink request.",
+    "file": "manager/src/custom_sinks.cpp",
+    "line": 175
+   },
+   {
+    "ids": [
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head. The volume route checks only 0 to 100 and saves the value, and load() applies the saved value without checking max_volume.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 354
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head. restore() skips a sink that isn't ready or fails to load without logging its name or the reason.",
+    "file": "manager/src/custom_sinks.cpp",
+    "line": 256
+   },
+   {
+    "ids": [
+     "C5"
+    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The reload result is ignored, but this needs a second failure during rollback. The caller still gets a 503, and the sink list shows the sink as not loaded.",
+    "reason": "The rollback does ignore the reload result, but this needs a second failure after the first. The request still returns 503 and the sink list shows the sink as not loaded.",
     "file": "manager/src/custom_sinks.cpp",
     "line": 306
    },
    {
     "ids": [
-     "B7"
+     "C6"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The device list does read custom-sinks.yaml in Basic Mode, but the manager writes that file atomically, so malformed YAML needs a bad manual edit. The realistic way to make the read fail is the profile change, which is a separate point.",
-    "file": "manager/src/audio_api.cpp",
-    "line": 43
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this head. contents() never checks that the file opened, so a missing or unreadable file looks like an empty one.",
+    "file": "manager/src/default_pa_parser.cpp",
+    "line": 41
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Restore missing saved sinks when PulseAudio reconnects and when devices change.",
+    "point": "Restore missing sinks when PulseAudio reconnects and when devices change.",
     "raised_by": [
-     "review-5119584789",
-     "pullreview-6586823635"
+     "review-5119584789"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Make the host's default.pa reachable for the importer, or leave out the import feature and its changelog entry.",
+    "point": "Make the host's default.pa accessible to the importer, or leave the import feature out.",
     "raised_by": [
-     "review-5119584797",
-     "pullreview-6586823635"
+     "review-5119584797"
     ],
     "settled_by": [],
     "status": "open"
@@ -153,35 +151,31 @@
    {
     "point": "Keep one combined sink with duplicate matches from making the whole saved configuration unreadable.",
     "raised_by": [
-     "review-5119584801",
-     "pullreview-6586823635"
+     "review-5119584801"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Cap a custom sink's volume at its saved limit when setting and loading it.",
+    "point": "Cap custom sink volume at the saved maximum when setting it and when loading the sink.",
     "raised_by": [
-     "review-5119584806",
-     "pullreview-6586823635"
+     "review-5119584806"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Preserve the remix settings when an imported remap sink is edited.",
+    "point": "Preserve the remix settings when editing an imported remap sink.",
     "raised_by": [
-     "review-5119584808",
-     "pullreview-6586823635"
+     "review-5119584808"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Log which saved sink couldn't be restored and why.",
+    "point": "Log which saved sink failed to restore and why.",
     "raised_by": [
-     "review-5119584835",
-     "pullreview-6586823635"
+     "review-5119584835"
     ],
     "settled_by": [],
     "status": "open"
@@ -189,26 +183,23 @@
    {
     "point": "Return a clear error when default.pa is missing or can't be opened.",
     "raised_by": [
-     "review-5119584842",
-     "pullreview-6586823635"
+     "review-5119584842"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Don't disable a remap entry that a combined sink left in default.pa still uses.",
+    "point": "Keep a partial import from breaking a combined sink left in default.pa.",
     "raised_by": [
-     "review-5119584848",
-     "pullreview-6586823635"
+     "review-5119584848"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Preserve imported settings such as rate, format and adjust_time, or reject definitions that can't be reproduced.",
+    "point": "Preserve settings such as rate, format and adjust_time on import, or reject definitions that can't be reproduced.",
     "raised_by": [
-     "review-5119584851",
-     "pullreview-6586823635"
+     "review-5119584851"
     ],
     "settled_by": [],
     "status": "open"
@@ -220,12 +211,19 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @chrisuthe! The custom sink API is well structured, but restoring saved sinks and importing from `default.pa` still aren't reliable enough to merge. The commit hasn't changed since the last review, so there are no new requests and all nine earlier ones remain open.\n\n**Requested changes**\n\n1. Saved sinks can stay missing after PulseAudio restarts or an output connects late. Restore missing sinks on reconnect and when devices change (`audio_api.cpp:92`).\n2. The shipped setup doesn't give the importer access to the host's `default.pa`. Make that file accessible or leave out the importer and its changelog entry for now (`audio_api.h:27`).\n3. A sound card profile change can make two outputs match the same device, preventing users from listing devices or deleting the affected sink. Keep the saved output name when a match would create a duplicate and mark only that sink as not loaded (`custom_sinks.cpp:175`).\n4. Custom sinks can play above their saved volume limit. Enforce the limit before applying or saving a new volume and when loading the sink (`audio_api.cpp:354`).\n5. Editing an imported remap sink can turn off remixing. Preserve the remix setting and whether it was explicitly set (`audio_api.cpp:279`).\n6. Users can't tell why a saved sink didn't load. Log the sink's name and the reason restoration failed (`custom_sinks.cpp:256`).\n7. The scan reports no sinks when `default.pa` is missing or unreadable. Return a clear error instead (`default_pa_parser.cpp:41`).\n8. Importing a remap sink can disable an entry that a combined sink left in `default.pa` still needs. Require users to import them together or keep the original remap entry active (`audio_api.cpp:369`).\n9. Imported sinks can lose settings such as `rate`, `format` and `adjust_time`, changing playback without warning. Preserve those settings or reject definitions the importer can't reproduce (`default_pa_parser.cpp:65`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [],
+  "review": "Thanks @chrisuthe! The custom sinks still need work before they\u2019re reliable. The code hasn\u2019t changed since the last review, so all nine earlier requests remain open, including the two critical ones: restoring missing sinks when PulseAudio reconnects or a device appears late, and giving the importer access to the host\u2019s `default.pa`.\n\n**Requested changes**\n\n1. [PROBLEM] Restoring a saved sink can send audio to the wrong device when the original one is disconnected (see the comment on `custom_sinks.cpp`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "manager/src/custom_sinks.cpp",
+    "line": 167,
+    "body": "[PROBLEM] If someone has two identical USB DACs without serial numbers and starts up with one disconnected, PulseAudio can give the remaining DAC the missing one\u2019s name. The manager then sends audio to the wrong DAC because it accepts the name alone. Treat the output as unavailable if the device with that name doesn\u2019t match the saved hardware identifiers.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Linux host with a multichannel sound card",
+   "device": "multichannel sound card",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -234,9 +232,9 @@
     "draft": null
    }
   },
-  "summary": "No new requested changes: the nine from the previous review of this same commit, two of them critical, are still open. A test on real hardware is still needed."
+  "summary": "One new problem: a restored sink can route audio to the wrong device. All nine earlier requested changes, two of them critical, are still open on the same commit, and no test on real hardware is confirmed."
  },
- "request_id": "local-audio-addon-79-push-f01e72d30cd9",
- "seconds": 127.889939903,
- "credits": 68.812
+ "request_id": "local-audio-addon-79-refresh-f01e72d30cd9-2701012356",
+ "seconds": 81.528021552,
+ "credits": 54.96568
 }
