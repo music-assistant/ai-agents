@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "64ee8deecab1b9948ae2432747f1d2b77f184686",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 100,
+   "explanation": "The app writes `output = pulse`, and `basic_player()` only sets a device for `pulse:<sink>`, so the promoted default player has an empty device. `find_sink` then returns null and `hid_target` stays empty: the buttons do nothing for that player while the UI shows \"Connected\".",
+   "fix": "Resolve an empty device to the default sink, or tell the user to assign an output to the player first."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/hid_buttons.cpp",
+   "line": 103,
+   "explanation": "A failed open of a matching input device is skipped without a log, so the UI stays on \"Waiting for Device\" forever. This is likely on Home Assistant OS: AppArmor now allows /dev/input, but local_audio/config.yaml requests only usb, uart, gpio and udev, and I found nothing there that grants input devices. The PR wasn't tested with a physical DAC.",
+   "fix": "Confirm on Home Assistant OS that the container may open /dev/input/event*, add the needed device access, and log the open error once."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 81,
+   "explanation": "Offset and restart are advertised for every player, but `Advanced::mutate` answers 409 for player commands in Basic Mode, and the dispatcher drops every command when `ingress_only` is false (Compose). Home Assistant then shows controls, including amp overrides under Compose, that silently do nothing.",
+   "fix": "Publish command topics only when ingress is on, and player controls only in Advanced Mode. Use read-only sensors otherwise."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 188,
+   "explanation": "The result of an MQTT command is discarded, and `Advanced::request` returns 409 while another change is running. A scene that restarts or sets the offset of two players sends both commands together, so the second is lost without a retry or a log entry.",
+   "fix": "Queue MQTT commands and run them one at a time, and log any result that isn't 200."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 241,
+   "explanation": "The list of published topics lives only in the session and is emptied on every connect, so retained discovery is cleared only for items removed while connected. Disabling MQTT, resetting to Basic Mode, changing the prefix or base topic, or removing a player while the broker is offline leaves stale devices in Home Assistant.",
+   "fix": "Keep the published topics across reconnects and reloads, and publish empty retained payloads for the old ones before disabling, resetting or changing topics."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/audio/AudioOutput.vue",
+   "line": 39,
+   "explanation": "The button switch can be turned on in Basic Mode, but listeners only start in Advanced Mode because `Advanced::changed` returns early. It then shows \"Waiting for Device\" for good, with no hint why.",
+   "fix": "Disable the switch in Basic Mode and say that it needs Advanced Mode."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 171,
+   "explanation": "After a refused login, libmosquitto normally also calls the disconnect callback with a non-zero code, which replaces \"Broker refused connection\" with \"Broker disconnected\". A wrong password would then look like a network problem. I couldn't confirm this from the repository alone.",
+   "fix": "Keep the refusal message until the next successful connect."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/advanced.h",
+   "line": 12,
+   "explanation": "No caller or test passes `mock_input`, so the parameter and its member are unused. The choice of target player in `hid_target` and the listener handling in `sync_hid` have no test either.",
+   "fix": "Use it in a test that covers target selection, or remove it."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": null,
+   "explanation": "Neither the README nor the changelog mentions the hardware buttons, MQTT discovery or the `MQTT_*` environment variables. Those variables override the saved settings, but the settings page still shows the saved values.",
+   "fix": "Document both features, the variables and their precedence, and add a changelog entry."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `configured-pending` status is gone. The settings page is the only web code that requests `mqtt/status`, and it now handles all four new states.",
+   "file": "web/src/views/SettingsView.vue",
+   "line": 46
+  },
+  {
+   "fact": "`/api/mqtt/status` no longer reaches `settings_request`: the HTTP server answers it from the live bridge before the settings route.",
+   "file": "manager/src/http_server.cpp",
+   "line": 276
+  },
+  {
+   "fact": "`HttpServer::shutdown_triggers` was renamed to `shutdown`. Its only caller, the signal handler, was updated and still stops the triggers.",
+   "file": "manager/src/main.cpp",
+   "line": 23
+  },
+  {
+   "fact": "`alsa.card` is now a stored identifier, but device keys don't use it and the saved button setting compares only serial, vendor and product, so a renumbered card keeps its settings.",
+   "file": "manager/src/device_store.cpp",
+   "line": 106
+  }
+ ],
+ "unread": [],
+ "summary": "Five problems and four minor points. The main ones are that the buttons don't reach the default player, input device access on Home Assistant OS is unconfirmed, and MQTT controls can be dropped or leave stale devices behind.",
+ "request_id": "local-audio-addon-86-push-64ee8deecab1",
+ "seconds": 252.127233348,
+ "credits": 140.61974
+}
