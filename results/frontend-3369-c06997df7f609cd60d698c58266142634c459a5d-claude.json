@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c06997df7f609cd60d698c58266142634c459a5d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/views/PlaylistDetails.test.ts",
+   "line": 36,
+   "explanation": "The mock of `@/plugins/api` has no `ApiCommandError`, but the page now uses it when loading the rules fails. In the test \"allows editing a smart playlist when its rules cannot be read\", Vitest throws on the missing export inside the catch block, so the playlist never loads, the edit button is missing and the test fails.",
+   "fix": "Add `ApiCommandError` from `@/plugins/api/errors` to the mock, as `EditSmartPlaylistDialog.test.ts` does. Also check that error 22 shows no notification and that other errors show one."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 275,
+   "explanation": "The comment about dropping the spinner now sits above the code that lists the music sources. The line it describes, `isSearching.value = false`, moved up to line 272.",
+   "fix": "Move the comment above line 272."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 175,
+   "explanation": "`INSUFFICIENT_PERMISSIONS_ERROR_CODE` is now defined separately in this file, `EditSmartPlaylistDialog.vue` and `useSignInPolicy.ts`, so the copies can drift apart.",
+   "fix": "Export it once, for example from `src/plugins/api/errors.ts`, and import it where it's needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `options` argument of `getLibraryItem` is optional and comes last, so the existing three-argument callers in `favorites.ts`, `ItemSourceBadge.vue` and `ItemContextMenu.vue` still get the global error notification.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2099
+  },
+  {
+   "fact": "`getSmartPlaylistRules` still shows global errors by default. Its only two callers, the playlist page and the edit dialog, both pass `true` and handle failures themselves.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1421
+  },
+  {
+   "fact": "Discover mode calls `useSmartPlaylistSeedItems()` without arguments, so it keeps the similar-tracks check, the 10-seed limit and the provider-based URIs.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 132
+  },
+  {
+   "fact": "Editing no longer needs loaded rules, but the button that shows the rules still depends on `hasRules`, so it stays hidden when they can't be read.",
+   "file": "src/components/playlist/PlaylistHero.vue",
+   "line": 77
+  },
+  {
+   "fact": "The folder picker is also used by the folder filter in the rule rows. Paging is internal to the picker and its props and `add` event are unchanged, so that use keeps working.",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
+   "line": 237
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the playlist page test fails because its API mock lacks `ApiCommandError`. There are also two minor points, about a misplaced comment and a duplicated constant.",
+ "request_id": "frontend-3369-push-c06997df7f60",
+ "seconds": 97.51040693200002,
+ "credits": 119.51858
+}
