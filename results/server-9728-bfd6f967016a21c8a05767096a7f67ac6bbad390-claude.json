@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bfd6f967016a21c8a05767096a7f67ac6bbad390",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5312,
+   "explanation": "The stream details of a podcast episode still build the same `AudioFormat` by hand, although the new helper is meant to be the one place for this. A later change to the helper would leave the format used for playback different from the one shown on the episode.",
+   "fix": "Use `audio_format=self._audio_format_from_tags(tags, file_item.ext)` here too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4122,
+   "explanation": "The docstring of this private helper has a parameter list that only repeats the parameter names. The team's review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to `\"\"\"Return the audio format of a file from its tags and extension.\"\"\"`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The album refresh after a sync keeps the stored mappings of the other folders of this source, so writing the format of one folder does not drop or overwrite that of another.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2351
+  },
+  {
+   "fact": "Playlist export ranks album mappings by quality only after the preferred provider instance. The new format can change which folder of an album is referenced, but every candidate is a mapping of that same album.",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 914
+  },
+  {
+   "fact": "CUE sheets pass the path of their audio file, not that of the sheet, to `_parse_album`, so the album format gets the extension of the audio file.",
+   "file": "music_assistant/providers/filesystem_local/cue.py",
+   "line": 374
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: albums from local files get the format of their own folder, and the refresh keeps the other folders intact. Two minor points, a leftover copy of the format code and a docstring.",
+ "request_id": "server-9728-issue-8305604138",
+ "seconds": 81.504482048,
+ "credits": 78.14288
+}
