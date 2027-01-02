@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "22ab6e19766c76f830ad6a0fc48ec092e0fd6634",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 285,
+   "explanation": "Still open from the last review: `getSmartPlaylistRules(itemId)` is called without suppressing the automatic notification. When all sources are hidden, the expected permission error (code 22) shows an error toast each time the playlist page opens or reloads, even though editing works.",
+   "fix": "Pass `true` as the second argument, then in the `catch` show `toast.error` for any error other than the permission error. Add a test for both cases."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`getSmartPlaylistRules` only gains an optional argument that defaults to false, so the call in PlaylistDetails.vue keeps its old behavior, including the automatic error toast.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1419
+  },
+  {
+   "fact": "`getLibraryItem` only gains an optional trailing `options` argument and sends the same command arguments, so existing callers that omit it are unaffected.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2095
+  },
+  {
+   "fact": "`useSmartPlaylistSeedItems` defaults `similarOnly` to true, so Discover mode keeps its provider check, its seed limit and its URI building.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistSeedItems.ts",
+   "line": 81
+  },
+  {
+   "fact": "The edit action no longer needs loaded rules, but it still requires library write access, a smart playlist provider mapping and permission to edit the playlist contents.",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 207
+  },
+  {
+   "fact": "The folder picker now loads pages of 500 and offers to load more whenever a full page is returned, so folders beyond the first page stay reachable for the existing folder rule too.",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 315
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains from the last review: the playlist page still shows an error toast when all sources of a smart playlist are hidden. No other issues were found.",
+ "request_id": "frontend-3369-push-22ab6e19766c",
+ "seconds": 64.11105757300001,
+ "credits": 98.8656
+}
