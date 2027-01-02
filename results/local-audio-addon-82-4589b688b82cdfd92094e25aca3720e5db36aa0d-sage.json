@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4589b688b82cdfd92094e25aca3720e5db36aa0d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/instances.cpp",
+   "line": 194,
+   "explanation": "The promoted Basic player's control socket moves from `control.sock` to `basic.sock`, but `rootfs/usr/bin/container-healthcheck` still queries `${SENDSPIN_SOCKET_DIR}/control.sock`. After promotion the health check fails and marks a working container unhealthy, and the documented `control.sock` commands stop working; keep `paths.basic.control_socket` for the legacy instance or update those consumers.",
+   "principle": "Fix a problem at its root cause and correct owning location; a path other components depend on must stay consistent with them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/instances.cpp",
+   "line": 245,
+   "explanation": "Every unpaired player gets a `--pairing-token-endpoint` on `172.30.32.1`, and the rendered Basic `pairing-token-endpoint` setting is discarded. Promotion therefore exposes the pairing token over HTTP to other apps on the host even when the user set `local_pairing: false`, and it ignores a configured `local_pairing_port`.",
+   "principle": "Handle secrets carefully; never expose credentials beyond what the user configured.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/advanced.cpp",
+   "line": 67,
+   "explanation": "If `store_.load()` throws at startup (for example on an invalid entry or a port conflict), this handler only logs and releases `busy_`, leaving Advanced Mode active with an empty `items_`. The next `POST /api/players` then saves that empty map plus the new player over `players.yaml`, erasing all existing players; mutations should be refused until the load succeeds.",
+   "principle": "Config entries are live user data; never silently collapse a load failure into an empty default.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/main.cpp",
+   "line": 35,
+   "explanation": "`AtomicYaml::advanced()` still treats an old `config.yaml` without `advanced_mode` as Advanced, so Basic is no longer started here. `InstanceStore::load()` returns no players when `players.yaml` is missing, so such an install goes from playing to having no player, and a standalone install cannot create one because mutations return 403.",
+   "principle": "Ship a migration when a change alters the meaning of data existing installs already hold.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 52,
+   "explanation": "`failure()` always logs the same generic text, and its callers catch `std::exception` without passing on `what()` or the instance id. Port conflicts, corrupt YAML, chown errors and fork failures all look identical, so a player that fails to start cannot be diagnosed from the log.",
+   "principle": "Never silently swallow errors or collapse distinct failures into one undifferentiated result.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/atomic_yaml.cpp",
+   "line": 14,
+   "explanation": "A malformed or unreadable `config.yaml` is silently reported as Basic Mode, so all advanced players and line-ins disappear with nothing logged. Report the parse error so a damaged configuration can be told apart from an intentional Basic setup.",
+   "principle": "Never silently swallow errors or anomalous data, and don't collapse failures into a bool or silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 180,
+   "explanation": "The auto-resume `play` command is spawned with `asio::detached`, which discards any `ControlError`, and `resume_pending` is cleared before the command is sent. A timeout or rejected command therefore loses the opted-in resume with no retry and no log entry; use a completion handler that logs the failure and clears the flag only on success.",
+   "principle": "Give background tasks a completion callback so failures surface.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 370,
+   "explanation": "`store_.save()` writes and fsyncs both the file and its directory on the manager's single io thread, as do the saves in `restore()`, `status()` and DELETE. Slow storage will stall HTTP, WebSocket and process supervision; run these on `worker_`, as `change_mode()` already does.",
+   "principle": "Never run blocking IO on the event loop.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1137#discussion_r1523626114"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/instances.cpp",
+   "line": 186,
+   "explanation": "Reset with `archive: false` deletes only the `advanced` directory, leaving each extra player's and line-in's private state under `state/players/<guid>` and `state/sources/<guid>`. Nothing references those pairing identities afterwards, whereas deleting an instance individually does remove its state.",
+   "principle": "Explicitly clean up related child data on delete.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3327#discussion_r2905335902"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/instances.cpp",
+   "line": 178,
+   "explanation": "`buffer_seconds` is loaded and written to `config.yaml`, but `render()` never uses it and nothing else reads it. Users get a persisted setting that has no effect; apply it to the player's buffer option or leave it out until it is needed.",
+   "principle": "Avoid speculative flexibility and configuration without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2228#discussion_r2149239694"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/http_server.h",
+   "line": 25,
+   "explanation": "`on_trigger()` has no caller anywhere in the repository, so `trigger_` is always empty and every start/stop datagram is dropped after each stream hook spawns an extra manager process to send it. Add the callback plumbing together with its first consumer.",
+   "principle": "Don't introduce an abstraction without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "local-audio-addon-82-issue-8294830478",
+ "seconds": 208.227999984,
+ "credits": 126.19354
+}
