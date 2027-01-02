@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6e41903b4ae4b8986e2a28a6afce9ce391bc98da",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 217,
+   "explanation": "This section lists what `PlayerQueueData.from_cache` adjusts when it restores a queue, but not the new step that moves a podcast episode and its podcast from the provider domain to their instance. The project standards require the README to be updated in the same PR when a change makes it incomplete.",
+   "fix": "Add a sentence saying that an episode stored with only its provider domain gets the instance from its provider mapping, when that names a single one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 1097,
+   "explanation": "Newest-episodes rows cached before the upgrade are still served for up to 3 hours, with `opensubsonic` as the provider. An episode played from one saves its progress under the domain after the migration has already run, so it never shows as played, and autoplay finds no matching uri to continue from. `get_podcast_episode` (line 651) has the same 3-hour cache.",
+   "fix": "Raise `cache_checksum` to \"v3\" here and add a checksum to the cache of `get_podcast_episode`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2372,
+   "explanation": "The update of `listening_sessions` never matches a real row: `playback_tracker.py` line 1142 credits a session to the episode's podcast, so rows have media type `podcast` and a plain podcast id, not `podcast_episode`. Old sessions stay under the domain, and the new test only passes for this table because it inserts episode rows the server never writes.",
+   "fix": "Drop this table from the loop and the test, as the statistics already resolve domain rows of library podcasts, or match `podcast` rows on the plain podcast id."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The played state of episodes is looked up by provider instance id, so storing progress under the instance instead of the domain is what makes the lookup match.",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 709
+  },
+  {
+   "fact": "Autoplay finds the current episode by comparing uris with a fresh listing from the podcast's provider. Both now carry the instance, so they match on a second account too.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 606
+  },
+  {
+   "fact": "The Subsonic scrobbler accepts any provider id that starts with `opensubsonic` and looks up that exact account, so episode uris with an instance id work there.",
+   "file": "music_assistant/providers/subsonic_scrobble/__init__.py",
+   "line": 151
+  },
+  {
+   "fact": "The restore step returns early unless the episode's mappings name exactly one instance for its provider value, so episodes that already carry an instance id are left alone.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 583
+  },
+  {
+   "fact": "The library `DB_SCHEMA_VERSION` goes from 79 to 80 and the new step is gated at `prev_version <= 79`, so it runs on databases at the base version. `schema.json` does not list this constant; the numbers come from the diff and the merged code.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1488
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and two minor points: the player queues README misses the new restore step, cached episodes can still carry the old provider for up to 3 hours after the upgrade, and the `listening_sessions` part of the migration never matches a row. The two points from the previous review are fixed.",
+ "request_id": "server-9716-push-6e41903b4ae4",
+ "seconds": 136.376554157,
+ "credits": 132.29748
+}
