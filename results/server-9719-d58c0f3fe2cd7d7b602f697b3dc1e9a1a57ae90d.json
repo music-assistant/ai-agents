@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d58c0f3fe2cd7d7b602f697b3dc1e9a1a57ae90d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1094,
+   "explanation": "The new recursive ordering walks and sorts every descendant synchronously on the event loop, even for playlist folders and paginated requests. Move the ordering work off the event loop or make the traversal cooperative so opening a large folder cannot stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 190,
+   "explanation": "An item belonging to several subfolders with a common ancestor is appended once per matching entry, and each recursive call scans all its entries again. Deduplicate items within each subfolder before recursing to prevent the work from multiplying at every shared path level."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 238,
+   "explanation": "When a nested series omits `parent_sequences`, this check discards its books' own known sequences too. A nested series with an unknown position should still order its own books by `entry.sequence`; only the missing ancestor positions should be treated as unknown."
+  }
+ ],
+ "request_id": "server-9719-issue-8306801077",
+ "seconds": 28.076998709999998,
+ "credits": 35.83884
+}
