@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f745a704920a92d18fe790675317f55c6b61edc1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oauth.py",
+   "line": 30,
+   "explanation": "The docstring still says the function takes the session's local callback URL and that the hosted page forwards the browser to it. Over Remote Access, `session.callback_url` is now a page on app.music-assistant.io, so this misleads authors of sign-in flows.",
+   "fix": "Describe it as the URL the browser returns to (`session.callback_url`), and drop \"local\" here and in the `HOSTED_CALLBACK_URL` comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The Home Assistant flow derives its client id from the same callback URL it sends as redirect URI, so both stay on one origin when the callback moves to the External URL or app.music-assistant.io.",
+   "file": "music_assistant/providers/hass/setup_flow.py",
+   "line": 92
+  },
+  {
+   "fact": "Last.fm puts the callback URL unencoded inside another URL. The Remote Access callback has a single query parameter and no `&`, so it is not cut off there.",
+   "file": "music_assistant/models/setup_flow.py",
+   "line": 230
+  },
+  {
+   "fact": "Spotify, Google Drive, OneDrive and Yoto pass the callback through `hosted_bounce_redirect`, which encodes the whole URL in `state` and keeps the registered redirect URI fixed.",
+   "file": "music_assistant/helpers/oauth.py",
+   "line": 32
+  },
+  {
+   "fact": "Plex uses the callback only as a signal that the user came back and polls for the token, so the changed address does not affect how the token is fetched.",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 297
+  },
+  {
+   "fact": "The Apple Music page posts its token to `return_url`, which is now built from the same `server_url` as the page itself, so the request stays on one origin.",
+   "file": "music_assistant/providers/apple_music/setup_flow.py",
+   "line": 189
+  },
+  {
+   "fact": "The Alexa flow still resumes through the Internal URL and the callback path, so its server-side request does not go to the app.music-assistant.io page.",
+   "file": "music_assistant/providers/alexa/setup_flow.py",
+   "line": 132
+  },
+  {
+   "fact": "The HTTP proxy channel serves requests without waiting for the API channel to sign in, so the return page can deliver the callback from a browser that is not signed in.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 1164
+  },
+  {
+   "fact": "Without an address for the user, as for flows the server starts itself or local Ingress, `server_url` falls back to the Internal URL, which is the old behavior.",
+   "file": "music_assistant/models/setup_flow.py",
+   "line": 211
+  },
+  {
+   "fact": "No reference to the old name `_get_calling_client` is left in the repository, so making it public breaks no caller.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1227
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a shared docstring still describes the callback as local. The callers of the changed callback URL handle the new addresses correctly.",
+ "request_id": "server-9726-issue-8305464311",
+ "seconds": 115.974819949,
+ "credits": 93.92854
+}
