@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "96f84145ba932962b10d9f6ba425a034e690c9a4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Similar Tracks by character, the discover row and the similar_clap command all take the seed embedding from the index itself, so seed and candidates have the same directions removed. Removing them again in search() changes nothing, because the directions are orthonormal.",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1729
+  },
+  {
+   "fact": "Both text search paths pass their query through ClapIndex.search(), which removes the directions from it, so text queries and indexed tracks are compared in the same space.",
+   "file": "music_assistant/providers/sonic_similarity/clap_index.py",
+   "line": 254
+  },
+  {
+   "fact": "No caller compares a Character distance with a fixed threshold. Distances are only used for order or returned, so the changed values break no cutoff.",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1741
+  },
+  {
+   "fact": "After the old index files are removed, get_analysis_id() returns None for every track, so the rebuild at start reads all stored analyses again and fills the new index without a new analysis.",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1681
+  },
+  {
+   "fact": "The cleanup pattern starts with sonic_similarity_clap, while the Traits index files start with sonic_signatures_, so the cleanup can't remove the other engine's index.",
+   "file": "music_assistant/providers/sonic_similarity/constants.py",
+   "line": 7
+  },
+  {
+   "fact": "The window embedding moved to embed_clap_window() with the same loudness step and model call, and its only caller in the server passes the same arguments, so stored analyses don't change.",
+   "file": "music_assistant/providers/sonic_analysis/provider.py",
+   "line": 707
+  },
+  {
+   "fact": "The whole music_assistant folder is grafted into the package and include-package-data is on, so format_directions.npy ships with the server.",
+   "file": "MANIFEST.in",
+   "line": 4
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sonic_similarity/format_directions.npy",
+   "why": "A binary data file whose numbers can't be checked by reading. A test in the PR checks its width and that its rows are orthonormal."
+  }
+ ],
+ "summary": "No findings: the format directions are removed consistently from indexed tracks and queries, and old index files are replaced from the stored analyses. The contents of the binary data file and the measured ranking gains could not be checked by reading.",
+ "request_id": "server-9714-issue-8298917300",
+ "seconds": 75.35066933500002,
+ "credits": 86.12988
+}
