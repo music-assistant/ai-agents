@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "148b678799cbea61a0e55a5c85c1a6e30b9363de",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1232,
+   "explanation": "The batch request is sent before registering the progress guards, so socket echoes arriving while the request is pending can be mistaken for external updates and trigger redundant episode fetches and playlog writes. Register the guards before sending the request, as `on_played` does."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1236,
+   "explanation": "`ProgressGuard` retains only 101 entries, but Audiobookshelf accepts unlimited batch sizes. Marking hundreds of older episodes evicts the first guards before the batch's user-update echo is processed, potentially triggering an additional podcast fetch per evicted episode; retain guards for the entire batch through the echo window."
+  }
+ ],
+ "request_id": "server-9690-push-148b678799cb",
+ "seconds": 20.789122129999996,
+ "credits": 45.79132
+}
