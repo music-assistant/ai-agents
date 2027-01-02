@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c827b8faf547f53f21b167c2df28833dc401862a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1927,
+   "explanation": "When a worker connects during a server-only scan, tracks moved to `scan.for_workers` cannot start until every server lane finishes. With a mixed library, server-only work can consume the entire scan budget while the connected worker sits idle; start the worker lane as soon as it receives work."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1992,
+   "explanation": "The reservation wait observes neither the scan deadline nor `_nightly_scan_waits`. If playback occupies all matching links, a worker scan can hold the scan lock past its budget and delay the nightly scan even when it has no tracks in flight; make the wait interruptible by both conditions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2045,
+   "explanation": "When two connected workers run different providers and a track needs both, the reservation selects one worker but `on_worker` prevents local analysis for both providers. The other provider cannot join that link and its analysis is silently skipped for the rest of the run; requeue the missing provider for a compatible worker."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1992,
+   "explanation": "Waiting for the first candidate's compatible link blocks dispatch of every subsequent candidate, even when another worker has idle links and can analyze those tracks. Dispatch by compatible availability so a busy Smart Fades worker does not stall unrelated Sonic Analysis work."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1957,
+   "explanation": "The new private scan helpers use multiline docstrings with parameter lists. Keep their docstrings to one line, including those of `_run_background_scan`, `_scan_on_workers`, `_scan_track`, `_scan_track_on_link`, `_get_scan_offer` and `_get_scan_stream_details`."
+  }
+ ],
+ "request_id": "server-9704-issue-8296953777",
+ "seconds": 30.017495878999995,
+ "credits": 563.20504
+}
