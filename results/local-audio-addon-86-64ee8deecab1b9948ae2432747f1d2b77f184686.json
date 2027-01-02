@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "64ee8deecab1b9948ae2432747f1d2b77f184686",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "local_audio/apparmor.txt",
+   "line": 37,
+   "explanation": "AppArmor permission alone does not expose evdev devices inside the add-on container. The manifest enables USB and udev access but does not map `/dev/input/event*`, so the HID listener cannot open the DAC buttons on a normal Home Assistant installation."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 241,
+   "explanation": "Resetting the retained-topic cache on reconnect loses the information needed to delete devices removed while the broker was unavailable. Their retained discovery and state messages survive, and publishing online availability makes these nonexistent devices appear available again."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 81,
+   "explanation": "Discovery advertises writable offset and restart controls even in basic mode, where `Advanced::mutate` rejects player operations with 409, and in standalone mode, where MQTT dispatch drops every command. Publish read-only telemetry without command entities where those operations cannot succeed."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/advanced.cpp",
+   "line": 122,
+   "explanation": "Listeners are keyed by sink, but evdev matching identifies the physical USB device. Enabling buttons on two outputs of a multi-output DAC opens the same event device twice, so one button press can change two different players despite the ambiguity check in `hid_target`."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/mqtt_bridge.cpp",
+   "line": 85,
+   "explanation": "Discovery topics and entity unique IDs omit the configured base topic or another installation-specific identifier. Two installations sharing a Home Assistant broker overwrite each other's bridge discovery and any identically named player configurations even when configured with distinct base topics."
+  }
+ ],
+ "request_id": "local-audio-addon-86-push-64ee8deecab1",
+ "seconds": 29.820681398000033,
+ "credits": 54.193
+}
