@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "004f38dbd2af2246a8f56dec8b6f644bbbc25994",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Most play buttons no longer wait for play_action_in_progress. A repeat press on a single item that is still starting is ignored in the shared handler, which the cards, rows and large play buttons all go through.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 61
+  },
+  {
+   "fact": "A track in an album or playlist is marked as starting before the play setting is read. The mark is cleared in the same synchronous step that sends the play request and marks it again, so a second press cannot slip in between.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 72
+  },
+  {
+   "fact": "The starting mark is cleared in a finally block, so a failed play request does not leave an item stuck as loading.",
+   "file": "src/helpers/play_media.ts",
+   "line": 73
+  },
+  {
+   "fact": "RowPlayButton's disabled prop is replaced by starting, and all its callers (MediaRowList, ArtistTopTracksRow and TrackTableRow) pass the new prop. The button still takes the press, so it does not reach the row behind it.",
+   "file": "src/components/RowPlayButton.vue",
+   "line": 82
+  },
+  {
+   "fact": "useMediaPlayState now returns only connected, and its three callers in the statistics components read nothing else from it. No use of the removed disablePlayButton prop is left in the code.",
+   "file": "src/composables/useMediaPlayState.ts",
+   "line": 9
+  },
+  {
+   "fact": "Next stays available during a load but is still off without a player or anything to move to. Previous has the matching check.",
+   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/NextBtn.vue",
+   "line": 6
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The remaining gap with quick repeat presses on album and playlist tracks is closed and has a test, and other items, Next and Previous stay available while a track loads.",
+ "request_id": "frontend-3920-issue-8309229153",
+ "seconds": 89.333604589,
+ "credits": 108.7519
+}
