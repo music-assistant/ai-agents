@@ -1,0 +1,213 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "64ee8deecab1b9948ae2432747f1d2b77f184686",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C7"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The PR adds only AppArmor rules for /dev/input; config.yaml requests usb, uart, gpio and udev, with no explicit input device access. A failed open is skipped without a log, so a denial looks like 'Waiting for Device'. Whether Home Assistant OS denies the open can't be proven from the repository, and no physical DAC was tested, so this is a problem rather than a critical.",
+    "file": "manager/src/hid_buttons.cpp",
+    "line": 103
+   },
+   {
+    "ids": [
+     "A2",
+     "B5",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The published-topic cache lives in the session and is cleared on every connect, so topics for items removed while offline, or dropped by a reload, reset or topic change, are never cleared. This leaves stale Home Assistant devices but doesn't break playback or working entities, so it is a problem rather than a critical.",
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 241
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every player state contains the offset key, so offset and restart are always advertised. Advanced::mutate returns 409 for player commands in Basic Mode, and the dispatcher drops every command when ingress_only is false.",
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 81
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Two listeners can open the same event device, but only when one USB card exposes several sinks at once, the user enables the buttons on both outputs and each has its own player. That is an uncommon setup that needs an explicit opt-in per output.",
+    "file": "manager/src/advanced.cpp",
+    "line": 122
+   },
+   {
+    "ids": [
+     "A5",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The bridge id is fixed per environment and the default player id is always 'basic'. Neither the discovery topic nor the unique ids include the base topic or an installation id, so two installations on one broker overwrite each other.",
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 85
+   },
+   {
+    "ids": [
+     "B1",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The app defaults to output 'pulse', and basic_player() sets a device only for 'pulse:<sink>'. find_sink then returns null for the promoted default player, hid_target stays empty and the listener ignores each press while the UI shows Connected.",
+    "file": "manager/src/advanced.cpp",
+    "line": 100
+   },
+   {
+    "ids": [
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The command result is discarded through asio::detached, and Advanced::request returns 409 while busy_ is set. Two commands arriving together can lose the second one without a log or retry.",
+    "file": "manager/src/http_server.cpp",
+    "line": 188
+   },
+   {
+    "ids": [
+     "B6",
+     "C8"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The switch works in Basic Mode while listeners start only in Advanced Mode, so the status is misleading. The setting is saved and applies once Advanced Mode is enabled, as saved volume limits already do, so a hint is enough.",
+    "file": "web/src/components/audio/HidButtons.vue",
+    "line": 17
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The disconnect callback replaces any earlier error for a non-zero code, so a refused login can end up shown as 'Broker disconnected'. Only the status text is affected.",
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 170
+   },
+   {
+    "ids": [
+     "B8",
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only construction of Advanced, in http_server.cpp, doesn't pass mock_input, and no test does either. Target selection and listener syncing have no direct test.",
+    "file": "manager/src/advanced.h",
+    "line": 12
+   },
+   {
+    "ids": [
+     "B9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither README nor the changelog mentions MQTT, the MQTT_* variables or the hardware buttons. settings_request reads the saved values without the environment overrides.",
+    "file": "README.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The catch hides the cause and logs nothing, but the settings page does show an error and saved settings are validated before the reload. The mislabelled cases are mostly rare file, library or TLS setup failures.",
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 282
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The PR does combine two features, but each lives mainly in its own source and test files and can be reviewed separately. Splitting would be nice to have and fixes no defect.",
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! The opt-in approach makes sense, but there are six issues to address before this is ready, mostly around controls that appear to work but don't.\n\n**Requested changes**\n\n1. [PROBLEM] After switching to Advanced Mode, the default player's volume buttons can show as connected but do nothing (see the comment on `advanced.cpp`).\n2. [PROBLEM] If the app can't open the USB input device, the user sees only \u201cWaiting for Device\u201d (see the comment on `hid_buttons.cpp`).\n3. [PROBLEM] Home Assistant shows controls that don't work in the current mode (see the comment on `mqtt_bridge.cpp`).\n4. [PROBLEM] Two installations sharing an MQTT broker can overwrite each other's devices in Home Assistant (see the comment on `mqtt_bridge.cpp`).\n5. [PROBLEM] When two MQTT commands arrive together, the second can disappear without a trace (see the comment on `http_server.cpp`).\n6. [PROBLEM] Removed devices can linger in Home Assistant after a reconnect or a settings change (see the comment on `mqtt_bridge.cpp`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "manager/src/advanced.cpp",
+    "line": 100,
+    "body": "[PROBLEM] When someone switches to Advanced Mode, the default player can still use the system default output without naming a specific device. The buttons can show as connected, but presses are ignored because the app can't find the output to control. Use the system default output in that case, or tell the user to assign an output before enabling the buttons.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/hid_buttons.cpp",
+    "line": 103,
+    "body": "[PROBLEM] If the app finds the USB input device but can't open it, the screen stays on \u201cWaiting for Device\u201d and nothing in the logs explains why. The AppArmor rules cover `/dev/input`, but `local_audio/config.yaml` doesn't explicitly request access to input devices. Confirm on Home Assistant OS that the app can open `/dev/input/event*`, add any missing permissions and log the error once if opening the device fails.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 81,
+    "body": "[PROBLEM] Home Assistant offers offset and restart controls in Basic Mode even though the player rejects both commands. In standalone mode, all commands are ignored, including amplifier overrides. Publish controls only when the current mode supports them and keep the read-only sensors available otherwise.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 85,
+    "body": "[PROBLEM] Two installations using the same MQTT broker overwrite each other's bridge and default player in Home Assistant, even if the user sets different base topics. Include a stable identifier for each installation in both the discovery topics and the unique IDs.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/http_server.cpp",
+    "line": 188,
+    "body": "[PROBLEM] If a user sends a second MQTT command while another change is in progress, the app rejects it and discards the result, so there's no record of what went wrong. Queue MQTT commands, run them one at a time and log any failures.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/mqtt_bridge.cpp",
+    "line": 241,
+    "body": "[PROBLEM] If a user removes a player while the broker is offline, the bridge forgets which discovery messages to clear when it reconnects, so the player stays in Home Assistant. Disabling MQTT, resetting to Basic Mode or changing the discovery prefix or base topic can leave old devices behind too. Keep track of published topics across reconnects and settings reloads, and clear retained messages for topics that are no longer in use.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "USB DAC with volume buttons",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Six problems need attention across the USB button handling and the MQTT bridge. The button feature also still needs a test on a physical USB DAC."
+ },
+ "request_id": "local-audio-addon-86-push-64ee8deecab1",
+ "seconds": 159.343910928,
+ "credits": 94.60186
+}
