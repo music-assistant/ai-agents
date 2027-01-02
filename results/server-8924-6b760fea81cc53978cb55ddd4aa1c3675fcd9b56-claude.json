@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6b760fea81cc53978cb55ddd4aa1c3675fcd9b56",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1125,
+   "explanation": "A started book gets a resume position but `fully_played` stays None, so `_set_playlog` stores NULL. `in_progress_items` filters on `p.fully_played = 0`, which never matches NULL, so books started in the Audible app don't show in In Progress, and a book already listed there disappears once a newer Audible position replaces its row.",
+   "fix": "Set `book.fully_played = False` next to `resume_position_ms`. Expect False instead of None in the library test, and assert that `in_progress_items` returns the book after a sync; the sync test's `bool(...)` currently hides the NULL."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 713,
+   "explanation": "Audible progress now reaches this INSERT OR REPLACE during the library sync, and it leaves out `playback_speed`. A listener who set 1.5x in Music Assistant and then listens on in the Audible app gets the stored speed reset to 1.0 by the next sync.",
+   "fix": "Keep the existing row's `playback_speed` when replacing it, or update the row instead of replacing it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": null,
+   "explanation": "The new private methods `_fetch_last_positions`, `_parse_last_positions` and `_set_progress` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten each to a single-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The sync passes every Audible book through `resume_point_changed`, which ignores positions within the tolerance and otherwise only accepts a provider point that wins, so unchanged progress is not rewritten on each sync.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 327
+  },
+  {
+   "fact": "Queue reports under 5 seconds are not recorded unless the item played to its end, so a normal playback start or stop does not trigger the new reset at position 0.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1513
+  },
+  {
+   "fact": "The in-progress listing requires `fully_played = 0`, so the sync must store False rather than NULL for a started book.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1455
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: books started in the Audible app are stored with an unset played state, so they don't show in In Progress. Two minor points cover the stored playback speed and docstring style.",
+ "request_id": "server-8924-push-6b760fea81cc",
+ "seconds": 150.12395768699997,
+ "credits": 126.07636
+}
