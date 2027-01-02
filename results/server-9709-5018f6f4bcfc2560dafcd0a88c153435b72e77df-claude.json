@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5018f6f4bcfc2560dafcd0a88c153435b72e77df",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3912,
+   "explanation": "The pause timeout calls the public stop, which now drops whatever is loading. If a queue has been paused for 20 seconds and the user picks a track or playlist that takes 15 seconds to get ready, the player still reports paused when the 30-second timeout ends, so the pick is cancelled without an error and never plays.",
+   "fix": "Restart the pause timeout count while a start for this player is loading or waiting, as is already done for _has_waiting_start, and add a scenario test that picks a slow track shortly before the timeout."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "play_index only drops a loading start when continues_playback() is false, so next items the server starts inside without_member_power_on still wait for the user's pick.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1642
+  },
+  {
+   "fact": "The public stop now always drops loading and waiting starts. The pause watcher calls it without a user command and relied on it waiting for the player's lock, which is the reported problem.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1310
+  },
+  {
+   "fact": "The end of a fake pause takes the player's lock before it checks the pause and stops the player, so it waits for a start that holds the lock instead of dropping it.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1307
+  },
+  {
+   "fact": "A command that already holds the player's lock and is not a registered play action drops no waiting starts, so internal stops made under the lock leave later picks alone.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3364
+  },
+  {
+   "fact": "A start never drops itself: _drop_loading skips the loading start that belongs to the running task, so a failed load can still stop its own queue.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3336
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the pause timeout can silently cancel a track or playlist the user picked while it is still loading. Next on the last track no longer skips a track of a new playlist, and Pause now cancels a waiting Next or Previous.",
+ "request_id": "server-9709-issue-8299056449",
+ "seconds": 339.896603163,
+ "credits": 190.87816
+}
