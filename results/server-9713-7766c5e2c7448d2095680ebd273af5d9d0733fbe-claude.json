@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7766c5e2c7448d2095680ebd273af5d9d0733fbe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1289,
+   "explanation": "The version listing holds only the library rows and the chosen version's entries, so a track that only another source of the album lists is silently dropped. Example: a library album with 2 local files and a 12-track streaming copy plays 12 tracks normally but only 2 when the folder is pinned, while the spec and the `pin_source` docstring say a track the version lacks plays as it does without the pin.",
+   "fix": "Add the tracks that only the other sources list to the version listing, unpinned. If dropping them is intended, get the spec changed and correct the `play_media` docstring."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 491,
+   "explanation": "The fallback for another edition compares titles with an exact lowercase match. If the version's entry has a different ISRC and its title differs only in punctuation (a straight or a curly apostrophe), it isn't matched to the library row, so both are listed and the song plays twice.",
+   "fix": "Use `compare_strings(row.name, track.name)` from `helpers/compare.py`, which normalizes punctuation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 75,
+   "explanation": "`play_media` gets a new `pin_source` parameter that clients not bundled with the server can use, and the comment above `API_SCHEMA_VERSION` asks for a bump for that, but this PR leaves it at 151. I couldn't check whether 151 is already higher than the number in the last release, in which case no new bump is needed.",
+   "fix": "If the latest release, nightlies included, already has 151, raise it to 152. Otherwise leave it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pin_source` defaults to False and is the last parameter of `play_media`, so existing callers, providers included, keep the automatic choice.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 998
+  },
+  {
+   "fact": "Without `pin_source` the requested copy is still only read for audiobooks, so albums, tracks and radio stations resolve without a version as before.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1124
+  },
+  {
+   "fact": "`playback_listing` still assembles all sources when no version is given, and the normal album path passes none.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 621
+  },
+  {
+   "fact": "`policy_to_keep_pin` makes the same two changes the audiobook and episode branch made inline: no upgrade, and best quality instead of best quality per track. Their source selection is unchanged.",
+   "file": "music_assistant/controllers/streams/stream_sources.py",
+   "line": 170
+  },
+  {
+   "fact": "Loading a queued track swaps in the library track on the same queue item, so its origin and the `source_pinned` mark are still there when the stream is selected.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 464
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: playing a chosen album version drops tracks that only another source lists, which goes against the spec. Two minor points: a strict title match that can play a song twice, and a possible API schema bump.",
+ "request_id": "server-9713-issue-8297748093",
+ "seconds": 221.00129440999999,
+ "credits": 153.77606
+}
