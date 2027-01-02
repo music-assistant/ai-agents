@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "play_media calls _starts_playback before it handles live sources. Without an option, that looks up default_enqueue_option_audio_source, which is not a config entry, so QueueOption(None) raises before select_source is reached. AirPlay receiver and Yandex Ynison call play_media with only the source uri. This point was already raised on this same head and the code still has it.",
+    "reason": "play_media calls _starts_playback before the live-source branch. Without an option, a single audio source looks up default_enqueue_option_audio_source, which has no config entry, so the lookup fails before select_source is reached. Spotify Connect, AirPlay receiver, Yandex Ynison and AriaCast all call it this way. Already raised on this same commit and still open.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4394
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "resume starts its item through the public play_index, which marks every earlier waiting start on the player as given way. A pick without an option on a member that plays on its leader's queue is registered on the leader and looked up before it takes the lock, so Play on the idle leader drops it. The PR says play and resume wait for the pick. This point was already raised on this same head and the code still has it.",
+    "reason": "resume calls the public play_index, which drops every earlier play action on that player. A pick on a synced member that stays in its group has the leader in its player_ids while its default option is looked up, so Play on the leader drops it silently. Already raised on this same commit and still open.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1609
    },
@@ -28,9 +28,9 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The scan does not yield, but it only reads the type or parses the uri of entries already in memory from the request, with no fetch per item. Even thousands of entries should stay well below the few hundred milliseconds that make playback stutter. _resolve_audio_source_request already scans the same list the same way. Stopping early is an optional improvement.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The scan only reads the media type of the entries named in one play request, which is very little work per entry. It does not walk a library or playlist listing, and _resolve_audio_source_request already did the same scan before this PR. A noticeable playback stall is not plausible in normal use.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4391
    },
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. Nearby private methods do the same.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 3111
    }
@@ -64,7 +64,7 @@
     "status": "addressed"
    },
    {
-    "point": "Play after pausing a station that was still starting must not bring back the old track's session.",
+    "point": "Play after pausing a station or dynamic playlist that was starting must not bring back the old track.",
     "raised_by": [
      "review-5120307016"
     ],
@@ -80,7 +80,7 @@
     "status": "addressed"
    },
    {
-    "point": "The latest pick must replace earlier picks that still wait for their turn while the player starts a track.",
+    "point": "The latest pick must replace earlier picks that still wait for their turn.",
     "raised_by": [
      "review-5120307024"
     ],
@@ -88,7 +88,7 @@
     "status": "addressed"
    },
    {
-    "point": "The playlist lookup test must check that the commands finish before the clock passes the whole lookup.",
+    "point": "The playlist lookup test must check that commands finish before the clock passes the whole lookup.",
     "raised_by": [
      "review-5120307028"
     ],
@@ -96,7 +96,7 @@
     "status": "addressed"
    },
    {
-    "point": "Next on the last track must not skip the first track of a playlist that is still looked up.",
+    "point": "Next on the last track must not skip the first track of a playlist that is still being looked up.",
     "raised_by": [
      "review-5120579943"
     ],
@@ -104,7 +104,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pause must cancel a Next or Previous that still waits for its turn.",
+    "point": "Pause must cancel a waiting Next or Previous.",
     "raised_by": [
      "review-5120579950"
     ],
@@ -128,7 +128,7 @@
     "status": "addressed"
    },
    {
-    "point": "A live audio source played without a queue option must still start, with a test that leaves out the option.",
+    "point": "Live audio sources must still start when the play request leaves out the queue option.",
     "raised_by": [
      "review-5120981271"
     ],
@@ -136,7 +136,7 @@
     "status": "open"
    },
    {
-    "point": "Play on a group leader must not cancel a track picked on a member that is still looked up, with a test for it.",
+    "point": "Play on a group leader must not cancel a pick on a group member that is still being looked up.",
     "raised_by": [
      "review-5120981275"
     ],
@@ -150,7 +150,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! Commands can now interrupt a track or play request while it loads. All earlier requests are fixed except the two from the last review, which are still open on this commit.\n\n**Requested changes**\n\n1. [CRITICAL] When AirPlay receiver or Yandex Ynison sends a live audio source without a queue option, playback fails because Music Assistant looks for a default queue option that doesn't exist for live sources. In `music_assistant/controllers/player_queues/controller.py` at line 4394, handle live sources before looking up the default and add a test that leaves out the queue option.\n2. [PROBLEM] If a grouped player is set to stay in the group for new music, pressing Play on the idle group leader while Music Assistant looks up a track picked on that player silently cancels the pick and plays the old track. In `music_assistant/controllers/player_queues/controller.py` at line 1609, make resume wait for the earlier pick instead of cancelling it, and add a test for this sequence.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! Commands can now interrupt a track while it loads. Both requests from the last review of this same commit are still open, and we have no new ones.\n\n**Requested changes**\n\n1. [CRITICAL] Spotify Connect, AirPlay receiver, Yandex Ynison and AriaCast can't start playback because they leave out the queue option and Music Assistant looks for a default that doesn't exist for live sources. In `music_assistant/controllers/player_queues/controller.py` at line 4394, handle live sources before looking up the default or treat them as requests to start playback, and add a test without a queue option.\n2. [PROBLEM] If a player is set to stay in its group when the user picks new music, pressing Play on the idle group leader while Music Assistant looks up that pick brings back the old track and silently cancels the new one. In `music_assistant/controllers/player_queues/controller.py` at line 1609, let playback resume without cancelling earlier picks, and add a test for this sequence.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -164,9 +164,9 @@
     "draft": null
    }
   },
-  "summary": "One critical and one problem from the last review are still open on this commit: live audio sources fail without a queue option, and Play on a group leader can drop a track picked on a member. No new requested changes."
+  "summary": "One critical and one problem from the last review of this same commit are still open: live sources fail to start without a queue option, and Play on a group leader can drop a pick on a member. No new changes are requested, and a test on a real device is not confirmed yet."
  },
- "request_id": "server-9709-issue-8299787161",
- "seconds": 100.16941443399998,
- "credits": 93.37048
+ "request_id": "server-9709-issue-8299639328",
+ "seconds": 85.08999897500001,
+ "credits": 83.35512
 }
