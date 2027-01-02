@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "973c1888ce288011e728b1a34c309810a012fe8d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 75,
+   "explanation": "The schema jumps from 151 to 153 in one PR. One increment covers all three commands; use 152 unless a separately released schema already requires 153."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4641,
+   "explanation": "Resolving every ItemMapping individually can issue an uncapped number of provider requests before the reporting limit is even checked. Bound remote resolution or use already-loaded items so a single batch cannot walk a service's catalogue."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4640,
+   "explanation": "The resolution comprehension never suspends when given full media items, which is exactly what marking older episodes supplies. Use a cooperative loop with asyncio.sleep(0) per item to avoid monopolizing the event loop on large podcasts."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4659,
+   "explanation": "The batch performs a separate SQL upsert or delete for every item and user. Deferred commit reduces transaction overhead but not the number of queries; use batched writes to avoid tying up the shared library connection on large podcasts."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 328,
+   "explanation": "Filtering the entire episode listing synchronously violates the repository's cooperative iteration requirement for potentially large podcasts. Build the selection in a loop that suspends on each iteration."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/pocketcasts/__init__.py",
+   "line": 474,
+   "explanation": "Removing the positive-duration check makes every fully_played callback for an unknown-length episode count as completion, including ordinary skips and stops at any position. Distinguish explicit marking from playback callbacks so marking an unknown-length episode works without regressing skip handling."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4628,
+   "explanation": "The new private _mark_items method has a multiline docstring with parameter documentation, contrary to the project's private-method docstring convention. Reduce it to a one-line description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4682,
+   "explanation": "Keep the private _check_play_report_limits docstring to one line and move the explanation of why omitted items would reappear into an inline comment."
+  }
+ ],
+ "request_id": "server-9493-push-973c1888ce28",
+ "seconds": 31.528140594000007,
+ "credits": 54.781
+}
