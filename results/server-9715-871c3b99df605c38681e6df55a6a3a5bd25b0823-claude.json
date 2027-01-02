@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "871c3b99df605c38681e6df55a6a3a5bd25b0823",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 476,
+   "explanation": "After the upgrade the saved URLs are trimmed, but library items keep the padded URL in their mapping until the next library sync. Removing a radio or track before then passes the padded URL here, so the saved entry isn't removed and the next sync brings the item back; an edit in that window misses the saved entry the same way at line 510.",
+   "fix": "Strip the incoming item id in `library_remove` and the mapping's item id in `on_item_updated` before comparing."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/builtin/test_playlist_entry_repair.py",
+   "line": 70,
+   "explanation": "The new tests only call the trim helper directly. They would still pass if `_migrate_playlists` stopped calling it or didn't write the file, or if `get_stream_details` stopped trimming the URL.",
+   "fix": "Add a test that runs `_migrate_playlists` on an M3U file with a padded `#EXTPROV` URL and checks the saved file, and one that passes a padded URL to `get_stream_details`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The config migration only touches the `stored_radios` and `stored_tracks` lists. It skips missing or malformed values, and a second run changes nothing because the ids are already trimmed and merged.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3169
+  },
+  {
+   "fact": "A library radio that still has the padded URL is matched to the trimmed one by its name, so the next sync updates the existing item instead of adding a second one.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 849
+  },
+  {
+   "fact": "Once an item has the trimmed mapping, the sync removes the old padded mapping because the provider no longer lists it.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2116
+  },
+  {
+   "fact": "The only caller of `parse_item` outside the provider passes the item id straight through and uses the returned item, so it doesn't rely on the whitespace being kept.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1692
+  }
+ ],
+ "unread": [],
+ "summary": "The PR now trims new URLs, saved radios and tracks, and playlist entries, which covers the earlier requests. Two minor points remain: removing or editing an item before the first sync after the upgrade, and test coverage of the playlist repair and playback paths.",
+ "request_id": "server-9715-push-871c3b99df60",
+ "seconds": 126.52460499299997,
+ "credits": 111.72302
+}
