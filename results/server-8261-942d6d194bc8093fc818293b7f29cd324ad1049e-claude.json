@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "942d6d194bc8093fc818293b7f29cd324ad1049e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1400,
+   "explanation": "The scan now yields between groups, but this loop never suspends inside one, and a saved playlist or a flat folder of thousands of tracks is a single group. Unless it hits a queued track, each refill normalizes every track's title and artists up to twice (`allows` and `played_at`) in one go, which can hold the event loop long enough to make playback stutter.",
+   "fix": "Make `_group_priority` async and add `await asyncio.sleep(0)` per track, or run the scan with `asyncio.to_thread`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 726,
+   "explanation": "The refill section still says each top-up recency-gates every candidate, and line 804 still says a dynamic queue plays with shuffle on. Both contradict the new exception for a queue whose only source is a playlist that keeps its own order, and AGENTS.md requires the README to stay correct in the same PR.",
+   "fix": "Qualify both statements with the ordered-playlist exception, or point to the paragraph that describes it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code brought back an outdated comment: it says a batch tops out around 55 tracks (5 base plus about 50 similar), while the base branch says the size depends on what the 5 seeds' similar lists offer. The similar-track target is now the larger of `target_size` and 25, so the numbers are wrong.",
+   "fix": "Restore the base branch's comment here, and the matching test docstring in `test_seeds.py`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The published track filter now also rejects queued tracks. This is safe for the radio and builtin generators because the pool already drops every dynamic candidate that is in the queue.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 673
+  },
+  {
+   "fact": "`filter_tracks` returns the full list when the filter rejects everything, so the stricter filter can't empty a batch.",
+   "file": "music_assistant/helpers/track_filter.py",
+   "line": 86
+  },
+  {
+   "fact": "`is_smart_shuffle_active` now follows the shuffle state on a dynamic queue. Other dynamic queues still count as active because entering dynamic mode turns shuffle on.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1581
+  },
+  {
+   "fact": "`dynamic_playlist_keeps_order` returns False by default and only the smart playlist provider overrides it, so the other dynamic playlists keep the gated and mixed refill.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 116
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: scanning one very large group can still block the event loop on a refill, and the player queues README still contradicts the ordered-playback exception in two places. One minor point about an outdated comment.",
+ "request_id": "server-8261-push-942d6d194bc8",
+ "seconds": 261.043618231,
+ "credits": 294.66618
+}
