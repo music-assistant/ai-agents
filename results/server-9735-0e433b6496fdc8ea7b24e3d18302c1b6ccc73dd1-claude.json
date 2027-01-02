@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0e433b6496fdc8ea7b24e3d18302c1b6ccc73dd1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1119,
+   "explanation": "When a track moves from disc 2 of one album to an album for which the source gives no disc number, the overwrite stores the old disc number on the new album (`update.disc_number or cur_item.disc_number`). `drop_stale_album_links` only clears the track number, and a missing disc number never counts as changed, so later syncs keep listing the track under disc 2.",
+   "fix": "Do not carry the old disc number over to another album, and add a test that moves a track from disc 2 to an album without a disc number."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1122,
+   "explanation": "A change of only the track number, disc number or album also removes the recording id, ISRCs and AcoustID id, although the song is the same. For users who let AcoustID analyse streamed tracks, its stored result stops a second analysis, so an id only found by sound does not come back unless the MusicBrainz lookup by tags finds it.",
+   "fix": "Only remove ids the source does not give when the title, version or artists changed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The local files sync still returns early when the track has more than one file of this source, and then calls the shared method with its own instance id, so the moved code keeps its conditions for unlinking albums and clearing numbers.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3600
+  },
+  {
+   "fact": "has_album and has_artists are still true only when a linked album or artist row exists, because the new queries keep the inner joins on albums and artists, so both sync loops that fill in missing links behave as before.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2617
+  },
+  {
+   "fact": "The overwrite only runs for a source that is no streaming service, so tracks of streaming services keep the old sync behavior.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2584
+  },
+  {
+   "fact": "An artist id not linked to the track is looked up by its own mapping before its name, so an artist of the same name with a known id counts as a different artist.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2673
+  }
+ ],
+ "unread": [],
+ "summary": "The sync follows retagged tracks correctly in the main cases, and both points from the previous review are fixed. Two minor points remain: an old disc number can move along to a new album, and ids are dropped when only the album or a number changed.",
+ "request_id": "server-9735-issue-8310001023",
+ "seconds": 166.70179162200003,
+ "credits": 138.4654
+}
