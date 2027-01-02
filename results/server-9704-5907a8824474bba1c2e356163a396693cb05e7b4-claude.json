@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5907a8824474bba1c2e356163a396693cb05e7b4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1982,
+   "explanation": "The scan waits in `reserve()` and takes each worker link as soon as it opens, while a track that starts playing only gets a link that is idle at that moment. On a server that cannot analyze itself, a streaming track played during a scan is then usually declined, and the scan never picks it up later because it only reads local files.",
+   "fix": "Give playback priority, for example by leaving one link free while a player streams if the worker has more than one."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1875,
+   "explanation": "A worker scan is only requested when a worker gains a provider, and it ends here if the server has not loaded that provider yet. On a server that cannot analyze itself, Smart Fades fails to load until a worker is paired and pairing does not reload it, so if the user reloads it after the 30 second settle time, no scan starts until the nightly one or a reconnect.",
+   "fix": "Also schedule a worker scan when an audio analysis provider that a connected worker runs becomes available on the server."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2046,
+   "explanation": "A reserved link that no provider joins is only released after the whole track is processed. In a nightly scan, a track over the 30 minute limit that still needs Loudness is declined by Smart Fades and Sonic Analysis, yet keeps a worker link idle while the server decodes the full file.",
+   "fix": "Release the link right after the providers were offered the track if none of them joined it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `on_worker_only` parameter of `start_analysis()` defaults to False, and no provider in the repository overrides this method, so live playback and other existing calls behave as before.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 306
+  },
+  {
+   "fact": "Without a connected worker, `_runs_on_worker()` is False for every provider, so the nightly scan selects the same locally analyzing providers as before.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1873
+  },
+  {
+   "fact": "Loudness and AcoustID do not set `takes_analysis_audio`, so the scan never leaves them to a worker and they keep running on the server.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2074
+  },
+  {
+   "fact": "The only place in the server that creates `AnalysisWorkerPool` passes the new callback, and the argument is optional for other callers.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 519
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and one minor point: the scan can still take the worker links that playback needs, and a provider that loads on the server after the worker connected gets no worker scan. The follow-up scan for a worker that connects or loads a provider during another scan now works.",
+ "request_id": "server-9704-issue-8295982015",
+ "seconds": 179.238326101,
+ "credits": 145.8575
+}
