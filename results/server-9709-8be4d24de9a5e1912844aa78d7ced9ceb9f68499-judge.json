@@ -6,13 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "play_media calls _starts_playback before it resolves a live source. For a single audio source without an option, this looks up default_enqueue_option_audio_source, which has no config entry, so the lookup gives no valid option and the request fails before select_source. Spotify Connect, AirPlay receiver, Yandex Ynison and AriaCast all start playback this way. The existing live-source tests on the real queue controller always pass an option.",
+    "reason": "play_media calls _starts_playback before the live-source branch. With no option and one audio source, it looks up default_enqueue_option_audio_source, which has no config entry. The value is therefore None, and QueueOption(None) raises before select_source is reached. Spotify Connect, AirPlay receiver, Yandex Ynison, AriaCast and the legacy source selection all call play_media this way. On the base branch the live source was resolved first. The live-source request tests always pass an option.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4394
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A pick on a synced player that plays on its leader's queue adds the leader to its play action, then looks up the default option before taking the lock. Play on the idle leader goes through resume to the public play_index, which marks every earlier waiting action as given way. The pick then ends silently in _ready_to_play_media and the old track plays. This contradicts the PR's statement that play and resume do not replace a pick. It needs play_media_overrides_group off, which is a supported setting that the PR's own tests use.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1609
    },
    {
     "ids": [
@@ -20,7 +30,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The scan only reads a type or parses a uri for each item the caller sent, and the same request already runs the same kind of scan in _resolve_audio_source_request. It only runs without an option, so a selection big enough to hold the event loop for hundreds of milliseconds is unlikely in normal use.",
+    "reason": "The scan only reads a type or parses a short uri for each entry the client sent, so it stays far from a noticeable stall at realistic selection sizes. _resolve_audio_source_request already scans the same list in the same way. Stopping early would be a small improvement.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4391
    },
@@ -30,105 +40,79 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, which the review guidelines count as a minor style point.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 3111
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "resume calls the public play_index, which marks every earlier play action on the player as given way. A pick on a synced member that plays on its leader adds the leader to its players, then looks up its default option before it takes the lock. A Play on the leader in that time drops the pick, and StartDropped is suppressed. The description says play and resume wait for the track instead.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1609
+    "line": 4376
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Next with no next track cancels the track or play request that is loading.",
+    "point": "Next with no next track must not cancel the track that loads.",
     "raised_by": [
      "review-5120120471"
     ],
-    "settled_by": [
-     "pullreview-6587671832"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Stop or Pause does not cancel a new play request while its default queue option is looked up.",
+    "point": "Stop and Pause must also cancel a new request during the default option lookup.",
     "raised_by": [
      "review-5120120475"
     ],
-    "settled_by": [
-     "pullreview-6587671832"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Play after pausing a station that is starting resumes the old track.",
+    "point": "Play after pausing a station that is starting must not bring back the old track.",
     "raised_by": [
      "review-5120307016"
     ],
-    "settled_by": [
-     "pullreview-6587983279"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "An earlier pick can cancel a later one when its lookup finishes first.",
+    "point": "An earlier pick must not cancel a later one during the default option lookup.",
     "raised_by": [
      "review-5120307021"
     ],
-    "settled_by": [
-     "pullreview-6587983279"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Two picks that both wait for their turn are both played.",
+    "point": "The latest pick must replace earlier picks that still wait for their turn.",
     "raised_by": [
      "review-5120307024"
     ],
-    "settled_by": [
-     "pullreview-6587983279"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The playlist lookup test would pass even if commands waited for the whole lookup.",
+    "point": "The playlist lookup test must check that commands finish before the clock advances.",
     "raised_by": [
      "review-5120307028"
     ],
-    "settled_by": [
-     "pullreview-6587983279"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Next on the last track skips the first track of a playlist that is still loading.",
+    "point": "Next on the last track must not skip the first track of a playlist that still loads.",
     "raised_by": [
      "review-5120579943"
     ],
-    "settled_by": [
-     "pullreview-6588142650"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A waiting Next or Previous restarts playback after Pause.",
+    "point": "Pause must cancel a waiting Next or Previous.",
     "raised_by": [
      "review-5120579950"
     ],
-    "settled_by": [
-     "pullreview-6588142650"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The pause timeout can cancel a track the user just picked.",
+    "point": "The pause timeout must not cancel a track the user just picked.",
     "raised_by": [
      "review-5120723825"
     ],
@@ -136,7 +120,7 @@
     "status": "addressed"
    },
    {
-    "point": "Adding a track with the default option can cancel a pending Next or Previous.",
+    "point": "Adding a track with the default option must not cancel a pending Next or Previous.",
     "raised_by": [
      "review-5120723831"
     ],
@@ -150,18 +134,18 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! Both requests from the last review are fixed: the pause timeout no longer cancels a track the user just picked, and adding a track with the default option no longer cancels a pending Next or Previous. Two playback issues remain with live sources and synced speakers.\n\n**Requested changes**\n\n1. [CRITICAL] Live sources such as Spotify Connect can't start playback without a queue option (see the comment on `controller.py` at line 4394).\n2. [PROBLEM] Pressing Play on a group leader can cancel a track the user just picked on a synced speaker (see the comment on `controller.py` at line 1648).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! Both requests from the last review are fixed and covered by tests: the pause timeout no longer cancels a newly picked track, and adding a track with the default queue option no longer cancels a waiting Next or Previous. Two playback issues remain.\n\n**Requested changes**\n\n1. [CRITICAL] Live audio sources no longer start when the request leaves out the queue option (see the comment on `controller.py` at line 4394).\n2. [PROBLEM] Pressing Play can bring back the old track instead of the one the user just picked on a grouped player (see the comment on `controller.py` at line 1648).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4394,
-    "body": "[CRITICAL] Spotify Connect, AirPlay receiver, Yandex Ynison and AriaCast start playback without specifying a queue option. Music Assistant then looks for a default that doesn't exist for live sources, so it never selects the source. Treat live sources as starting playback before looking up the default, and add a test without a queue option since the existing tests always supply one.",
-    "suggestion": "            media_type = media_types.pop()\n            if media_type == MediaType.AUDIO_SOURCE:\n                # a live source is selected on the player, so it has no default option\n                return True\n            option = self._default_enqueue_option(media_type, queue_id)"
+    "body": "[CRITICAL] When Spotify Connect, AirPlay receiver, Yandex Ynison or AriaCast starts playback, it sends a single live audio source without a queue option. This check looks for a default queue option that doesn't exist for live sources, so playback fails before Music Assistant can select the source. Handle live sources before looking up the default or treat them as requests to start playback, and add a test that leaves out the queue option.",
+    "suggestion": null
    },
    {
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1648,
-    "body": "[PROBLEM] If a synced speaker is set to stay in its group, picking a track on it without a queue option sends the request to the group leader. Pressing Play on the idle leader while Music Assistant looks up the default option resumes the old track and silently cancels the new pick because resume calls this method at line 1609. Have resume start its track without cancelling earlier picks, for example by using `_play_index` as seek does, and add a test for this sequence.",
+    "body": "[PROBLEM] When a player is synced to an idle group leader and set to stay in the group for new music, pressing Play on the leader while Music Assistant looks up a track picked on that player brings back the old track without an error. The resume request at line 1609 goes through here and cancels the user's pick. Let playback resume without cancelling earlier picks, and add a test for this sequence.",
     "suggestion": null
    }
   ],
@@ -177,9 +161,9 @@
     "draft": null
    }
   },
-  "summary": "One critical: live sources such as Spotify Connect no longer start when no queue option is given. One problem: Play on a group leader can drop a track just picked on a synced speaker."
+  "summary": "One critical regression: live sources played without a queue option fail to start. One problem: Play can drop a pick made on a grouped player. Both points from the last review are fixed."
  },
- "request_id": "server-9709-issue-8299639328",
- "seconds": 147.062246072,
- "credits": 120.52564
+ "request_id": "server-9709-issue-8299894650",
+ "seconds": 137.21029005500003,
+ "credits": 104.12536
 }
