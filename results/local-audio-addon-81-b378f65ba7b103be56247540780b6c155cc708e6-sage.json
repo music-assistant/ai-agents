@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b378f65ba7b103be56247540780b6c155cc708e6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "web/src/lib/api.ts",
+   "line": 108,
+   "explanation": "`request()` never reads the error body, so the manager's specific reasons are lost. An import conflict such as \"X depends on Y; import both together\" (400) shows only \"Manager request failed (400)\", and an unreadable default.pa (503, \"Cannot read default.pa: ...\") is reported as \"PulseAudio is unavailable\"; use the body's `error` field when present.",
+   "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a generic result.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/components/audio/VolumeControl.vue",
+   "line": 31,
+   "explanation": "`preview` is cleared as soon as the PUT finishes, but `props.value` still holds the old level until the refetch completes, so the slider jumps back to the previous volume, even mid-drag if the user pauses. In that window an arrow key steps from the old level, and choosing the old level again is ignored by the check in `change()`; keep the saved value until the refreshed prop arrives.",
+   "principle": "MUST preserve volume-safety interactions: volume controls must not jump to an unexpected level.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1855#issuecomment-4616189298"
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/audio/SinkCard.vue",
+   "line": 31,
+   "explanation": "The volume slider stays enabled when the sink is `Unloaded`, but the manager returns 503 for a volume change on a sink that isn't live. The user is then told \"PulseAudio is unavailable\" although only this sink is missing; disable the control when `!sink.loaded`.",
+   "principle": "MUST guard UI actions against disconnected/empty/missing state.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/wizard/SetupWizard.vue",
+   "line": 56,
+   "explanation": "When the first hardware request fails, `loading` becomes false with empty lists, so steps 2 and 3 show \"No sound cards detected\" and \"No outputs detected\" below the error. Skip `HardwareList` while `error` is set, as `SoundCardsView` does.",
+   "principle": "MUST guard UI against disconnected/empty/missing state and never let a fallback default mask a failure.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/components/audio/CardSettings.vue",
+   "line": 17,
+   "explanation": "The new forms use native `<select>` elements with a new `.field` class instead of the existing `ui/Select.vue`. This PR also removes that component's only use, leaving it unused; extend and reuse it, or delete it if native selects are intended.",
+   "principle": "MUST keep new UI consistent with equivalent existing views, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  }
+ ],
+ "request_id": "local-audio-addon-81-push-b378f65ba7b1",
+ "seconds": 190.021725478,
+ "credits": 105.7328
+}
