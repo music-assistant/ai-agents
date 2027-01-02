@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cc909a66a767abf14e958575d7e2f9d0b39d6edb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1648,
+   "explanation": "`resume()` (and `play()` through it) starts its item via this public `play_index`, so `drop_loading` is True and `_drop_waiting_starts` also marks an earlier pick that is still being looked up outside the player lock, e.g. a `play_media` without an option on a grouped player, awaiting `_get_play_media_target`. Pressing play or resume in that window silently discards the pick and restarts the old item, although the README and BUSY-23 say play and resume leave a pending pick alone; have `resume` call `_handle_play_index` without dropping earlier starts, and add a test for a pick that is still in this pre-lock lookup.",
+   "principle": "Reviews check correctness and bugs: a change must behave as its description and the controller README state, and play and resume are documented to wait for a pending start rather than take its place.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9709-issue-8299787161",
+ "seconds": 470.98222585099995,
+ "credits": 263.44264
+}
