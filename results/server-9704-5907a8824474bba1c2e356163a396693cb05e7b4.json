@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5907a8824474bba1c2e356163a396693cb05e7b4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1917,
+   "explanation": "When a worker connects during a server-only scan, the server lanes enqueue its tracks but no worker lane starts until every server lane finishes. If other tracks still need local analysis, the worker can sit idle for the rest of the nightly budget; start the worker lane as soon as work becomes available."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1982,
+   "explanation": "Waiting for a link for the first candidate blocks dispatch of every subsequent candidate. With workers running different providers, a busy Smart Fades worker can leave an idle Sonic Analysis worker unused even when later tracks need only Sonic Analysis; dispatch candidates independently by compatible link."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2039,
+   "explanation": "When separate workers run Smart Fades and Sonic Analysis and a track needs both, the reservation selects only one worker, but both providers are forbidden from running locally. The other provider is silently skipped and the candidate is never requeued, leaving its analysis missing until another scan."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 447,
+   "explanation": "The reservation wait has no deadline or nightly-takeover signal. If all matching links are occupied by playback, a worker scan can hold the scan lock past its budget and delay the nightly scan even after all its own tracks finish; make the wait interruptible by both conditions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1946,
+   "explanation": "The new private scan helpers use multiline docstrings with parameter lists despite the project's single-line convention for private methods. Condense these docstrings to describe their purpose."
+  }
+ ],
+ "request_id": "server-9704-issue-8295982015",
+ "seconds": 25.03695542599999,
+ "credits": 39.28012
+}
