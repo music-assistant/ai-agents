@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The filesystem overwrite drops the other copies on purpose: when a file is replaced by another reading of the book, copies matched to the old recording must go, and an existing test requires this. Moving the merge into the audiobook controller would break that, so refresh_item is a reasonable place for it. No podcast caller is shown to lose links: the filesystem podcast sync merges instead of overwriting.",
+    "reason": "Other overwrite callers drop the other copies on purpose. The filesystem sync overwrites a book when its file is replaced, and the existing test test_a_changed_file_loses_the_copies_of_its_earlier_recording requires the copy at the other source to go. Moving the merge into _update_library_item would break that, so limiting it to the manual refresh is correct.",
     "file": "tests/providers/filesystem_local/test_audiobook_sync.py",
     "line": 1054
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The merged mappings do reach _set_playlog, but this costs no progress that would otherwise be kept. The forced metadata refresh right after it updates the same book with all its linked sources and its stored resume point, which runs the same cleanup. Merging in the controller would therefore not keep those rows either. The cleanup is intended: the library entry is preferred over source-specific ones.",
-    "file": "music_assistant/controllers/metadata/enrichment.py",
-    "line": 1006
+    "reason": "Removing the provider-specific rows of a linked book is the intended cleanup: the library progress entry is preferred, and a linked copy resolves to the library item, so resuming reads the library row. The metadata refresh that follows also updates the book with all its mappings and its stored resume point, which runs the same cleanup, so merging elsewhere would not keep those rows.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 671
    }
   ],
   "spec": [],
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both keeping all sources linked during a manual refresh and letting the metadata refresh determine an audiobook's series.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both keeping the other sources linked during a manual refresh and leaving the audiobook\u2019s series to the metadata refresh that follows.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: both findings were rejected after checking the code. The refresh keeps the other sources linked, and tests cover it."
+  "summary": "No changes are needed. The manual refresh keeps the other sources linked, and neither reported concern holds up against the code and existing tests."
  },
- "request_id": "server-9705-issue-8295966212",
- "seconds": 95.986828748,
- "credits": 91.45134
+ "request_id": "server-9705-refresh-d9435a109855-2701020141",
+ "seconds": 90.08568266500001,
+ "credits": 86.23784
 }
