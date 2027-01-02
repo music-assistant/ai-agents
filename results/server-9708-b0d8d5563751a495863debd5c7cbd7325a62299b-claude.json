@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b0d8d5563751a495863debd5c7cbd7325a62299b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 128,
+   "explanation": "An album that has `AlbumArtist` but no (or an empty) `AlbumArtists` enters this branch, adds nothing and skips both the `ArtistItems` and unknown-artist fallbacks. It is then stored without any artist, and no new fixture covers this case.",
+   "fix": "Branch on `jellyfin_album.get(ITEM_KEY_ALBUM_ARTISTS)` instead of on `AlbumArtist`, so the existing fallbacks apply, and add a fixture for it. Check the `nu_clear_sounds` snapshot, which has `AlbumArtists` without `AlbumArtist`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 99,
+   "explanation": "`(jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {})` is repeated four times in `parse_album` and twice in `parse_artist`, which makes the lookups harder to read than needed.",
+   "fix": "Assign `provider_ids = jellyfin_album.get(ITEM_KEY_PROVIDER_IDS) or {}` once per function and use that, also in `parse_artist`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changed parsers are imported outside tests only by the Jellyfin provider itself, so no other provider or controller calls them directly.",
+   "file": "music_assistant/providers/jellyfin/__init__.py",
+   "line": 52
+  },
+  {
+   "fact": "A track without `ArtistItems` takes the same unknown-artist fallback as one with an empty list, so callers still get a track with an artist.",
+   "file": "music_assistant/providers/jellyfin/parsers.py",
+   "line": 257
+  }
+ ],
+ "unread": [],
+ "summary": "The change fixes the crash on items without `ProviderIds` and covers it with fixtures for albums, artists and tracks. Two minor points remain: an album can end up without any artist, and a repeated lookup can be simplified.",
+ "request_id": "server-9708-push-b0d8d5563751",
+ "seconds": 46.76164106600004,
+ "credits": 60.22552
+}
