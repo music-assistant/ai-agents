@@ -6,65 +6,60 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The entries do take a fixed disabled state when the menu is built, so picking a player under \"Play on\" leaves them greyed out. But every play menu in the app already works this way, and this PR doesn't change those lines. It only happens with no player selected, and once one is picked, clicking the play button again plays the version directly.",
+    "reason": "The entries do get their disabled state once, when the menu is built, so picking a player under \"Play on\" doesn't enable them. But the shared play menu already worked this way for every play button, and this PR only passes pin_source through it. It only happens with no player selected, and pressing play again after picking one works.",
     "file": "src/layouts/default/ItemContextMenu.vue",
     "line": 1943
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Two versions on one source do get the same button label. The button still has an accessible name that says what it does and names the source, a surround version shows its layout as readable text just before the button, and the existing row menu button is labelled the same way. Adding the quality to the label would be a nice extra.",
+    "reason": "Two versions on one source do get the same button name, but the button is a labelled native button and the speaker layout is readable text in the same row, just before it. The existing row menu button names rows the same way. A more specific name would be a nice extra.",
     "file": "src/components/ProviderDetails.vue",
-    "line": 103
+    "line": 102
    }
   ],
   "spec": [
    {
     "requirement": "Each row in Source details of a track or album gets a play button with the tooltip \"Play this version\".",
     "status": "met",
-    "evidence": "src/components/ProviderDetails.vue:99; covered by \"the play button of a version\" in tests/components/ProviderDetails.test.ts"
+    "evidence": "src/components/ProviderDetails.vue:99; tests/components/ProviderDetails.test.ts, \"the play button of a version\""
    },
    {
     "requirement": "The play button takes the place of the preview button, which goes away or moves into a menu.",
     "status": "met",
-    "evidence": "src/components/ProviderDetails.vue:99; the sample button, its player code and getTrackPreviewUrl are removed"
+    "evidence": "src/components/ProviderDetails.vue:99 holds the new button; the sample button, its player code and getTrackPreviewUrl are removed in the diff."
    },
    {
-    "requirement": "That play uses exactly that version, on any player.",
+    "requirement": "That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now.",
     "status": "met",
-    "evidence": "Frontend part: src/helpers/media_item_actions.ts:117 and src/plugins/api/index.ts:3146 send the version's uri with pin_source; covered by tests/helpers/playVersion.test.ts and tests/layouts/ItemContextMenuPlayback.test.ts"
-   },
-   {
-    "requirement": "For an album every track uses that version, and a track the version lacks plays as it does now.",
-    "status": "not-applicable",
-    "evidence": "Handled by the server in music-assistant/server#9713; the frontend only sends the album version's uri with pin_source"
+    "evidence": "Frontend part: src/helpers/media_item_actions.ts:117 sends the version's uri with pin_source, and the play menu does the same (src/layouts/default/ItemContextMenu.vue:1926). Covered by tests/helpers/playVersion.test.ts and tests/layouts/ItemContextMenuPlayback.test.ts. Resolving the album's tracks and the fallback is the server's part, in music-assistant/server#9713."
    },
    {
     "requirement": "The rows show the channels next to the quality, so a surround version is recognisable.",
     "status": "met",
-    "evidence": "src/components/ProviderDetails.vue:78; covered by \"the speaker layout of a version\" in tests/components/ProviderDetails.test.ts"
+    "evidence": "src/components/ProviderDetails.vue:77; tests/components/ProviderDetails.test.ts, \"the speaker layout of a version\""
    },
    {
     "requirement": "Every other play keeps the automatic choice.",
     "status": "met",
-    "evidence": "src/layouts/default/ItemContextMenu.vue:581 defaults pinSource to false; covered by \"forwards pin_source only when requested\" in tests/plugins/api/playMedia.test.ts"
+    "evidence": "pinSource defaults to false (src/layouts/default/ItemContextMenu.vue:581); tests/plugins/api/playMedia.test.ts checks that pin_source is only sent when requested."
    },
    {
     "requirement": "Server: a play command takes the version to play and keeps the queue items on it.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9713, not by this frontend PR"
+    "evidence": "Server work, ticked in the backlog item and covered by music-assistant/server#9713."
    },
    {
     "requirement": "Frontend: the play button per row, channels in the quality label.",
     "status": "met",
-    "evidence": "src/components/ProviderDetails.vue:78 and src/components/ProviderDetails.vue:99"
+    "evidence": "src/components/ProviderDetails.vue:77 and src/components/ProviderDetails.vue:99"
    }
   ],
   "human_points": [],
@@ -74,7 +69,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for backlog#606. Users can tell surround versions apart and play the one they want without changing how Music Assistant chooses a version elsewhere.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for backlog#606. Music Assistant still picks the version automatically unless the user chooses one.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -84,13 +79,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of backlog#606: a play button for each version in the source details of a track or album, and the speaker layout shown for surround versions.",
+    "covers": "Covers the frontend part of backlog#606: a \"Play this version\" button per source row of a track or album, and the speaker layout next to the quality.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the frontend part of backlog#606 is met. Two minor points remain, about the play menu without a selected player and the play button's accessible label."
+  "summary": "No changes are needed: both findings are minor, and the frontend part of backlog#606 is met."
  },
- "request_id": "frontend-3902-refresh-38e57066cd27-2701020538",
- "seconds": 57.215669217,
- "credits": 50.92702
+ "request_id": "frontend-3902-refresh-38e57066cd27-2701020542",
+ "seconds": 44.82677442000001,
+ "credits": 47.5698
 }
