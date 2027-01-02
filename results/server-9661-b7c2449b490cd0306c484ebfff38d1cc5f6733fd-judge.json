@@ -8,23 +8,23 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The probe does count track links whose tag was removed since the last scan, but the effect is small. Links that meet the album or artist rule were normally already propagated by the last scan, so has_derived_genre_mappings returns True first and online genres are skipped with or without this probe. What remains is a short window between a tag edit and the next scan, and it only delays online genres until a later refresh.",
-    "file": "music_assistant/controllers/music/media/genres.py",
-    "line": 725
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not plausible in normal use. The scan that creates track links also propagates them straight away, so an album or artist that qualifies through old links normally already has derived links, and the existing derived-genre check before this one already keeps online genres out. Stale links only last until the scan that is queued when a sync completes.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 651
    },
    {
     "ids": [
-     "A2",
+     "A1",
      "B2",
-     "C1"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The lookup is rebuilt on each call although _resolve_genre_names_cached keeps a short-lived copy. It is only reached when prefer_local_genres and propagation are on, the item has no own or derived genres, no existing link already qualifies and raw tags exist. It runs once per item refresh, so reusing the cache is an optional improvement.",
+    "reason": "The lookup is rebuilt for each item that reaches the raw-tag check, although a 5-second cached copy exists. It is only reached when propagation and local genres are both on and the item has no stored, derived or qualifying mapped genres. It reads one genre table per item, next to much slower online lookups, so reusing the cache is an optional improvement.",
     "file": "music_assistant/controllers/music/media/genres.py",
-    "line": 2294
+    "line": 2320
    },
    {
     "ids": [
@@ -32,20 +32,20 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "For artists min_tracks is 1, so the loop returns at the first tag that resolves to a non-excluded or new genre. It only reads on while every tag is excluded or invalid. For albums it is bounded by the album's track count. A long run that holds the event loop isn't plausible in normal use.",
+    "reason": "For an artist the threshold is one track, so the loop returns at the first tag that isn't excluded. It only walks all tracks when every tag is blank or excluded. For an album the loop is limited to that album's tracks.",
     "file": "music_assistant/controllers/music/media/genres.py",
-    "line": 2347
+    "line": 2377
    },
    {
     "ids": [
-     "A1",
-     "C2"
+     "A2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The existing_mapped query repeats the joins, provider check and exclusion filter of the mapped_hit query and differs only in the selected columns, grouping and limit. Fetching the pairs once would do, but the behaviour is correct.",
+    "reason": "The query for existing links repeats the joins and filters of the mapped-genre query above it and differs only in grouping. The results are correct, so this is an optional simplification.",
     "file": "music_assistant/controllers/music/media/genres.py",
-    "line": 769
+    "line": 792
    },
    {
     "ids": [
@@ -55,9 +55,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The one-round loop only serves to build a conditional one-element list, and the alias branch repeats the same exclusion filter. This affects readability only.",
+    "reason": "The one-round loop only makes a list conditional and is hard to read. It behaves correctly.",
     "file": "music_assistant/controllers/music/media/genres.py",
-    "line": 2334
+    "line": 2360
    },
    {
     "ids": [
@@ -67,25 +67,25 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper's docstring explains internals and has a full parameter list, while the team keeps private-method docstrings to one line.",
+    "reason": "This private helper has a long docstring with internals and a parameter list, while the review guidelines ask for one line.",
     "file": "music_assistant/controllers/music/media/genres.py",
-    "line": 2276
+    "line": 2302
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Explain in the author's own words, not AI content, what was done to resolve each issue.",
+    "point": "Explain in your own words, for each problem raised in the earlier reviews, what was done to resolve it.",
     "raised_by": [
-     "issue-8290309066"
+     "issue-8290309066",
+     "issue-8299607377"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "The local genre check must match excluded genre names the way the scanner does and respect exclusions on individual tracks, albums and artists.",
+    "point": "Match excluded genre names the way the scanner does, and respect exclusions on individual tracks, albums and artists.",
     "raised_by": [
-     "pullreview-6580168622",
      "review-5113843461"
     ],
     "settled_by": [
@@ -94,9 +94,8 @@
     "status": "addressed"
    },
    {
-    "point": "The query-plan test must check the queries the controller really runs, for both albums and artists.",
+    "point": "Check the query plans of the lookups the controller actually runs, for both albums and artists.",
     "raised_by": [
-     "pullreview-6580168622",
      "review-5113843467"
     ],
     "settled_by": [
@@ -105,9 +104,8 @@
     "status": "addressed"
    },
    {
-    "point": "Existing genre links and unscanned tags must be counted together, once per track for each genre, before the half-of-tracks rule is applied.",
+    "point": "Count existing genre links and unscanned tags together, once per track for each genre, and test the four-track example.",
     "raised_by": [
-     "pullreview-6580460869",
      "review-5114100156"
     ],
     "settled_by": [
@@ -116,9 +114,8 @@
     "status": "addressed"
    },
    {
-    "point": "The check must also find new local tags on tracks already linked to another genre.",
+    "point": "Detect new local tags on tracks already linked to another genre, and add a test.",
     "raised_by": [
-     "pullreview-6580460869",
      "review-5114100161"
     ],
     "settled_by": [
@@ -133,7 +130,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @iwismer! This looks good. The half-of-tracks rule for albums works as intended, inherited genres survive syncs, and Music Assistant waits for local genres to be inherited before adding online ones.\n\nAll four earlier requests are now addressed. The local genre check respects exclusions, and the test checks the actual lookups for both albums and artists. Existing genre links and unscanned tags now count together, once per track for each genre, and the check picks up new tags on tracks already linked to another genre.\n\nA maintainer will take it from here.",
+  "review": "Thanks @iwismer! This looks good. The half-of-tracks rule and the handling of inherited genres across syncs look sound, and local genres now take priority even before the next scan.\n\nAll four earlier requests are fixed. The local genre check now respects the same exclusions as the scanner, and the query-plan test covers the actual album and artist lookups. Existing genre links and new tags count together, once per track for each genre, and the check picks up new tags even when a track already has another genre.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -147,9 +144,9 @@
     "draft": null
    }
   },
-  "summary": "No critical findings or problems remain, only optional cleanups, and the four earlier requested changes are fixed. A maintainer's request for an explanation in the author's own words still awaits that maintainer's acceptance."
+  "summary": "No critical bugs or problems remain, only optional cleanups, and the four earlier requested changes are fixed. A maintainer's request to explain how each one was resolved is still open."
  },
- "request_id": "server-9661-refresh-b7c2449b490c-2701012113",
- "seconds": 70.66752054599999,
- "credits": 67.67794
+ "request_id": "server-9661-refresh-b7c2449b490c-2701020517",
+ "seconds": 86.81324559500001,
+ "credits": 82.36128
 }
