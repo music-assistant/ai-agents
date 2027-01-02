@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a5676e9016c3b814cb0eaa1fc687effd46fc02c9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 482,
+   "explanation": "A refused certificate is reported as an ordinary PeerConnectionError. On a resumed or dropped session, WebRTCTransport therefore retries it up to 20 times with long backoff, and the user finally sees only \"Max WebRTC reconnect attempts reached\", not that the certificate didn't match.",
+   "fix": "Give the mismatch its own WebRTCError type, and have WebRTCTransport stop the reconnect loop and report that error at once."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "handleAnswer is the only caller of setRemoteAnswer, so every remote answer, including those on reconnects, passes the certificate check before it is applied.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 477
+  },
+  {
+   "fact": "connect() sets currentRemoteId before signaling starts and cleanup() never clears it, so the new checkNotNull in handleAnswer does not fail a valid connection.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 184
+  },
+  {
+   "fact": "RemoteId always holds 26 uppercase alphanumeric characters without hyphens, which decode to the 16 bytes the check compares, so saved and typed IDs need no extra normalization.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/model/RemoteId.kt",
+   "line": 16
+  }
+ ],
+ "unread": [],
+ "summary": "The certificate check is sound and covers every answer before it is applied. One minor point: on resumed or dropped sessions a mismatch is retried like a network fault, and its reason is lost.",
+ "request_id": "mobile-app-1690-push-a5676e9016c3",
+ "seconds": 78.39914199999998,
+ "credits": 59.92176
+}
