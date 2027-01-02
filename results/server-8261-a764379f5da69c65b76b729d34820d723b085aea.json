@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a764379f5da69c65b76b729d34820d723b085aea",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 988,
+   "explanation": "Source validation only checks playlists and folders. Creating or updating an ordered playlist can therefore save inaccessible tracks or albums, or even unsupported media types, despite the requirement that all selected sources be visible when enabling ordering. Validate track and album visibility and reject unsupported types before saving, as cleanup already does."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 286,
+   "explanation": "The dynamic-playlist rejection is conditional on preserving source order, so ordinary selected-source playlists can still use dynamic playlists as sources. This contradicts the PR's stated restriction; reject dynamic sources regardless of the ordering setting."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 205,
+   "explanation": "The synchronous group sort hashes the entire concatenated source list once per group, making ordered evaluation quadratic for individually selected tracks and blocking the audio event loop. Hash the seed once and perform the potentially large sort off the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 220,
+   "explanation": "Rebuilding the filtered groups walks every track synchronously, including potentially entire filesystem collections and large saved playlists. Yield cooperatively per track as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 662,
+   "explanation": "The new smart-playlist listing consumes an async library iterator without yielding per item; the iterator itself yields whole database pages without suspending between items. Add a cooperative yield inside the loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1168,
+   "explanation": "Cleanup performs a separate library lookup for every selected URI while holding the provider-wide rules update lock. Batch these lookups by media type and provider, as the visibility checks already do, to avoid blocking other edits behind hundreds of database queries."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 795,
+   "explanation": "The new private `_ordered_sample` method has a multiline docstring with a parameter list and implementation details. Keep its docstring to one line and put any necessary explanation of group prioritization beside the relevant code."
+  }
+ ],
+ "request_id": "server-8261-push-a764379f5da6",
+ "seconds": 35.395279067999994,
+ "credits": 194.02812
+}
