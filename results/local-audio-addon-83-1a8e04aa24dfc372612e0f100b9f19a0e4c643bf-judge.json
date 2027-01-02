@@ -12,19 +12,19 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "InstanceStore::render never uses buffer_seconds. It is only loaded, saved and echoed in the stats, so the new setting reports success but changes nothing, and the stats show a buffer no player uses. The description doesn't say it is pending, as it does for MQTT.",
+    "reason": "Already raised on this same head and still true. buffer_seconds is saved, loaded and returned in stats, but InstanceStore::render never writes a buffer option to the player's config or arguments, so the slider, RAM estimate and Buffer row show a value no player uses.",
     "file": "web/src/views/SettingsView.vue",
     "line": 101
    },
    {
     "ids": [
-     "A2",
-     "B3",
+     "A3",
+     "B2",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The old dialog read the player entry from the status stream, which pushes every second. The new one fetches once on mount, so connection, state and format go stale while it is open.",
+    "reason": "Already raised on this same head and still true. The component fetches once in onMounted and never refreshes, while the dialog it replaces read the live status from useManager().",
     "file": "web/src/components/PlayerStats.vue",
     "line": 16
    },
@@ -34,39 +34,39 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The catch-all returns a generic 503 and logs nothing. Advanced::request already has a handler that logs through failure() and hides YAML content, but the exception never reaches it.",
+    "reason": "Already raised on this same head and still true. The catch-all returns a generic 503 without logging, so the exception never reaches the handler in Advanced::request that logs the cause with YAML contents removed.",
     "file": "manager/src/settings.cpp",
     "line": 82
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The export does include the trust level and the number of paired servers, which doesn't match the description's wording. Neither is a credential, and the pairing files, PINs and tokens stay out.",
+    "reason": "Both fields are exported, but they hold only a trust label and a count, not keys, tokens or codes. The pairing files are never read and a test covers that. At most the description's wording is imprecise.",
     "file": "manager/src/diagnostics.cpp",
     "line": 122
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True, but it needs one endpoint to fail on its own, mostly after a broken manual edit of mqtt.yaml, since the manager writes that file atomically. The page then shows the error and a Retry button.",
+    "reason": "Promise.all does hide both forms when one request fails, but all three requests go to the same manager and mqtt.yaml is written atomically by it. It mostly takes a hand-edited, broken file, and the page shows the error with a Retry button.",
     "file": "web/src/views/SettingsView.vue",
     "line": 51
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A blank password is left out of the request, so the form can't clear a saved one, although the API accepts an empty string.",
+    "reason": "A blank password is left out of the request, so the form can't clear a saved one, although the API accepts an empty string. It affects only a switch to a broker without a password.",
     "file": "web/src/views/SettingsView.vue",
-    "line": 71
+    "line": 68
    },
    {
     "ids": [
@@ -74,7 +74,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The PR is large, but its parts fill in the planned settings and observability screens and no unrelated fix is mixed in. The description says openly that MQTT is pending. Splitting it is optional.",
+    "reason": "The PR does bundle several features, which goes against the small-PR standard, but this causes no defect. The description states the scope and says MQTT stays pending until its connection engine arrives, so a split is optional advice.",
     "file": "web/src/views/SettingsView.vue",
     "line": null
    },
@@ -84,44 +84,53 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing in the manager logs under sdk, trigger or mqtt, so those tabs are always empty for now. This is harmless.",
+    "reason": "The manager only logs under startup, http, advanced, audio and player, so the SDK, Trigger and MQTT tabs are always empty for now. This is cosmetic, and every current category is still reachable.",
     "file": "web/src/views/LogsView.vue",
     "line": 24
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The global buffer setting has no effect on playback, so the RAM estimate and the Buffer row are misleading.",
+    "raised_by": [
+     "pullreview-6587344588",
+     "review-5120038946"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Stats for Nerds stops updating while the dialog is open.",
+    "raised_by": [
+     "pullreview-6587344588",
+     "review-5120038949"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Failures to read or save settings are not logged, so the cause can't be found.",
+    "raised_by": [
+     "pullreview-6587344588",
+     "review-5120038955"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @chrisuthe! The log controls, diagnostics export and settings storage are in place. The buffer setting still needs to work end to end, and there are two smaller issues to fix.\n\n**Requested changes**\n\n1. [CRITICAL] Changing the global buffer size has no effect on playback (see the comment on `SettingsView.vue`).\n2. [PROBLEM] Stats for Nerds stops updating while the dialog is open (see the comment on `PlayerStats.vue`).\n3. [PROBLEM] When reading or saving settings fails, the logs give no clue why (see the comment on `settings.cpp`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "web/src/views/SettingsView.vue",
-    "line": 101,
-    "body": "[CRITICAL] The slider saves the new value, but no player uses it, so the RAM estimate and the Buffer row in Stats for Nerds are misleading. The slider offers 1\u2013120 seconds, while players accept only 10\u20132,000 milliseconds. Limit the control to a supported range, apply the saved value when generating each player's configuration and restart the players, or leave out the control and the Buffer row until they work.",
-    "suggestion": null
-   },
-   {
-    "file": "web/src/components/PlayerStats.vue",
-    "line": 16,
-    "body": "[PROBLEM] Stats for Nerds only reads the player's status when the dialog opens, so someone watching it won't see a disconnect, a playback state change or a new audio format. Use the [live status updates](https://github.com/music-assistant/server/pull/2810#discussion_r2620775575) from `useManager()` as the old dialog did, and fetch only the details those updates don't include.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/settings.cpp",
-    "line": 82,
-    "body": "[PROBLEM] Anyone who can't load or save settings gets the same generic 503 error, and there's nothing in the logs to tell a full disk from a permissions issue or an invalid settings file. Let the existing handler in `Advanced::request` log the cause without exposing the YAML contents, or [log the cause here](https://github.com/music-assistant/server/pull/1214#discussion_r1557137671) with the same protection.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @chrisuthe! The log controls, diagnostics export and settings storage are in place. The three changes we requested earlier on this commit are still open, with nothing new to add.\n\n**Requested changes**\n\n1. [CRITICAL] The global buffer setting is saved but never applied to players, so it has no effect on playback and makes the RAM estimate and Buffer row misleading. At `web/src/views/SettingsView.vue:101`, limit the slider to values players support and apply the saved value to each player's configuration, or leave out the slider and Buffer row until they work.\n2. [PROBLEM] Stats for Nerds shows the player's status only as it was when the dialog opened, so users miss changes to the connection, playback state and audio format. At `web/src/components/PlayerStats.vue:16`, use the [live status updates](https://github.com/music-assistant/server/pull/2810#discussion_r2620775575) from the previous dialog.\n3. [PROBLEM] Unexpected failures to load or save settings all return the same 503 error, with nothing in the logs to explain why. At `manager/src/settings.cpp:82`, let the existing error handler [log the cause](https://github.com/music-assistant/server/pull/1214#discussion_r1557137671) without exposing the settings file's contents.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Home Assistant host with a sound card",
+   "device": "Linux host with a sound card",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -130,9 +139,9 @@
     "draft": null
    }
   },
-  "summary": "The global buffer setting has no effect on playback and needs a fix first. The stats dialog also goes stale while open, and settings failures are never logged."
+  "summary": "The three earlier requested changes, one of them critical, are still open on the same commit. The other findings are minor, so there is nothing new to request."
  },
- "request_id": "local-audio-addon-83-issue-8295929230",
- "seconds": 75.65918100299996,
- "credits": 67.9541
+ "request_id": "local-audio-addon-83-push-1a8e04aa24df",
+ "seconds": 62.558074757,
+ "credits": 58.90722
 }
