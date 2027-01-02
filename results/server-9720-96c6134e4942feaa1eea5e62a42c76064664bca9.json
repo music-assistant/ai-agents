@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "96c6134e4942feaa1eea5e62a42c76064664bca9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 549,
+   "explanation": "Computing the hierarchy synchronously walks every series and its books several times without yielding, which can stall playback during a large library sync. Run get_series_ancestors through asyncio.to_thread."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1574,
+   "explanation": "Each nested recommendation now issues a separate get_collection query that loads all matching audiobook rows, potentially repeating the same work across shelves. Batch the nested collection lookups rather than querying SQLite per entity."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/strings.json",
+   "line": 40,
+   "explanation": "The setting description omits that switching nesting changes collection IDs and breaks existing automations targeting those series. Warn users before they enable or disable it."
+  }
+ ],
+ "request_id": "server-9720-issue-8306802846",
+ "seconds": 22.440753344,
+ "credits": 63.907
+}
