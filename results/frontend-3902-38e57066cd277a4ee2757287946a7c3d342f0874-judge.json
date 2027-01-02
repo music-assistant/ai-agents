@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The entries do get their disabled state once, when the menu is built, so picking a player under \"Play on\" doesn't enable them. But the shared play menu already worked this way for every play button, and this PR only passes pin_source through it. It only happens with no player selected, and pressing play again after picking one works.",
+    "reason": "The entries do take a fixed `disabled: !store.activePlayer` when the menu is built, so they stay disabled after picking a player under \"Play on\". But this PR doesn't change that line, and the regular play button opens the same menu with the same limit. Once a player is picked, clicking the version's play button again plays it directly, so the feature isn't broken.",
     "file": "src/layouts/default/ItemContextMenu.vue",
     "line": 1943
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Two versions on one source do get the same button name, but the button is a labelled native button and the speaker layout is readable text in the same row, just before it. The existing row menu button names rows the same way. A more specific name would be a nice extra.",
+    "reason": "Two versions on one source do get the same accessible name, but the row's existing \"More options\" button is named the same way, and a surround layout is shown as readable text in the same row. A more specific name is a nice-to-have.",
     "file": "src/components/ProviderDetails.vue",
-    "line": 102
+    "line": 103
    }
   ],
   "spec": [
@@ -34,12 +34,17 @@
    {
     "requirement": "The play button takes the place of the preview button, which goes away or moves into a menu.",
     "status": "met",
-    "evidence": "src/components/ProviderDetails.vue:99 holds the new button; the sample button, its player code and getTrackPreviewUrl are removed in the diff."
+    "evidence": "src/components/ProviderDetails.vue:99 replaces the sample button; its handler and getTrackPreviewUrl are removed"
    },
    {
-    "requirement": "That play uses exactly that version, on any player; for an album every track, and a track the version lacks plays as it does now.",
+    "requirement": "That play uses exactly that version, on any player.",
     "status": "met",
-    "evidence": "Frontend part: src/helpers/media_item_actions.ts:117 sends the version's uri with pin_source, and the play menu does the same (src/layouts/default/ItemContextMenu.vue:1926). Covered by tests/helpers/playVersion.test.ts and tests/layouts/ItemContextMenuPlayback.test.ts. Resolving the album's tracks and the fallback is the server's part, in music-assistant/server#9713."
+    "evidence": "Frontend part: src/helpers/media_item_actions.ts:117 sends the version's uri with pin_source, and src/layouts/default/ItemContextMenu.vue:1926 does so from the play menu; covered by tests/helpers/playVersion.test.ts and tests/layouts/ItemContextMenuPlayback.test.ts"
+   },
+   {
+    "requirement": "For an album every track plays from that version, and a track the version lacks plays as it does now.",
+    "status": "not-applicable",
+    "evidence": "Server behavior, covered by music-assistant/server#9713; the frontend only sends pin_source"
    },
    {
     "requirement": "The rows show the channels next to the quality, so a surround version is recognisable.",
@@ -49,15 +54,15 @@
    {
     "requirement": "Every other play keeps the automatic choice.",
     "status": "met",
-    "evidence": "pinSource defaults to false (src/layouts/default/ItemContextMenu.vue:581); tests/plugins/api/playMedia.test.ts checks that pin_source is only sent when requested."
+    "evidence": "src/layouts/default/ItemContextMenu.vue:581 defaults pinSource to false and src/plugins/api/index.ts:3146 leaves pin_source undefined unless set; tests/plugins/api/playMedia.test.ts"
    },
    {
-    "requirement": "Server: a play command takes the version to play and keeps the queue items on it.",
+    "requirement": "server: a play command takes the version to play and keeps the queue items on it.",
     "status": "not-applicable",
-    "evidence": "Server work, ticked in the backlog item and covered by music-assistant/server#9713."
+    "evidence": "Done in music-assistant/server#9713, not part of this frontend PR"
    },
    {
-    "requirement": "Frontend: the play button per row, channels in the quality label.",
+    "requirement": "frontend: the play button per row, channels in the quality label.",
     "status": "met",
     "evidence": "src/components/ProviderDetails.vue:77 and src/components/ProviderDetails.vue:99"
    }
@@ -69,7 +74,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for backlog#606. Music Assistant still picks the version automatically unless the user chooses one.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for backlog#606. Choosing a specific version leaves automatic selection unchanged everywhere else.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -79,13 +84,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the frontend part of backlog#606: a \"Play this version\" button per source row of a track or album, and the speaker layout next to the quality.",
+    "covers": "The frontend part of backlog#606: a \"Play this version\" button on each source row of a track or album, replacing the sample button, and the speaker layout of surround versions next to the quality.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: both findings are minor, and the frontend part of backlog#606 is met."
+  "summary": "No changes needed: the frontend part of backlog#606 is met. Both findings are minor and are left out of the review."
  },
- "request_id": "frontend-3902-refresh-38e57066cd27-2701020542",
- "seconds": 44.82677442000001,
- "credits": 47.5698
+ "request_id": "frontend-3902-issue-8299962810",
+ "seconds": 44.059749466,
+ "credits": 48.86312
 }
