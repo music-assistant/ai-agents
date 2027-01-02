@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8be4d24de9a5e1912844aa78d7ced9ceb9f68499",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4394,
+   "explanation": "`play_media` now calls `_starts_playback` before the live-source branch, so a single audio source played without an option looks up `default_enqueue_option_audio_source`. No such config entry exists, so the value is None and `QueueOption(None)` raises before `select_source` is reached; this breaks the option-less `play_media(queue_id, audio_source.uri)` calls in spotify_connect, airplay_receiver, yandex_ynison and ariacast_receiver. Resolve the audio source before the default lookup, or treat `MediaType.AUDIO_SOURCE` as starting playback here, and add a test without an option (the existing live-source tests always pass one).",
+   "principle": "Review for correctness and bugs: broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9709-issue-8299639328",
+ "seconds": 248.44020487,
+ "credits": 192.0709
+}
