@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7766c5e2c7448d2095680ebd273af5d9d0733fbe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 491,
+   "explanation": "When a library track is linked to another edition on the same service and the ISRCs differ, this fallback needs an exact lowercase title match, so \"Don't Stop\" vs \"Don\u2019t Stop\" at the same position is not recognised. `version_listing` then appends the version's entry and also keeps the library row, so the song plays twice; use `compare_strings(..., strict=False)`, as `_matching_provider_track` in albums.py already does for the same position-and-title check.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 75,
+   "explanation": "`player_queues/play_media` gains the client-facing `pin_source` parameter, but `API_SCHEMA_VERSION` stays at 151, so clients that are not bundled with the server cannot detect support for it. The latest release's schema version could not be checked here: no bump is needed if 151 has not shipped in any release yet, nightlies included.",
+   "principle": "Bump API_SCHEMA_VERSION for a new or changed parameter on an existing API command; one bump covers every client-visible change since the last release, nightlies included.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+  }
+ ],
+ "request_id": "server-9713-issue-8297748093",
+ "seconds": 209.97612625600001,
+ "credits": 164.11238
+}
