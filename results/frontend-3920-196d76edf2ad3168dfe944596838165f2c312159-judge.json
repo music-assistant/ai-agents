@@ -8,49 +8,49 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "Both remaining callers, usePlayPauseCommand.ts and PlayerCard.vue, pass their own player, so only the composable's tests use the default. This is optional cleanup with no effect on behaviour.",
-    "file": "src/composables/usePlayActionInProgress.ts",
-    "line": 15
+    "reason": "The guard does run before the lookup, but getCoreConfigValue caches the setting, so only a double press during the first short read can slip through. Later presses resolve at once and are ignored while the item is starting. The effect is one repeated play request, not broken playback.",
+    "file": "src/helpers/media_item_actions.ts",
+    "line": 60
    },
    {
     "ids": [
-     "B1"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The guard does run before the await, but getCoreConfigValue caches the setting so clicks don't wait for a round trip. Two presses can only both pass while the first, uncached read is pending, and the worst result is one repeated play request.",
-    "file": "src/plugins/api/index.ts",
-    "line": 3665
+    "reason": "Arrays do skip the guard, but the mix button on the wrap's last slide had no loading guard before this PR either and the PR doesn't change it. Ignoring repeat presses there is an optional extension.",
+    "file": "src/helpers/media_item_actions.ts",
+    "line": 60
    },
    {
     "ids": [
-     "B2"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The guard skips arrays, so a repeated press on the seasonal wrap mix sends the request again. The PR doesn't change that button, and its promise is about pressing the same item again. This is one seasonal button, so it is an optional follow-up.",
-    "file": "src/composables/useSeasonalWrapMix.ts",
-    "line": 58
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Playing a multi-selection does mark every selected item as starting, and a press on one of them is ignored until the request finishes. The tests cover the marking on purpose, it only affects items the user just chose to play, and everything else stays playable. Before this PR, all these play buttons were locked.",
+    "reason": "All items of a multi-item play request are marked as starting, which a test covers on purpose. It only affects tracks the user just chose to play together, only while the request runs, and every other item stays playable. Marking only the first one would be a refinement.",
     "file": "src/helpers/play_media.ts",
     "line": 28
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The PR visibly changes cards, list rows, album tracks and play buttons, but neither the description nor the conversation has screenshots or a video. The repository's instructions and the recorded standards both require them for UI changes.",
+    "severity": "minor",
+    "reason": "Both remaining callers, usePlayPauseCommand.ts and PlayerCard.vue, pass their own player, so only the composable's tests use the default.",
+    "file": "src/composables/usePlayActionInProgress.ts",
+    "line": 15
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The description now has five before-and-after screenshots, including the phone layout where the spinner replaces the track number. The request was already settled on the PR.",
     "file": "src/components/ArtworkSpinner.vue",
     "line": null
    }
@@ -58,19 +58,34 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Clicking Play again with a mouse while an item loads can open its page, because the spinner covers the play button.",
+    "point": "Let clicks pass through the artwork spinner, so pressing Play again with a mouse doesn't open the item's page.",
     "raised_by": [
      "review-5122458823"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6590207033"
+    ],
     "status": "addressed"
    },
    {
-    "point": "On touch screens, tapping Play again in a list while the item loads opens its page, because the disabled button lets the tap through.",
+    "point": "Keep the touch Play button enabled while the item loads, so a second tap doesn't open the item's page.",
     "raised_by": [
      "review-5122458830"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6590207033"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add before-and-after screenshots or a short video of the UI changes, including the phone layout.",
+    "raised_by": [
+     "pullreview-6590207033"
+    ],
+    "settled_by": [
+     "issue-8307763836",
+     "issue-8307821846"
+    ],
     "status": "addressed"
    }
   ],
@@ -80,7 +95,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The code looks good: each item shows when it's loading, and other items, Next and Previous stay available. Both earlier issues are fixed: clicking Play again with a mouse or tapping it again in a list on a touch screen no longer opens the item's page while it loads.\n\n**Requested changes**\n\n1. [PROBLEM] The PR description is missing the [visual examples we require for UI changes](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327). Please add before-and-after screenshots or a short video showing the cards, list rows, album tracks and Play buttons, including the rows on a phone screen where the spinner replaces the track number.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! This looks good. The spinner makes it clear which item is loading, and you can still choose something else or use Next and Previous.\n\nAll earlier requests are resolved. Clicks now pass through the spinner to the Play button, tapping Play again in a list no longer opens the item's page, and the description includes before-and-after screenshots for desktop and phone.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -94,9 +109,9 @@
     "draft": null
    }
   },
-  "summary": "The code looks good and both earlier requested changes are fixed. The PR still needs before and after screenshots or a short video of the UI changes."
+  "summary": "No changes are needed: only minor points remain, and the earlier requested changes, including the screenshots, are resolved."
  },
- "request_id": "frontend-3920-issue-8307495250",
- "seconds": 63.70692508600001,
- "credits": 65.20936
+ "request_id": "frontend-3920-refresh-196d76edf2ad-2701021413",
+ "seconds": 59.72447475000001,
+ "credits": 54.33244
 }
