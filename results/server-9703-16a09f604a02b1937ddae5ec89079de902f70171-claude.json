@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "16a09f604a02b1937ddae5ec89079de902f70171",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/cue.py",
+   "line": 591,
+   "explanation": "The docstring of the private method `_get_track_duration` has a parameter list that mostly repeats the names and types in the signature. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Keep only the line \"Return the length (in seconds) of a track's segment in the audio file.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The sheet-based length uses the same rule as the sync, which also ends a track at the next start position, so a track with one source keeps the length it was stored with.",
+   "file": "music_assistant/providers/filesystem_local/cue.py",
+   "line": 422
+  },
+  {
+   "fact": "The segment to play is cut with the duration from the streamdetails, so correcting it there also corrects where playback stops.",
+   "file": "music_assistant/providers/filesystem_local/cue.py",
+   "line": 316
+  },
+  {
+   "fact": "The length of the audio file is cached by path and checksum, so the last track of a merged item does not read the file's tags on every play once a length is known.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5290
+  }
+ ],
+ "unread": [],
+ "summary": "CUE sheet tracks now take their length from the sheet, and the last track of a merged item takes it from the audio file, in line with how plain files work. One minor docstring point.",
+ "request_id": "server-9703-issue-8294796779",
+ "seconds": 38.54103137700008,
+ "credits": 44.1922
+}
