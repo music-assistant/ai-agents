@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a764379f5da69c65b76b729d34820d723b085aea",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 988,
+   "explanation": "`_validate_source_playlists` only checks playlist URIs, so create and update accept unsupported sources such as `library://artist/1` and save a playlist that later fails with \"None of the selected smart playlist sources are available\". `clean_missing_sources` already rejects these types; move that check here so every save path reports the bad source.",
+   "principle": "Never silently swallow errors or anomalous data; raise instead of letting it collapse into a later, unrelated failure.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 174,
+   "explanation": "Every evaluation, including each queue refill that only needs about 25 tracks, resolves all selected sources one by one, and each uncached provider track or album costs its own service request. The number of sources has no cap (seeds are limited by `MAX_SEEDS`), so a large selection repeats a long run of requests whenever the caches expire; cap the sources or resolve only as many groups as the batch needs.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch, reuse already-fetched data, or bound the number of calls.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": null,
+   "explanation": "The PR combines splitting the provider into several modules, and its test file into many, with a new source mode and player queue changes. The moved code hides the behavior changes in a diff of almost 14,000 lines; put the pure move in its own PR first.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 372,
+   "explanation": "`keeps_order` is derived from the sources counted before the awaited fetches. If a second source is added while a refill is in flight, `_blend_into_tail` clears the flag but the finishing refill sets it again, so shuffle turns back off on a mixed queue until the next refill; recheck the current `source_items` before storing it.",
+   "principle": "A change must keep the documented behavior correct: the queue README says adding another source ends ordered play and turns shuffle back on.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/player_queues/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 521,
+   "explanation": "This error tells the user what to do in the editor, but its text is hardcoded English without a `translation_key`. The same applies to the other new user-facing source errors, such as the hidden-source ordering error.",
+   "principle": "Route user-facing text, including typed error messages, through `strings.json` / a `translation_key`.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code replaced the base branch's comment on batch size (at most 5 base tracks plus what their similar lists offer) with a different \"~55 tracks\" estimate, although the logic did not change. Restore the base branch's comment.",
+   "principle": "Respect existing comments and do not rewrite or remove them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 59,
+   "explanation": "`_DynamicSourceError` is raised once and never caught or checked separately, so it behaves exactly like its parent. Raise `InvalidDataError` directly and drop the class.",
+   "principle": "Do not introduce an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8261-push-a764379f5da6",
+ "seconds": 245.36336304900004,
+ "credits": 278.9743
+}
