@@ -286,9 +286,9 @@
  },
  {
   "request_id": "server-9709-issue-8299639328",
-  "attempt": 2,
-  "time": "2027-01-02T05:52:31Z",
-  "talk_at": "2027-01-02T05:43:35Z",
+  "attempt": 3,
+  "time": "2027-01-02T06:05:07Z",
+  "talk_at": "2027-01-02T06:01:58Z",
   "action": "review",
   "requested_by": "marcelveldt",
   "head_sha": "8be4d24de9a5e1912844aa78d7ced9ceb9f68499",
@@ -302,17 +302,17 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": "5018f6f4bcfc2560dafcd0a88c153435b72e77df",
+   "full_head": "8be4d24de9a5e1912844aa78d7ced9ceb9f68499",
    "mode": "full"
   },
   "still_open": [
-   "[critical] music_assistant/controllers/player_queues/controller.py:4394: play_media calls _starts_playback before it resolves a live source. For a single audio source without an option, this looks up default_enqueue_option_audio_source, which has no config entry, so the lookup gives no valid option",
-   "[problem] music_assistant/controllers/player_queues/controller.py:1609: resume calls the public play_index, which marks every earlier play action on the player as given way. A pick on a synced member that plays on its leader adds the leader to its players, then looks up its default option before it"
+   "[critical] music_assistant/controllers/player_queues/controller.py:4394: play_media calls _starts_playback before the live-source branch. Without an option, a single audio source looks up default_enqueue_option_audio_source, which has no config entry, so the lookup fails before select_source is reac",
+   "[problem] music_assistant/controllers/player_queues/controller.py:1609: resume calls the public play_index, which drops every earlier play action on that player. A pick on a synced member that stays in its group has the leader in its player_ids while its default option is looked up, so Play on the l"
   ],
   "verdict": "not-ready-yet",
   "posted": [],
   "said": {},
-  "outcome": "moved",
+  "outcome": "posting",
   "memory": [],
   "read_all": true,
   "schema": {},
@@ -320,8 +320,27 @@
    "needed": true,
    "ok": false
   },
-  "open_points": [],
-  "backport_applies": false
+  "open_points": [
+   {
+    "point": "Live audio sources must still start when the play request leaves out the queue option.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Play on a group leader must not cancel a pick on a group member that is still being looked up.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  },
  {
   "request_id": "server-9709-issue-8299787161",
