@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a0d48dd82aa408badd953d5d6d2e5f9cd623a1af",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/genre/GenreDataTable.vue",
+   "line": 322,
+   "explanation": "This still uses the v8 API: v9 replaces `useVueTable` with `useTable` and the `get*RowModel()` factories imported at lines 42-46 with `create*RowModel` factories registered through `features`. The type check and production build should fail on the missing exports, and the genre management table can't work.",
+   "fix": "Migrate to `useTable` with `tableFeatures(...)`, registering the sorting, filtering, pagination, visibility and selection features and their row models, or stay on v8 until that is done."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/genre/GenreDataTable.vue",
+   "line": 587,
+   "explanation": "`table.getState()` was removed in v9, so the page size and page number reads at lines 587, 597 and 614 would throw while rendering, even once the table setup is migrated.",
+   "fix": "Read the pagination state through the v9 table state API, in a way that stays reactive in the template."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/DataTableViewOptions.vue",
+   "line": 17,
+   "explanation": "v9 table types take the feature set as their first generic, so `Table<TData>` no longer matches. `Column<TData, TValue>` in `DataTableColumnHeader.vue` (line 22) and the `ColumnDef<GenreRow>` and `Column<unknown, unknown>` uses in `GenreDataTable.vue` have the same problem and should fail `vue-tsc`.",
+   "fix": "Add the table's feature type to these generics and update the casts in `GenreDataTable.vue`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only runtime table setup in the repository is in GenreDataTable.vue, and it relies on v8 exports that v9 removed, so the bump is not safe without a migration.",
+   "file": "src/components/genre/GenreDataTable.vue",
+   "line": 322
+  },
+  {
+   "fact": "The genre management page renders this table through GenreTable, so that settings page is the affected user-facing view.",
+   "file": "src/views/settings/GenreManagement.vue",
+   "line": 30
+  },
+  {
+   "fact": "The GenreManagement view test uses shallowMount, so it doesn't render the real table and can't confirm that it works on v9.",
+   "file": "tests/views/GenreManagement.test.ts",
+   "line": 37
+  }
+ ],
+ "unread": [],
+ "summary": "The bump to v9 comes without the code migration it needs: the genre table still uses v8 functions and types that v9 removed or changed. Two critical points and one problem, based on reading the code against the v9 API; the package source isn't in the checkout and no build was run.",
+ "request_id": "frontend-3913-push-a0d48dd82aa4",
+ "seconds": 40.193384158,
+ "credits": 41.64788
+}
