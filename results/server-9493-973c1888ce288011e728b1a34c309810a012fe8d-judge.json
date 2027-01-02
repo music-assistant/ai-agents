@@ -8,22 +8,82 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Already raised on an earlier head and still open. parse_epsiode sets the episode's provider to the domain, so progress is stored under `opensubsonic`, while _get_resume_rows looks it up by instance id. Marking a single episode has the same older problem, so a separate PR is fine.",
-    "file": "music_assistant/providers/opensubsonic/parsers.py",
-    "line": 570
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The gap is harmless: the number only has to go up, nothing depends on 152 existing, and the description names 153 as the version for these commands. One raised number still covers all three.",
+    "file": "music_assistant/constants.py",
+    "line": 75
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "A2",
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Mappings are resolved one by one before the limit check, but the count is what the caller selected, not the size of a catalogue. Marking older episodes passes full items, so it makes no lookups here, and the author says the app sends at most 25 episodes per request. Only another client sending a very large list of mappings would notice.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The lookups grow with the items a caller explicitly selects, not with a service's catalogue, and match what marking each item separately already costs. Marking older episodes passes full items, so it makes no lookups here. The maintainer says the app sends at most 25 episodes per request, so hundreds of bare mappings in one call is not normal use.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 4641
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised and waived by the maintainer in review-5066705870, who measured 1 to 2 ms for 5,000 episodes. The code is the same.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4641
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised and waived by the maintainer in review-5066868482: each row needs the upsert that keeps the stored playback speed, and all of them share one commit.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4659
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised and waived by the maintainer in review-5066868402. They measured about 1.3 ms for 5,000 episodes in review-5066705770.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 328
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Ordinary skips and stops don't arrive as fully played. The queue uses the stream's or item's duration, or three hours when neither is known, and only sets fully_played near that end. An early skip of an unknown-length episode is therefore reported as not fully played.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1543
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4628
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring is longer than one line, which the team's review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4682
    },
    {
     "ids": [
@@ -31,7 +91,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The check does count items whose on_played sends nothing, such as Tidal tracks marked as unplayed. The effect is a clear error before anything changes, only above 50 items in one request, and the caller can split the request.",
+    "reason": "The check does count items whose on_played sends nothing, such as Tidal tracks. It only affects a single call with more than 50 such items, fails with a clear message before anything changes, and smaller selections work. The maintainer says the app sends at most 25 episodes per request.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 4692
    },
@@ -41,96 +101,36 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Three new API commands justify a bump, and the description names schema 153. Skipping a number breaks nothing, as clients only compare against the version that has the commands.",
-    "file": "music_assistant/constants.py",
-    "line": 75
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already waived by the maintainer on this PR, who measured 1 to 2 ms for 5,000 episodes.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 4640
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already waived by the maintainer on this PR: each row needs the upsert that keeps the stored playback speed, and all rows share one commit.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 4659
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already waived by the maintainer on this PR, who measured about 1.3 ms for 5,000 episodes.",
-    "file": "music_assistant/controllers/music/media/podcasts.py",
-    "line": 328
-   },
-   {
-    "ids": [
-     "C6"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Ordinary skips and stops don't arrive as fully played. When no length is known, the playback tracker assumes three hours and only sets fully_played near that end, so an early skip stays unfinished. The change lets an episode of unknown length be marked by hand, and a test covers that.",
-    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 1485
-   },
-   {
-    "ids": [
-     "C7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 4628
-   },
-   {
-    "ids": [
-     "C8"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private method's docstring is longer than one line, which the review guidelines list as a minor style point.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 4682
+    "reason": "Already raised and waived for this PR by the maintainer in review-5121505359: the bug is already on dev, also affects marking a single episode, and will be fixed in a separate PR.",
+    "file": "music_assistant/providers/opensubsonic/parsers.py",
+    "line": 570
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#698: add `music/mark_items_played` and `music/mark_items_unplayed`.",
+    "requirement": "backlog#698: music/mark_items_played marks several items as played in one call.",
     "status": "met",
-    "evidence": "music_assistant/controllers/music/controller.py:2379; covered by test_marked_items_reach_only_the_users_account in tests/controllers/music/test_playlog_reporting_instance.py"
+    "evidence": "music_assistant/controllers/music/controller.py:2382; covered by test_marked_items_reach_only_the_users_account in tests/controllers/music/test_playlog_reporting_instance.py"
    },
    {
-    "requirement": "backlog#698: add `MusicProvider.on_played_batch`, so providers that sync progress can report everything in one request.",
+    "requirement": "backlog#698: music/mark_items_unplayed marks several items as unplayed in one call.",
     "status": "met",
-    "evidence": "music_assistant/models/music_provider.py:1302; gPodder overrides it to send all actions in one request in music_assistant/providers/gpodder/__init__.py"
+    "evidence": "music_assistant/controllers/music/controller.py:2393; covered by test_marked_items_reach_only_the_users_account and test_more_unplayed_episodes_than_the_limit_are_refused"
    },
    {
-    "requirement": "backlog#702: one command that marks every episode of a podcast older than a given one as played.",
+    "requirement": "backlog#698: MusicProvider.on_played_batch lets providers that sync progress report everything in one request.",
+    "status": "met",
+    "evidence": "music_assistant/models/music_provider.py:1302 and music_assistant/providers/gpodder/__init__.py:412; covered by test_marked_episodes_go_out_in_one_request in tests/providers/gpodder/test_episode_progress.py"
+   },
+   {
+    "requirement": "backlog#702: One command marks every episode of a podcast older than a given one as played, using #698.",
     "status": "met",
     "evidence": "music_assistant/controllers/music/media/podcasts.py:311; covered by test_marking_older_episodes_played in tests/controllers/music/test_podcast_episodes.py"
-   },
-   {
-    "requirement": "backlog#702: the command uses the batch marking of #698.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/music/media/podcasts.py:330"
    }
   ],
   "human_points": [
    {
-    "point": "Limit the number of reports sent to a music service when marking a long podcast.",
+    "point": "Limit how many requests marking a long podcast sends to a music service.",
     "raised_by": [
      "review-5066607582"
     ],
@@ -140,7 +140,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pass gPodder and VRT MAX errors back to the batch so it stops and lists the failure.",
+    "point": "Pass gPodder and VRT MAX errors back so the batch stops and the task lists the failure.",
     "raised_by": [
      "review-5066607586"
     ],
@@ -151,7 +151,7 @@
     "status": "addressed"
    },
    {
-    "point": "Leave episodes alone when their place is unknown, and yield while scanning the episode list.",
+    "point": "Leave undated episodes alone and yield while scanning the episode list.",
     "raised_by": [
      "review-5066607588"
     ],
@@ -161,17 +161,19 @@
     "status": "waived"
    },
    {
-    "point": "Keep a running background report from overriding a later choice to mark an episode as unplayed.",
+    "point": "A background report must not undo a later choice to mark an episode as unplayed, including single-item undos and queued reports.",
     "raised_by": [
-     "review-5066607592"
+     "review-5066607592",
+     "review-5117264024"
     ],
     "settled_by": [
-     "review-5066705457"
+     "review-5066705457",
+     "review-5117314273"
     ],
     "status": "addressed"
    },
    {
-    "point": "gPodder and Pocket Casts should mark an episode of unknown length as played, not unplayed.",
+    "point": "gPodder and Pocket Casts must not treat a finished episode of unknown length as unplayed.",
     "raised_by": [
      "review-5066607599"
     ],
@@ -181,7 +183,7 @@
     "status": "addressed"
    },
    {
-    "point": "Yield to other work while preparing a long list of episodes.",
+    "point": "Yield to the event loop while preparing a long list of items.",
     "raised_by": [
      "review-5066607602"
     ],
@@ -211,27 +213,18 @@
     "status": "addressed"
    },
    {
-    "point": "Plex marks the whole podcast as played instead of the single episode.",
+    "point": "On Plex, marking older episodes as played must not mark the whole podcast as played.",
     "raised_by": [
      "review-5117264019"
     ],
     "settled_by": [
+     "review-5117314195",
      "review-5117353645"
     ],
     "status": "addressed"
    },
    {
-    "point": "Undoing a single episode, or undoing before the background task starts, can still be overridden by the older report.",
-    "raised_by": [
-     "review-5117264024"
-    ],
-    "settled_by": [
-     "review-5117314273"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Keep a limit on Yandex Music audiobook reports.",
+    "point": "Keep a limit on audiobook reports to Yandex Music.",
     "raised_by": [
      "review-5117264028"
     ],
@@ -241,7 +234,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pass BBC Sounds and Storytel errors back to the batch.",
+    "point": "Pass BBC Sounds and Storytel errors back so an outage stops the batch and shows in the task.",
     "raised_by": [
      "review-5117264031"
     ],
@@ -271,7 +264,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pass Audible, BookOrbit and Yandex Music audiobook errors back to the batch.",
+    "point": "Pass Audible, BookOrbit and Yandex Music audiobook errors back so the batch stops and the task shows the failure.",
     "raised_by": [
      "review-5118015259"
     ],
@@ -281,7 +274,7 @@
     "status": "addressed"
    },
    {
-    "point": "Marking more items as unplayed than a provider's limit can make some show up as played again.",
+    "point": "Don't clear progress for unplayed items beyond a provider's report limit.",
     "raised_by": [
      "review-5118325808"
     ],
@@ -291,7 +284,7 @@
     "status": "addressed"
    },
    {
-    "point": "Audiobookshelf's eight-second check can block a quick undo.",
+    "point": "Let an immediate undo reach Audiobookshelf despite the eight-second check.",
     "raised_by": [
      "pullreview-6585739076"
     ],
@@ -301,12 +294,16 @@
     "status": "addressed"
    },
    {
-    "point": "OpenSubsonic episodes marked as played still show as unplayed, because progress is stored under the domain and looked up by instance id.",
+    "point": "Older OpenSubsonic episodes still show as unplayed after being marked as played.",
     "raised_by": [
-     "review-5118877284"
+     "review-5118877284",
+     "pullreview-6589035081"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "review-5121505359",
+     "issue-8302795241"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -315,7 +312,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! Both backlog items are covered, and this is close to ready. We found no new issues, but one request from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Older OpenSubsonic episodes still show as unplayed after you mark them as played because Music Assistant saves progress under `opensubsonic` but looks it up by the configured provider's ID. In `music_assistant/providers/opensubsonic/parsers.py:570`, set `provider=instance_id` on the episode and check whether existing progress needs to move to that ID. Since this already affects marking a single episode, a separate PR is fine.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @fmunkes! This looks good. Both backlog items are covered, and there are no changes left to make here. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -325,13 +322,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Server side of #698 and #702: commands to mark several items as played or unplayed, batch reporting to music providers, and a command to mark all older podcast episodes as played.",
+    "covers": "Covers the server side of #698 (mark several items as played or unplayed in one call, with batch reporting to providers) and #702 (mark all older podcast episodes as played).",
     "draft": null
    }
   },
-  "summary": "Both backlog items are met and no new problems were confirmed. The earlier OpenSubsonic progress mismatch is still open and can be fixed in a separate PR."
+  "summary": "Both backlog items are met and no requested changes remain. Only minor points were confirmed, and the earlier points are fixed or waived."
  },
- "request_id": "server-9493-push-973c1888ce28",
- "seconds": 112.57887942100001,
- "credits": 99.27668
+ "request_id": "server-9493-refresh-973c1888ce28-2701020842",
+ "seconds": 102.99916125100003,
+ "credits": 106.33848
 }
