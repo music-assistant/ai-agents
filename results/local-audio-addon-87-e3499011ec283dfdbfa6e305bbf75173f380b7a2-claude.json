@@ -1,0 +1,80 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e3499011ec283dfdbfa6e305bbf75173f380b7a2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+   "line": 26,
+   "explanation": "After a power loss or `docker kill`, the old /run/pulse/native stays in the container's writable layer, as the D-Bus socket did in #49. On the next start this wait can return at once on the dead socket; `pactl info` is then refused before PulseAudio is listening, the script exits 1 and `finish` halts the container, possibly repeatedly under the restart policy.",
+   "fix": "In bundled mode, remove the leftover socket in the sendspin-init oneshot before any service starts, or retry `pactl info` until a deadline instead of testing only that the socket exists."
+  },
+  {
+   "severity": "problem",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/pulseaudio/run",
+   "line": 41,
+   "explanation": "Without the udev database, cards are loaded by ALSA index only, so PulseAudio names sinks after that index and the manager's device key falls back to the sink name (device_store.cpp:32). If two cards swap indexes after a reboot, saved players, volume limits and custom sinks apply to the wrong card.",
+   "fix": "Pass a stable `name=` to module-alsa-card, for example from /sys/class/sound/cardN/id, or document mounting /run/udev read-only for bundled mode."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 291,
+   "explanation": "With the shipped Compose file, bundled mode has no udev database and lists the cards once at startup, so a USB DAC plugged in or replugged later is not picked up until the container restarts. The guide doesn't mention this.",
+   "fix": "Document the restart, or the /run/udev mount that enables module-udev-detect."
+  },
+  {
+   "severity": "minor",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 677,
+   "explanation": "Bundled mode now sets SENDSPIN_OUTPUT to `pulse` itself, but only the app is exempt from this notice. Every bundled start therefore logs that `pulse` changed meaning, although the user never set it.",
+   "fix": "Also return early when PULSE_MODE is `bundled`."
+  },
+  {
+   "severity": "minor",
+   "file": "local_audio/CHANGELOG.md",
+   "line": 3,
+   "explanation": "The README's release section says the pull request that makes the change also bumps `version:` and adds that version's changelog section. This adds `## Unreleased` and leaves config.yaml at 0.4.3, and release_notes.sh leaves an Unreleased section out of the release notes.",
+   "fix": "Bump the version in local_audio/config.yaml and use it as the heading, or rename the section before tagging."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The HTTP server passes the per-request authentication result to Advanced::request, so the new `authorized` parameter defaulting to false does not block signed-in or ingress writes.",
+   "file": "manager/src/http_server.cpp",
+   "line": 331
+  },
+  {
+   "fact": "The only other caller of Advanced::request, the MQTT queue, passes the installation's write capability, so MQTT commands work without a browser session and stay refused on read-only installs.",
+   "file": "manager/src/advanced.cpp",
+   "line": 272
+  },
+  {
+   "fact": "Ingress requests are always authorized, so replacing the ingress-only checks leaves Home Assistant behavior unchanged.",
+   "file": "manager/src/advanced.cpp",
+   "line": 651
+  },
+  {
+   "fact": "The only production caller of MQTT discover() supplies the newly required `read_only` field, so status.at(\"read_only\") cannot throw there.",
+   "file": "manager/src/http_server.cpp",
+   "line": 192
+  },
+  {
+   "fact": "The service always passes --listen-port explicitly, so changing the built-in default port from 8099 to 8096 does not affect the app or Compose.",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+   "line": 130
+  },
+  {
+   "fact": "Existing Compose files that set only PULSE_SERVER are mapped to host mode, so their PulseAudio connection is kept.",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 60
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems in bundled PulseAudio mode: a leftover socket can stop the container after an unclean shutdown, and cards are identified by an index that can change. Three minor points cover documentation, a misleading log line and the version bump; the write authorization showed no problems.",
+ "request_id": "local-audio-addon-87-issue-8298689950",
+ "seconds": 254.17223690400002,
+ "credits": 185.30096
+}
