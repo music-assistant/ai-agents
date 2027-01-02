@@ -8,11 +8,11 @@
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on this line and declined by a maintainer: it only affects a book started from the provider's own view, and its played mark in the library has the same gap. The code bears this out: the library's played state is also looked up by library item ID, and the Audiobookshelf and BookOrbit progress syncs resolve to the library item before storing progress.",
-    "file": "music_assistant/controllers/music/media/audiobooks.py",
-    "line": 124
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The filter does miss progress stored under a provider ID, because mark_item_played keeps the identity the caller referenced. It only affects a book started from the provider's own view, on an opt-in row, and the library's stored progress lookup for audiobooks also reads only library rows. A maintainer already considered this point on the PR and chose to leave it as is.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 366
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Skipping a number does no harm: clients gate on a minimum version, and the description names 154 as the version with the new parameter. The rule one-api-schema-bump-per-release is about not needing further bumps within a release; it does not require consecutive numbers.",
+    "reason": "The new parameter on two existing commands justifies a bump, and the PR makes one edit to the constant. Rule one-api-schema-bump-per-release says when a further bump is unnecessary; it doesn't require consecutive numbers. A skipped number breaks nothing, since clients only compare against a minimum, and the description names 154 as the intended version.",
     "file": "music_assistant/constants.py",
     "line": 75
    },
@@ -30,41 +30,36 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring still has a parameter list, and this PR edits it. The review guidelines ask for a one-line docstring on private methods. This is style only.",
+    "reason": "The docstring of the private _get_row_items method still has a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/music/recommendations/controller.py",
-    "line": 182
+    "line": 181
    }
   ],
   "spec": [
    {
-    "requirement": "The in-progress row can also show the next book of a series.",
+    "requirement": "The in-progress row can also show the next book of a series: the first unfinished one after the book finished last.",
     "status": "met",
-    "evidence": "music_assistant/controllers/music/controller.py:1566; tests/controllers/music/test_next_in_collection_items.py:189 (test_in_progress_row_offers_next_in_collection)"
+    "evidence": "_NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py:371; covered by test_next_in_collection and test_next_in_collection_follows_the_book_finished_last in tests/controllers/music/test_next_in_collection_items.py"
    },
    {
-    "requirement": "The next book is the first unfinished one after the book finished last.",
+    "requirement": "The next book is only offered when no book of the series is in progress.",
     "status": "met",
-    "evidence": "tests/controllers/music/test_next_in_collection_items.py:67 (test_next_in_collection) and :109 (test_next_in_collection_follows_the_book_finished_last)"
-   },
-   {
-    "requirement": "A next book is only offered when no book of the series is in progress.",
-    "status": "met",
-    "evidence": "The HAVING clause of _NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py; the book_in_progress case at tests/controllers/music/test_next_in_collection_items.py:45"
+    "evidence": "The HAVING clause of _NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py; covered by the book_in_progress case of test_next_in_collection"
    },
    {
     "requirement": "Off by default.",
     "status": "met",
-    "evidence": "include_next_in_collection defaults to False on both commands; test_in_progress_row_offers_next_in_collection at tests/controllers/music/test_next_in_collection_items.py:189 checks the default row"
+    "evidence": "include_next_in_collection defaults to False in in_progress_items (music_assistant/controllers/music/controller.py:1495); covered by test_in_progress_row_offers_next_in_collection"
    },
    {
     "requirement": "Switched on per user.",
     "status": "not-applicable",
-    "evidence": "The server takes the option per request and advertises it on the row; storing the user's choice is outside this server PR, which links the companion music-assistant/frontend#3814."
+    "evidence": "This PR provides the per-request option and marks the row as supporting it; the description links the companion frontend PR music-assistant/frontend#3814 for the UI side."
    },
    {
     "requirement": "There is no separate row.",
     "status": "met",
-    "evidence": "music_assistant/providers/recommendations/__init__.py:121 extends the existing In progress row; no new row is added"
+    "evidence": "The option is added to the existing IN_PROGRESS row in music_assistant/providers/recommendations/__init__.py; test_in_progress_row_offers_next_in_collection checks that only this row supports it"
    }
   ],
   "human_points": [],
@@ -74,7 +69,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good. It meets the server requirements for music-assistant/backlog#697, and the tests cover when to offer the next audiobook and which one to pick.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good. It meets the server requirements for music-assistant/backlog#697, and the tests cover when to offer the next audiobook and which one to choose.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -84,13 +79,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of music-assistant/backlog#697: the In progress row can include the next unfinished audiobook of a series, off by default and chosen per request.",
+    "covers": "The server side of backlog#697: an opt-in option that adds the next unfinished audiobook of a series to the In progress row.",
     "draft": null
    }
   },
-  "summary": "No changes are needed and the server part of the spec is met. The provider-keyed progress point was already declined by a maintainer, and only a minor docstring style point remains."
+  "summary": "No changes are needed: the server part of the spec is met and covered by tests. Only minor points remain, one of which a maintainer already chose to leave as is."
  },
- "request_id": "server-9494-push-e1553dd99471",
- "seconds": 60.501370705,
- "credits": 60.8988
+ "request_id": "server-9494-refresh-e1553dd99471-2701021402",
+ "seconds": 47.612083834,
+ "credits": 49.39604
 }
