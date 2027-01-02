@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d58c0f3fe2cd7d7b602f697b3dc1e9a1a57ae90d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/player_queues/test_tracks_for_playback.py",
+   "line": 179,
+   "explanation": "The docstring says the collection resolves its own items without deserializing them again, but playback now fetches the collection again and plays the books from that result. The edited test returns the same object from the mock, so its description no longer matches the behavior.",
+   "fix": "Reword the docstring, for example: \"An audiobook collection resolves to its first unfinished book, in series order.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Playlist folders keep their order: an entry without matching parent_sequences gives no sort key, so subfolders sort first and the items in a subfolder keep the query's order.",
+   "file": "music_assistant/helpers/collections.py",
+   "line": 238
+  },
+  {
+   "fact": "Playing a playlist folder flattens whatever get_collection or the listing returns, at any depth, so it does not rely on where subfolders are placed.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1129
+  },
+  {
+   "fact": "Playing a collection now reloads it for the series order but keeps only the books that were listed, so a series narrowed to one author or a filter still plays only those books.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1073
+  },
+  {
+   "fact": "Existing flat series behave as before in next-book lookup: without parents the loop runs once, with the same collection id as before.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 647
+  },
+  {
+   "fact": "The Audiobookshelf series browse takes its collections from the collapsed library listing, whose query this PR does not change.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1751
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about an outdated test docstring. Reading the callers turned up no regression for flat series or playlist folders.",
+ "request_id": "server-9719-issue-8306801077",
+ "seconds": 119.325579207,
+ "credits": 88.41054
+}
