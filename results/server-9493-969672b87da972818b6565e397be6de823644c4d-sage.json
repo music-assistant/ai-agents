@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "969672b87da972818b6565e397be6de823644c4d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4698,
+   "explanation": "The limit check counts every item on a provider that overrides `on_played`, even when that override sends nothing for the item's media type (Yandex Music ignores podcast episodes; Tidal, Plex and OpenSubsonic send nothing for tracks marked by hand). Marking 51 or more of these as unplayed is therefore refused for no reason, and marking them as played gives a false \"Only the first 50 of N items were reported\" failure; let providers declare which media types they report and count only those.",
+   "principle": "Do not hardcode a limit a real user can exceed; derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4641,
+   "explanation": "Both new bulk commands accept `ItemMapping`s, and each one is resolved here with its own `get_item` call, which can mean one provider request per item with no cap. `play_report_limit` only bounds the later reports, and the unplayed limit is checked after everything has been resolved, so an oversized request can make all its lookups and still be refused; cap or batch the lookups, and check the limit before resolving.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch the calls or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  }
+ ],
+ "request_id": "server-9493-push-969672b87da9",
+ "seconds": 269.79873248800004,
+ "credits": 180.47086
+}
